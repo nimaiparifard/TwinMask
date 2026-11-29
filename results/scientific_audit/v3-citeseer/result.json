@@ -1,0 +1,2407 @@
+{
+  "arguments": {
+    "stage": "component",
+    "dataset": "citeseer",
+    "variant": "v3",
+    "length": 16,
+    "split_seed": 3001,
+    "seed": 42,
+    "updates": 100,
+    "batch": 4,
+    "subgraph": 8,
+    "lr": 0.0003,
+    "lm_lr": 2e-05,
+    "wd": 0.01,
+    "edge_weight": 1.0,
+    "loss_scale": "raw",
+    "warmup": 0.05,
+    "clip": 1.0,
+    "mask_distribution": "stratified",
+    "checkpoint": "auto",
+    "keep_checkpoints": false,
+    "gradient_audit": false,
+    "val_every": 64,
+    "val_cap": 256,
+    "diffusion_steps": [
+      1,
+      2,
+      4,
+      8,
+      16,
+      32
+    ],
+    "vocab": 1024,
+    "width": 48,
+    "depth": 2,
+    "dropout": 0.0,
+    "text_encoder": "cnn",
+    "fusion": 1.0,
+    "modality_dropout": 0.2,
+    "rollout_fraction": 0.0,
+    "scheduler": "constant",
+    "query_batch": 384,
+    "method": "weighted",
+    "topology": "train",
+    "models": "D:\\Python Project\\local_models",
+    "model": null,
+    "backbone_mode": "frozen",
+    "encoder_batch": 16,
+    "cache_mib": 2048,
+    "lora_rank": 8,
+    "lora_alpha": 2,
+    "lora_targets": "q_proj,v_proj",
+    "negative_ratio": 1,
+    "holdout_text": false,
+    "edge_targets": "all",
+    "edge_objective": "bce",
+    "embedding_loss": "mse",
+    "consistency_weight": 0.0,
+    "supervised_weight": 0.0,
+    "rl_group": 8,
+    "rl_entropy": 0.01,
+    "rl_reward": "zsum",
+    "rl_text_weight": 0.5,
+    "locked_split": null,
+    "tag": "v3-citeseer"
+  },
+  "result": {
+    "seed": 42,
+    "seconds": 3.7612699000164866,
+    "target_limit": 256,
+    "directions": {
+      "text": [
+        {
+          "rates": [
+            0.25,
+            0.75
+          ],
+          "targets": 256,
+          "messages": 410,
+          "utility_mae": 0.07086941599845886,
+          "utility_sign_accuracy": 0.5268292427062988,
+          "utility_spearman": 0.0195052874702344,
+          "negative_loo_fraction": 0.5317073464393616,
+          "loo_mean": -0.011803686618804932,
+          "shapley_mean": -0.00814877450466156,
+          "absolute_interaction_mean": 0.01000803429633379,
+          "full": {
+            "loss": 5.140702724456787,
+            "accuracy": 0.15625,
+            "perplexity": 170.83577662832909
+          },
+          "none": {
+            "loss": 5.127652168273926,
+            "accuracy": 0.1484375,
+            "perplexity": 168.62075976623345
+          },
+          "soft": {
+            "loss": 5.129254341125488,
+            "accuracy": 0.15625,
+            "perplexity": 168.8911359065596
+          },
+          "hard": {
+            "loss": 5.1280622482299805,
+            "accuracy": 0.15234375,
+            "perplexity": 168.68992194002968
+          },
+          "direct_soft": {
+            "loss": 5.125043869018555,
+            "accuracy": 0.15625,
+            "perplexity": 168.18151944821315
+          },
+          "budgets": {
+            "1": {
+              "random": {
+                "loss": 5.139678478240967,
+                "accuracy": 0.15625,
+                "perplexity": 170.66088831022913,
+                "messages_per_target": 0.80078125
+              },
+              "similarity": {
+                "loss": 5.13707160949707,
+                "accuracy": 0.15234375,
+                "perplexity": 170.21657715673635,
+                "messages_per_target": 0.80078125
+              },
+              "top_utility": {
+                "loss": 5.136449337005615,
+                "accuracy": 0.15234375,
+                "perplexity": 170.11068901223868,
+                "messages_per_target": 0.80078125
+              },
+              "direct_top": {
+                "loss": 5.137539863586426,
+                "accuracy": 0.15625,
+                "perplexity": 170.29630042898353,
+                "messages_per_target": 0.80078125
+              },
+              "complementary": {
+                "loss": 5.136449337005615,
+                "accuracy": 0.15234375,
+                "perplexity": 170.11068901223868,
+                "messages_per_target": 0.80078125
+              },
+              "synergy": {
+                "loss": 5.136449337005615,
+                "accuracy": 0.15234375,
+                "perplexity": 170.11068901223868,
+                "messages_per_target": 0.80078125
+              },
+              "oracle_analysis_only": {
+                "loss": 5.089991569519043,
+                "accuracy": 0.15625,
+                "perplexity": 162.38849303462027,
+                "messages_per_target": 0.4765625
+              },
+              "oracle_matched_count_analysis_only": {
+                "loss": 5.1253557205200195,
+                "accuracy": 0.15625,
+                "perplexity": 168.23397528636255,
+                "messages_per_target": 0.80078125
+              },
+              "shapley_rank_analysis_only": {
+                "loss": 5.125428199768066,
+                "accuracy": 0.15625,
+                "perplexity": 168.24616920028475,
+                "messages_per_target": 0.80078125
+              },
+              "regret_decomposition": {
+                "metric": "loss",
+                "learned_to_proxy": 0.0,
+                "proxy_to_gold": 0.011093616485595703,
+                "learned_to_gold": 0.011093616485595703
+              }
+            },
+            "2": {
+              "random": {
+                "loss": 5.139822483062744,
+                "accuracy": 0.16015625,
+                "perplexity": 170.68546607065014,
+                "messages_per_target": 1.21484375
+              },
+              "similarity": {
+                "loss": 5.138273239135742,
+                "accuracy": 0.16015625,
+                "perplexity": 170.42123737910973,
+                "messages_per_target": 1.21484375
+              },
+              "top_utility": {
+                "loss": 5.1396942138671875,
+                "accuracy": 0.16015625,
+                "perplexity": 170.66357378730683,
+                "messages_per_target": 1.21484375
+              },
+              "direct_top": {
+                "loss": 5.1388020515441895,
+                "accuracy": 0.16015625,
+                "perplexity": 170.51138207681538,
+                "messages_per_target": 1.21484375
+              },
+              "complementary": {
+                "loss": 5.13974666595459,
+                "accuracy": 0.16015625,
+                "perplexity": 170.67252568276626,
+                "messages_per_target": 1.21484375
+              },
+              "synergy": {
+                "loss": 5.13970947265625,
+                "accuracy": 0.16015625,
+                "perplexity": 170.66617792664786,
+                "messages_per_target": 1.21484375
+              },
+              "oracle_analysis_only": {
+                "loss": 5.081501483917236,
+                "accuracy": 0.16015625,
+                "perplexity": 161.0156369074841,
+                "messages_per_target": 0.6875
+              },
+              "oracle_matched_count_analysis_only": {
+                "loss": 5.13004732131958,
+                "accuracy": 0.16015625,
+                "perplexity": 169.02511634718832,
+                "messages_per_target": 1.21484375
+              },
+              "shapley_rank_analysis_only": {
+                "loss": 5.13004732131958,
+                "accuracy": 0.16015625,
+                "perplexity": 169.02511634718832,
+                "messages_per_target": 1.21484375
+              },
+              "regret_decomposition": {
+                "metric": "loss",
+                "learned_to_proxy": -1.52587890625e-05,
+                "proxy_to_gold": 0.009662151336669922,
+                "learned_to_gold": 0.009646892547607422
+              }
+            },
+            "3": {
+              "random": {
+                "loss": 5.139086723327637,
+                "accuracy": 0.15625,
+                "perplexity": 170.55992876565765,
+                "messages_per_target": 1.47265625
+              },
+              "similarity": {
+                "loss": 5.138063430786133,
+                "accuracy": 0.15625,
+                "perplexity": 170.38548533122704,
+                "messages_per_target": 1.47265625
+              },
+              "top_utility": {
+                "loss": 5.139140605926514,
+                "accuracy": 0.15625,
+                "perplexity": 170.5691192254845,
+                "messages_per_target": 1.47265625
+              },
+              "direct_top": {
+                "loss": 5.138636112213135,
+                "accuracy": 0.15625,
+                "perplexity": 170.4830898795954,
+                "messages_per_target": 1.47265625
+              },
+              "complementary": {
+                "loss": 5.139580726623535,
+                "accuracy": 0.15625,
+                "perplexity": 170.6442067477026,
+                "messages_per_target": 1.47265625
+              },
+              "synergy": {
+                "loss": 5.1397705078125,
+                "accuracy": 0.15625,
+                "perplexity": 170.6765948813812,
+                "messages_per_target": 1.47265625
+              },
+              "oracle_analysis_only": {
+                "loss": 5.078923225402832,
+                "accuracy": 0.16015625,
+                "perplexity": 160.60103168007512,
+                "messages_per_target": 0.7734375
+              },
+              "oracle_matched_count_analysis_only": {
+                "loss": 5.135565757751465,
+                "accuracy": 0.15625,
+                "perplexity": 169.96044912071838,
+                "messages_per_target": 1.47265625
+              },
+              "shapley_rank_analysis_only": {
+                "loss": 5.135581016540527,
+                "accuracy": 0.15625,
+                "perplexity": 169.96304253114658,
+                "messages_per_target": 1.47265625
+              },
+              "regret_decomposition": {
+                "metric": "loss",
+                "learned_to_proxy": -0.0006299018859863281,
+                "proxy_to_gold": 0.004204750061035156,
+                "learned_to_gold": 0.003574848175048828
+              }
+            },
+            "4": {
+              "random": {
+                "loss": 5.140702724456787,
+                "accuracy": 0.15625,
+                "perplexity": 170.83577662832909,
+                "messages_per_target": 1.6015625
+              },
+              "similarity": {
+                "loss": 5.140702724456787,
+                "accuracy": 0.15625,
+                "perplexity": 170.83577662832909,
+                "messages_per_target": 1.6015625
+              },
+              "top_utility": {
+                "loss": 5.140702724456787,
+                "accuracy": 0.15625,
+                "perplexity": 170.83577662832909,
+                "messages_per_target": 1.6015625
+              },
+              "direct_top": {
+                "loss": 5.140702724456787,
+                "accuracy": 0.15625,
+                "perplexity": 170.83577662832909,
+                "messages_per_target": 1.6015625
+              },
+              "complementary": {
+                "loss": 5.140702724456787,
+                "accuracy": 0.15625,
+                "perplexity": 170.83577662832909,
+                "messages_per_target": 1.6015625
+              },
+              "synergy": {
+                "loss": 5.140702724456787,
+                "accuracy": 0.15625,
+                "perplexity": 170.83577662832909,
+                "messages_per_target": 1.6015625
+              },
+              "oracle_analysis_only": {
+                "loss": 5.078520774841309,
+                "accuracy": 0.16015625,
+                "perplexity": 160.53641070893948,
+                "messages_per_target": 0.796875
+              },
+              "oracle_matched_count_analysis_only": {
+                "loss": 5.140702724456787,
+                "accuracy": 0.15625,
+                "perplexity": 170.83577662832909,
+                "messages_per_target": 1.6015625
+              },
+              "shapley_rank_analysis_only": {
+                "loss": 5.140702724456787,
+                "accuracy": 0.15625,
+                "perplexity": 170.83577662832909,
+                "messages_per_target": 1.6015625
+              },
+              "regret_decomposition": {
+                "metric": "loss",
+                "learned_to_proxy": 0.0,
+                "proxy_to_gold": 0.0,
+                "learned_to_gold": 0.0
+              }
+            }
+          }
+        },
+        {
+          "rates": [
+            0.5,
+            0.5
+          ],
+          "targets": 256,
+          "messages": 449,
+          "utility_mae": 0.06875734776258469,
+          "utility_sign_accuracy": 0.5211581587791443,
+          "utility_spearman": 0.05914983533492007,
+          "negative_loo_fraction": 0.5345211625099182,
+          "loo_mean": -0.008714152500033379,
+          "shapley_mean": -0.0069606429897248745,
+          "absolute_interaction_mean": 0.010351059027016163,
+          "full": {
+            "loss": 5.31198263168335,
+            "accuracy": 0.13671875,
+            "perplexity": 202.75181232705688
+          },
+          "none": {
+            "loss": 5.299774169921875,
+            "accuracy": 0.140625,
+            "perplexity": 200.29157300547018
+          },
+          "soft": {
+            "loss": 5.300593376159668,
+            "accuracy": 0.13671875,
+            "perplexity": 200.45572033753288
+          },
+          "hard": {
+            "loss": 5.300872802734375,
+            "accuracy": 0.13671875,
+            "perplexity": 200.51174081928838
+          },
+          "direct_soft": {
+            "loss": 5.301181793212891,
+            "accuracy": 0.1328125,
+            "perplexity": 200.57370661095894
+          },
+          "budgets": {
+            "1": {
+              "random": {
+                "loss": 5.30735445022583,
+                "accuracy": 0.13671875,
+                "perplexity": 201.81560828099813,
+                "messages_per_target": 0.85546875
+              },
+              "similarity": {
+                "loss": 5.306777000427246,
+                "accuracy": 0.13671875,
+                "perplexity": 201.6991035397022,
+                "messages_per_target": 0.85546875
+              },
+              "top_utility": {
+                "loss": 5.3070268630981445,
+                "accuracy": 0.13671875,
+                "perplexity": 201.74950691312898,
+                "messages_per_target": 0.85546875
+              },
+              "direct_top": {
+                "loss": 5.3080058097839355,
+                "accuracy": 0.13671875,
+                "perplexity": 201.9471056278045,
+                "messages_per_target": 0.85546875
+              },
+              "complementary": {
+                "loss": 5.3070268630981445,
+                "accuracy": 0.13671875,
+                "perplexity": 201.74950691312898,
+                "messages_per_target": 0.85546875
+              },
+              "synergy": {
+                "loss": 5.3070268630981445,
+                "accuracy": 0.13671875,
+                "perplexity": 201.74950691312898,
+                "messages_per_target": 0.85546875
+              },
+              "oracle_analysis_only": {
+                "loss": 5.256797790527344,
+                "accuracy": 0.14453125,
+                "perplexity": 191.8661110565704,
+                "messages_per_target": 0.5234375
+              },
+              "oracle_matched_count_analysis_only": {
+                "loss": 5.294499397277832,
+                "accuracy": 0.13671875,
+                "perplexity": 199.23786198152607,
+                "messages_per_target": 0.85546875
+              },
+              "shapley_rank_analysis_only": {
+                "loss": 5.294536590576172,
+                "accuracy": 0.13671875,
+                "perplexity": 199.24527243257606,
+                "messages_per_target": 0.85546875
+              },
+              "regret_decomposition": {
+                "metric": "loss",
+                "learned_to_proxy": 0.0,
+                "proxy_to_gold": 0.0125274658203125,
+                "learned_to_gold": 0.0125274658203125
+              }
+            },
+            "2": {
+              "random": {
+                "loss": 5.311245918273926,
+                "accuracy": 0.13671875,
+                "perplexity": 202.60249735605458,
+                "messages_per_target": 1.296875
+              },
+              "similarity": {
+                "loss": 5.310292720794678,
+                "accuracy": 0.13671875,
+                "perplexity": 202.40946917788708,
+                "messages_per_target": 1.296875
+              },
+              "top_utility": {
+                "loss": 5.311722278594971,
+                "accuracy": 0.13671875,
+                "perplexity": 202.6990321375839,
+                "messages_per_target": 1.296875
+              },
+              "direct_top": {
+                "loss": 5.312058448791504,
+                "accuracy": 0.13671875,
+                "perplexity": 202.7671849658877,
+                "messages_per_target": 1.296875
+              },
+              "complementary": {
+                "loss": 5.3111252784729,
+                "accuracy": 0.13671875,
+                "perplexity": 202.5780569053615,
+                "messages_per_target": 1.296875
+              },
+              "synergy": {
+                "loss": 5.3111252784729,
+                "accuracy": 0.13671875,
+                "perplexity": 202.5780569053615,
+                "messages_per_target": 1.296875
+              },
+              "oracle_analysis_only": {
+                "loss": 5.250836372375488,
+                "accuracy": 0.14453125,
+                "perplexity": 190.72571949219363,
+                "messages_per_target": 0.69140625
+              },
+              "oracle_matched_count_analysis_only": {
+                "loss": 5.303431510925293,
+                "accuracy": 0.13671875,
+                "perplexity": 201.02544878702037,
+                "messages_per_target": 1.296875
+              },
+              "shapley_rank_analysis_only": {
+                "loss": 5.303509712219238,
+                "accuracy": 0.13671875,
+                "perplexity": 201.04116985192724,
+                "messages_per_target": 1.296875
+              },
+              "regret_decomposition": {
+                "metric": "loss",
+                "learned_to_proxy": 0.0005970001220703125,
+                "proxy_to_gold": 0.007693767547607422,
+                "learned_to_gold": 0.008290767669677734
+              }
+            },
+            "3": {
+              "random": {
+                "loss": 5.312614440917969,
+                "accuracy": 0.13671875,
+                "perplexity": 202.87995327047395,
+                "messages_per_target": 1.5703125
+              },
+              "similarity": {
+                "loss": 5.311829566955566,
+                "accuracy": 0.13671875,
+                "perplexity": 202.72078055109125,
+                "messages_per_target": 1.5703125
+              },
+              "top_utility": {
+                "loss": 5.312027931213379,
+                "accuracy": 0.13671875,
+                "perplexity": 202.7609970968992,
+                "messages_per_target": 1.5703125
+              },
+              "direct_top": {
+                "loss": 5.312446117401123,
+                "accuracy": 0.13671875,
+                "perplexity": 202.8458066771599,
+                "messages_per_target": 1.5703125
+              },
+              "complementary": {
+                "loss": 5.313198089599609,
+                "accuracy": 0.13671875,
+                "perplexity": 202.99839844955557,
+                "messages_per_target": 1.5703125
+              },
+              "synergy": {
+                "loss": 5.313082695007324,
+                "accuracy": 0.13671875,
+                "perplexity": 202.97497488363433,
+                "messages_per_target": 1.5703125
+              },
+              "oracle_analysis_only": {
+                "loss": 5.2483062744140625,
+                "accuracy": 0.14453125,
+                "perplexity": 190.2437746790029,
+                "messages_per_target": 0.77734375
+              },
+              "oracle_matched_count_analysis_only": {
+                "loss": 5.308106899261475,
+                "accuracy": 0.13671875,
+                "perplexity": 201.96752138709476,
+                "messages_per_target": 1.5703125
+              },
+              "shapley_rank_analysis_only": {
+                "loss": 5.308116912841797,
+                "accuracy": 0.13671875,
+                "perplexity": 201.96954381521851,
+                "messages_per_target": 1.5703125
+              },
+              "regret_decomposition": {
+                "metric": "loss",
+                "learned_to_proxy": -0.0010547637939453125,
+                "proxy_to_gold": 0.004975795745849609,
+                "learned_to_gold": 0.003921031951904297
+              }
+            },
+            "4": {
+              "random": {
+                "loss": 5.31198263168335,
+                "accuracy": 0.13671875,
+                "perplexity": 202.75181232705688,
+                "messages_per_target": 1.75390625
+              },
+              "similarity": {
+                "loss": 5.31198263168335,
+                "accuracy": 0.13671875,
+                "perplexity": 202.75181232705688,
+                "messages_per_target": 1.75390625
+              },
+              "top_utility": {
+                "loss": 5.31198263168335,
+                "accuracy": 0.13671875,
+                "perplexity": 202.75181232705688,
+                "messages_per_target": 1.75390625
+              },
+              "direct_top": {
+                "loss": 5.31198263168335,
+                "accuracy": 0.13671875,
+                "perplexity": 202.75181232705688,
+                "messages_per_target": 1.75390625
+              },
+              "complementary": {
+                "loss": 5.31198263168335,
+                "accuracy": 0.13671875,
+                "perplexity": 202.75181232705688,
+                "messages_per_target": 1.75390625
+              },
+              "synergy": {
+                "loss": 5.31198263168335,
+                "accuracy": 0.13671875,
+                "perplexity": 202.75181232705688,
+                "messages_per_target": 1.75390625
+              },
+              "oracle_analysis_only": {
+                "loss": 5.247302055358887,
+                "accuracy": 0.14453125,
+                "perplexity": 190.05282414946896,
+                "messages_per_target": 0.83203125
+              },
+              "oracle_matched_count_analysis_only": {
+                "loss": 5.31198263168335,
+                "accuracy": 0.13671875,
+                "perplexity": 202.75181232705688,
+                "messages_per_target": 1.75390625
+              },
+              "shapley_rank_analysis_only": {
+                "loss": 5.31198263168335,
+                "accuracy": 0.13671875,
+                "perplexity": 202.75181232705688,
+                "messages_per_target": 1.75390625
+              },
+              "regret_decomposition": {
+                "metric": "loss",
+                "learned_to_proxy": 0.0,
+                "proxy_to_gold": 0.0,
+                "learned_to_gold": 0.0
+              }
+            }
+          }
+        },
+        {
+          "rates": [
+            0.75,
+            0.25
+          ],
+          "targets": 256,
+          "messages": 452,
+          "utility_mae": 0.08351276814937592,
+          "utility_sign_accuracy": 0.4955752193927765,
+          "utility_spearman": -0.030851405876557034,
+          "negative_loo_fraction": 0.491150438785553,
+          "loo_mean": -0.006377208977937698,
+          "shapley_mean": -0.00325091858394444,
+          "absolute_interaction_mean": 0.017308034002780914,
+          "full": {
+            "loss": 5.613722801208496,
+            "accuracy": 0.09375,
+            "perplexity": 274.16299484208713
+          },
+          "none": {
+            "loss": 5.607983112335205,
+            "accuracy": 0.09375,
+            "perplexity": 272.59389194006957
+          },
+          "soft": {
+            "loss": 5.607569217681885,
+            "accuracy": 0.09375,
+            "perplexity": 272.4810901313109
+          },
+          "hard": {
+            "loss": 5.6123762130737305,
+            "accuracy": 0.09375,
+            "perplexity": 273.79405866452987
+          },
+          "direct_soft": {
+            "loss": 5.609862327575684,
+            "accuracy": 0.09375,
+            "perplexity": 273.1066361637503
+          },
+          "budgets": {
+            "1": {
+              "random": {
+                "loss": 5.609653472900391,
+                "accuracy": 0.09375,
+                "perplexity": 273.04960252201266,
+                "messages_per_target": 0.87890625
+              },
+              "similarity": {
+                "loss": 5.608705997467041,
+                "accuracy": 0.09375,
+                "perplexity": 272.7910172524769,
+                "messages_per_target": 0.87890625
+              },
+              "top_utility": {
+                "loss": 5.609321117401123,
+                "accuracy": 0.09375,
+                "perplexity": 272.9588680639249,
+                "messages_per_target": 0.87890625
+              },
+              "direct_top": {
+                "loss": 5.611549377441406,
+                "accuracy": 0.09375,
+                "perplexity": 273.5677695457527,
+                "messages_per_target": 0.87890625
+              },
+              "complementary": {
+                "loss": 5.609321117401123,
+                "accuracy": 0.09375,
+                "perplexity": 272.9588680639249,
+                "messages_per_target": 0.87890625
+              },
+              "synergy": {
+                "loss": 5.609321117401123,
+                "accuracy": 0.09375,
+                "perplexity": 272.9588680639249,
+                "messages_per_target": 0.87890625
+              },
+              "oracle_analysis_only": {
+                "loss": 5.552652359008789,
+                "accuracy": 0.09375,
+                "perplexity": 257.9207478892647,
+                "messages_per_target": 0.54296875
+              },
+              "oracle_matched_count_analysis_only": {
+                "loss": 5.592911720275879,
+                "accuracy": 0.09375,
+                "perplexity": 268.5163269951759,
+                "messages_per_target": 0.87890625
+              },
+              "shapley_rank_analysis_only": {
+                "loss": 5.592948913574219,
+                "accuracy": 0.09375,
+                "perplexity": 268.5263141887621,
+                "messages_per_target": 0.87890625
+              },
+              "regret_decomposition": {
+                "metric": "loss",
+                "learned_to_proxy": 0.0,
+                "proxy_to_gold": 0.01640939712524414,
+                "learned_to_gold": 0.01640939712524414
+              }
+            },
+            "2": {
+              "random": {
+                "loss": 5.613979339599609,
+                "accuracy": 0.09375,
+                "perplexity": 274.23333719805834,
+                "messages_per_target": 1.35546875
+              },
+              "similarity": {
+                "loss": 5.613918781280518,
+                "accuracy": 0.09375,
+                "perplexity": 274.21673059095787,
+                "messages_per_target": 1.35546875
+              },
+              "top_utility": {
+                "loss": 5.614497661590576,
+                "accuracy": 0.09375,
+                "perplexity": 274.3755152111966,
+                "messages_per_target": 1.35546875
+              },
+              "direct_top": {
+                "loss": 5.614309310913086,
+                "accuracy": 0.09375,
+                "perplexity": 274.32384126358414,
+                "messages_per_target": 1.35546875
+              },
+              "complementary": {
+                "loss": 5.613921165466309,
+                "accuracy": 0.09375,
+                "perplexity": 274.21738437537,
+                "messages_per_target": 1.35546875
+              },
+              "synergy": {
+                "loss": 5.613667964935303,
+                "accuracy": 0.09375,
+                "perplexity": 274.14796117740127,
+                "messages_per_target": 1.35546875
+              },
+              "oracle_analysis_only": {
+                "loss": 5.543542861938477,
+                "accuracy": 0.09375,
+                "perplexity": 255.58188868130748,
+                "messages_per_target": 0.77734375
+              },
+              "oracle_matched_count_analysis_only": {
+                "loss": 5.603873252868652,
+                "accuracy": 0.09375,
+                "perplexity": 271.47586838630406,
+                "messages_per_target": 1.35546875
+              },
+              "shapley_rank_analysis_only": {
+                "loss": 5.603903293609619,
+                "accuracy": 0.09375,
+                "perplexity": 271.48402384504243,
+                "messages_per_target": 1.35546875
+              },
+              "regret_decomposition": {
+                "metric": "loss",
+                "learned_to_proxy": 0.0008296966552734375,
+                "proxy_to_gold": 0.00979471206665039,
+                "learned_to_gold": 0.010624408721923828
+              }
+            },
+            "3": {
+              "random": {
+                "loss": 5.614856243133545,
+                "accuracy": 0.09375,
+                "perplexity": 274.47391884860355,
+                "messages_per_target": 1.63671875
+              },
+              "similarity": {
+                "loss": 5.614109039306641,
+                "accuracy": 0.09375,
+                "perplexity": 274.2689074882294,
+                "messages_per_target": 1.63671875
+              },
+              "top_utility": {
+                "loss": 5.6146063804626465,
+                "accuracy": 0.09375,
+                "perplexity": 274.4053466293238,
+                "messages_per_target": 1.63671875
+              },
+              "direct_top": {
+                "loss": 5.615644454956055,
+                "accuracy": 0.09375,
+                "perplexity": 274.6903477211034,
+                "messages_per_target": 1.63671875
+              },
+              "complementary": {
+                "loss": 5.615238189697266,
+                "accuracy": 0.09375,
+                "perplexity": 274.57877324185165,
+                "messages_per_target": 1.63671875
+              },
+              "synergy": {
+                "loss": 5.615087509155273,
+                "accuracy": 0.09375,
+                "perplexity": 274.5374026804276,
+                "messages_per_target": 1.63671875
+              },
+              "oracle_analysis_only": {
+                "loss": 5.540426731109619,
+                "accuracy": 0.09375,
+                "perplexity": 254.78670167551846,
+                "messages_per_target": 0.88671875
+              },
+              "oracle_matched_count_analysis_only": {
+                "loss": 5.611395359039307,
+                "accuracy": 0.09375,
+                "perplexity": 273.5256383195966,
+                "messages_per_target": 1.63671875
+              },
+              "shapley_rank_analysis_only": {
+                "loss": 5.6113996505737305,
+                "accuracy": 0.09375,
+                "perplexity": 273.5268121668081,
+                "messages_per_target": 1.63671875
+              },
+              "regret_decomposition": {
+                "metric": "loss",
+                "learned_to_proxy": -0.0004811286926269531,
+                "proxy_to_gold": 0.003692150115966797,
+                "learned_to_gold": 0.0032110214233398438
+              }
+            },
+            "4": {
+              "random": {
+                "loss": 5.613722801208496,
+                "accuracy": 0.09375,
+                "perplexity": 274.16299484208713,
+                "messages_per_target": 1.765625
+              },
+              "similarity": {
+                "loss": 5.613722801208496,
+                "accuracy": 0.09375,
+                "perplexity": 274.16299484208713,
+                "messages_per_target": 1.765625
+              },
+              "top_utility": {
+                "loss": 5.613722801208496,
+                "accuracy": 0.09375,
+                "perplexity": 274.16299484208713,
+                "messages_per_target": 1.765625
+              },
+              "direct_top": {
+                "loss": 5.613722801208496,
+                "accuracy": 0.09375,
+                "perplexity": 274.16299484208713,
+                "messages_per_target": 1.765625
+              },
+              "complementary": {
+                "loss": 5.613722801208496,
+                "accuracy": 0.09375,
+                "perplexity": 274.16299484208713,
+                "messages_per_target": 1.765625
+              },
+              "synergy": {
+                "loss": 5.613722801208496,
+                "accuracy": 0.09375,
+                "perplexity": 274.16299484208713,
+                "messages_per_target": 1.765625
+              },
+              "oracle_analysis_only": {
+                "loss": 5.539754867553711,
+                "accuracy": 0.09375,
+                "perplexity": 254.615577268696,
+                "messages_per_target": 0.921875
+              },
+              "oracle_matched_count_analysis_only": {
+                "loss": 5.613722801208496,
+                "accuracy": 0.09375,
+                "perplexity": 274.16299484208713,
+                "messages_per_target": 1.765625
+              },
+              "shapley_rank_analysis_only": {
+                "loss": 5.613722801208496,
+                "accuracy": 0.09375,
+                "perplexity": 274.16299484208713,
+                "messages_per_target": 1.765625
+              },
+              "regret_decomposition": {
+                "metric": "loss",
+                "learned_to_proxy": 0.0,
+                "proxy_to_gold": 0.0,
+                "learned_to_gold": 0.0
+              }
+            }
+          }
+        },
+        {
+          "rates": [
+            0.9,
+            0.9
+          ],
+          "targets": 256,
+          "messages": 432,
+          "utility_mae": 0.09196823835372925,
+          "utility_sign_accuracy": 0.4791666567325592,
+          "utility_spearman": -0.09644207989583743,
+          "negative_loo_fraction": 0.5023148059844971,
+          "loo_mean": -0.0045105209574103355,
+          "shapley_mean": -0.005066041834652424,
+          "absolute_interaction_mean": 0.013402995653450489,
+          "full": {
+            "loss": 5.581888198852539,
+            "accuracy": 0.07421875,
+            "perplexity": 265.5725865148863
+          },
+          "none": {
+            "loss": 5.573339462280273,
+            "accuracy": 0.07421875,
+            "perplexity": 263.3119529796553
+          },
+          "soft": {
+            "loss": 5.57615852355957,
+            "accuracy": 0.0703125,
+            "perplexity": 264.0552927786153
+          },
+          "hard": {
+            "loss": 5.591194152832031,
+            "accuracy": 0.07421875,
+            "perplexity": 268.05552793380167
+          },
+          "direct_soft": {
+            "loss": 5.576568603515625,
+            "accuracy": 0.07421875,
+            "perplexity": 264.16359876701364
+          },
+          "budgets": {
+            "1": {
+              "random": {
+                "loss": 5.584781646728516,
+                "accuracy": 0.07421875,
+                "perplexity": 266.34211971647903,
+                "messages_per_target": 0.84375
+              },
+              "similarity": {
+                "loss": 5.583044528961182,
+                "accuracy": 0.07421875,
+                "perplexity": 265.87985370962065,
+                "messages_per_target": 0.84375
+              },
+              "top_utility": {
+                "loss": 5.586959362030029,
+                "accuracy": 0.07421875,
+                "perplexity": 266.9227690410079,
+                "messages_per_target": 0.84375
+              },
+              "direct_top": {
+                "loss": 5.584176540374756,
+                "accuracy": 0.07421875,
+                "perplexity": 266.18100315880724,
+                "messages_per_target": 0.84375
+              },
+              "complementary": {
+                "loss": 5.586959362030029,
+                "accuracy": 0.07421875,
+                "perplexity": 266.9227690410079,
+                "messages_per_target": 0.84375
+              },
+              "synergy": {
+                "loss": 5.586959362030029,
+                "accuracy": 0.07421875,
+                "perplexity": 266.9227690410079,
+                "messages_per_target": 0.84375
+              },
+              "oracle_analysis_only": {
+                "loss": 5.516573429107666,
+                "accuracy": 0.078125,
+                "perplexity": 248.7811088959957,
+                "messages_per_target": 0.48828125
+              },
+              "oracle_matched_count_analysis_only": {
+                "loss": 5.569674015045166,
+                "accuracy": 0.07421875,
+                "perplexity": 262.3485636147122,
+                "messages_per_target": 0.84375
+              },
+              "shapley_rank_analysis_only": {
+                "loss": 5.569702625274658,
+                "accuracy": 0.07421875,
+                "perplexity": 262.35606957469724,
+                "messages_per_target": 0.84375
+              },
+              "regret_decomposition": {
+                "metric": "loss",
+                "learned_to_proxy": 0.0,
+                "proxy_to_gold": 0.01728534698486328,
+                "learned_to_gold": 0.01728534698486328
+              }
+            },
+            "2": {
+              "random": {
+                "loss": 5.584814071655273,
+                "accuracy": 0.07421875,
+                "perplexity": 266.3507559802177,
+                "messages_per_target": 1.23828125
+              },
+              "similarity": {
+                "loss": 5.5811662673950195,
+                "accuracy": 0.07421875,
+                "perplexity": 265.3809305000035,
+                "messages_per_target": 1.23828125
+              },
+              "top_utility": {
+                "loss": 5.583292484283447,
+                "accuracy": 0.07421875,
+                "perplexity": 265.9457882084983,
+                "messages_per_target": 1.23828125
+              },
+              "direct_top": {
+                "loss": 5.580506324768066,
+                "accuracy": 0.07421875,
+                "perplexity": 265.20585208879356,
+                "messages_per_target": 1.23828125
+              },
+              "complementary": {
+                "loss": 5.584068775177002,
+                "accuracy": 0.07421875,
+                "perplexity": 266.1523196559329,
+                "messages_per_target": 1.23828125
+              },
+              "synergy": {
+                "loss": 5.584147930145264,
+                "accuracy": 0.07421875,
+                "perplexity": 266.17338776815996,
+                "messages_per_target": 1.23828125
+              },
+              "oracle_analysis_only": {
+                "loss": 5.507602214813232,
+                "accuracy": 0.078125,
+                "perplexity": 246.5592216708347,
+                "messages_per_target": 0.67578125
+              },
+              "oracle_matched_count_analysis_only": {
+                "loss": 5.571941375732422,
+                "accuracy": 0.07421875,
+                "perplexity": 262.9440773012468,
+                "messages_per_target": 1.23828125
+              },
+              "shapley_rank_analysis_only": {
+                "loss": 5.572000503540039,
+                "accuracy": 0.07421875,
+                "perplexity": 262.95962506771167,
+                "messages_per_target": 1.23828125
+              },
+              "regret_decomposition": {
+                "metric": "loss",
+                "learned_to_proxy": -0.0008554458618164062,
+                "proxy_to_gold": 0.012206554412841797,
+                "learned_to_gold": 0.01135110855102539
+              }
+            },
+            "3": {
+              "random": {
+                "loss": 5.583033084869385,
+                "accuracy": 0.07421875,
+                "perplexity": 265.8768109735786,
+                "messages_per_target": 1.51953125
+              },
+              "similarity": {
+                "loss": 5.58217716217041,
+                "accuracy": 0.07421875,
+                "perplexity": 265.6493383393181,
+                "messages_per_target": 1.51953125
+              },
+              "top_utility": {
+                "loss": 5.582353591918945,
+                "accuracy": 0.07421875,
+                "perplexity": 265.69621092001705,
+                "messages_per_target": 1.51953125
+              },
+              "direct_top": {
+                "loss": 5.581784248352051,
+                "accuracy": 0.07421875,
+                "perplexity": 265.5449815464021,
+                "messages_per_target": 1.51953125
+              },
+              "complementary": {
+                "loss": 5.582915306091309,
+                "accuracy": 0.07421875,
+                "perplexity": 265.8454981716913,
+                "messages_per_target": 1.51953125
+              },
+              "synergy": {
+                "loss": 5.5829176902771,
+                "accuracy": 0.07421875,
+                "perplexity": 265.84613199750623,
+                "messages_per_target": 1.51953125
+              },
+              "oracle_analysis_only": {
+                "loss": 5.504744529724121,
+                "accuracy": 0.078125,
+                "perplexity": 245.85563884736425,
+                "messages_per_target": 0.78515625
+              },
+              "oracle_matched_count_analysis_only": {
+                "loss": 5.578177452087402,
+                "accuracy": 0.07421875,
+                "perplexity": 264.58894005872446,
+                "messages_per_target": 1.51953125
+              },
+              "shapley_rank_analysis_only": {
+                "loss": 5.578220844268799,
+                "accuracy": 0.07421875,
+                "perplexity": 264.6004213991054,
+                "messages_per_target": 1.51953125
+              },
+              "regret_decomposition": {
+                "metric": "loss",
+                "learned_to_proxy": -0.0005640983581542969,
+                "proxy_to_gold": 0.004740238189697266,
+                "learned_to_gold": 0.004176139831542969
+              }
+            },
+            "4": {
+              "random": {
+                "loss": 5.581888198852539,
+                "accuracy": 0.07421875,
+                "perplexity": 265.5725865148863,
+                "messages_per_target": 1.6875
+              },
+              "similarity": {
+                "loss": 5.581888198852539,
+                "accuracy": 0.07421875,
+                "perplexity": 265.5725865148863,
+                "messages_per_target": 1.6875
+              },
+              "top_utility": {
+                "loss": 5.581888198852539,
+                "accuracy": 0.07421875,
+                "perplexity": 265.5725865148863,
+                "messages_per_target": 1.6875
+              },
+              "direct_top": {
+                "loss": 5.581888198852539,
+                "accuracy": 0.07421875,
+                "perplexity": 265.5725865148863,
+                "messages_per_target": 1.6875
+              },
+              "complementary": {
+                "loss": 5.581888198852539,
+                "accuracy": 0.07421875,
+                "perplexity": 265.5725865148863,
+                "messages_per_target": 1.6875
+              },
+              "synergy": {
+                "loss": 5.581888198852539,
+                "accuracy": 0.07421875,
+                "perplexity": 265.5725865148863,
+                "messages_per_target": 1.6875
+              },
+              "oracle_analysis_only": {
+                "loss": 5.503922462463379,
+                "accuracy": 0.078125,
+                "perplexity": 245.65361202699376,
+                "messages_per_target": 0.8359375
+              },
+              "oracle_matched_count_analysis_only": {
+                "loss": 5.581888198852539,
+                "accuracy": 0.07421875,
+                "perplexity": 265.5725865148863,
+                "messages_per_target": 1.6875
+              },
+              "shapley_rank_analysis_only": {
+                "loss": 5.581888198852539,
+                "accuracy": 0.07421875,
+                "perplexity": 265.5725865148863,
+                "messages_per_target": 1.6875
+              },
+              "regret_decomposition": {
+                "metric": "loss",
+                "learned_to_proxy": 0.0,
+                "proxy_to_gold": 0.0,
+                "learned_to_gold": 0.0
+              }
+            }
+          }
+        }
+      ],
+      "edge": [
+        {
+          "rates": [
+            0.25,
+            0.75
+          ],
+          "targets": 256,
+          "messages": 702,
+          "utility_mae": 0.022435972467064857,
+          "utility_sign_accuracy": 0.5156695246696472,
+          "utility_spearman": 0.10780926414681577,
+          "negative_loo_fraction": 0.4971509873867035,
+          "loo_mean": 0.00025784035096876323,
+          "shapley_mean": 0.001137467916123569,
+          "absolute_interaction_mean": 0.01027592457830906,
+          "full": {
+            "loss": 0.6467828154563904,
+            "auc": 0.6758835378135872,
+            "ap": 0.7043655485841427
+          },
+          "none": {
+            "loss": 0.6499019861221313,
+            "auc": 0.6694744552279802,
+            "ap": 0.6940971578392414
+          },
+          "soft": {
+            "loss": 0.6483352184295654,
+            "auc": 0.6709393883904047,
+            "ap": 0.6991300379808665
+          },
+          "hard": {
+            "loss": 0.6460980772972107,
+            "auc": 0.677470548739547,
+            "ap": 0.7053739991341281
+          },
+          "direct_soft": {
+            "loss": 0.6476140022277832,
+            "auc": 0.6747237990600012,
+            "ap": 0.6993974193292288
+          },
+          "budgets": {
+            "1": {
+              "random": {
+                "loss": 0.6499530076980591,
+                "auc": 0.6692302997009095,
+                "ap": 0.695327712786234,
+                "messages_per_target": 0.9609375
+              },
+              "similarity": {
+                "loss": 0.6486172676086426,
+                "auc": 0.6733199047793443,
+                "ap": 0.6973157726325282,
+                "messages_per_target": 0.9609375
+              },
+              "top_utility": {
+                "loss": 0.6487477421760559,
+                "auc": 0.6727705548434352,
+                "ap": 0.6962804962040612,
+                "messages_per_target": 0.9609375
+              },
+              "direct_top": {
+                "loss": 0.6491748094558716,
+                "auc": 0.6712445827992432,
+                "ap": 0.696730225010948,
+                "messages_per_target": 0.9609375
+              },
+              "complementary": {
+                "loss": 0.6487477421760559,
+                "auc": 0.6727705548434352,
+                "ap": 0.6962804962040612,
+                "messages_per_target": 0.9609375
+              },
+              "synergy": {
+                "loss": 0.6487477421760559,
+                "auc": 0.6727705548434352,
+                "ap": 0.6962804962040612,
+                "messages_per_target": 0.9609375
+              },
+              "oracle_analysis_only": {
+                "loss": 0.6240108609199524,
+                "auc": 0.7288042483061711,
+                "ap": 0.7410428973713333,
+                "messages_per_target": 0.734375
+              },
+              "oracle_matched_count_analysis_only": {
+                "loss": 0.6292030811309814,
+                "auc": 0.7190380272233413,
+                "ap": 0.7349388720151666,
+                "messages_per_target": 0.9609375
+              },
+              "shapley_rank_analysis_only": {
+                "loss": 0.6301636695861816,
+                "auc": 0.7166575108344014,
+                "ap": 0.731784588538761,
+                "messages_per_target": 0.9609375
+              },
+              "regret_decomposition": {
+                "metric": "loss",
+                "learned_to_proxy": 0.0,
+                "proxy_to_gold": 0.019544661045074463,
+                "learned_to_gold": 0.019544661045074463
+              }
+            },
+            "2": {
+              "random": {
+                "loss": 0.6480262279510498,
+                "auc": 0.6717328938533846,
+                "ap": 0.698252836358044,
+                "messages_per_target": 1.80859375
+              },
+              "similarity": {
+                "loss": 0.6457916498184204,
+                "auc": 0.67924067631081,
+                "ap": 0.7025691630032054,
+                "messages_per_target": 1.80859375
+              },
+              "top_utility": {
+                "loss": 0.647463858127594,
+                "auc": 0.6750900323506074,
+                "ap": 0.7010182555313262,
+                "messages_per_target": 1.80859375
+              },
+              "direct_top": {
+                "loss": 0.6479691863059998,
+                "auc": 0.6752731489959104,
+                "ap": 0.7009782144494288,
+                "messages_per_target": 1.80859375
+              },
+              "complementary": {
+                "loss": 0.650244951248169,
+                "auc": 0.6705731550997986,
+                "ap": 0.6982440384499256,
+                "messages_per_target": 1.80859375
+              },
+              "synergy": {
+                "loss": 0.6492643356323242,
+                "auc": 0.6733809436611121,
+                "ap": 0.6993890488995024,
+                "messages_per_target": 1.80859375
+              },
+              "oracle_analysis_only": {
+                "loss": 0.6176345348358154,
+                "auc": 0.7457730574375878,
+                "ap": 0.7602790041406945,
+                "messages_per_target": 1.1484375
+              },
+              "oracle_matched_count_analysis_only": {
+                "loss": 0.6304176449775696,
+                "auc": 0.7154977720808154,
+                "ap": 0.7389529054974152,
+                "messages_per_target": 1.80859375
+              },
+              "shapley_rank_analysis_only": {
+                "loss": 0.6322031021118164,
+                "auc": 0.7123237502288958,
+                "ap": 0.734800798734335,
+                "messages_per_target": 1.80859375
+              },
+              "regret_decomposition": {
+                "metric": "loss",
+                "learned_to_proxy": -0.0018004775047302246,
+                "proxy_to_gold": 0.01884669065475464,
+                "learned_to_gold": 0.017046213150024414
+              }
+            },
+            "3": {
+              "random": {
+                "loss": 0.6477200388908386,
+                "auc": 0.6725263993163645,
+                "ap": 0.6996018094009915,
+                "messages_per_target": 2.4375
+              },
+              "similarity": {
+                "loss": 0.646589994430542,
+                "auc": 0.6764328877494964,
+                "ap": 0.704160435413306,
+                "messages_per_target": 2.4375
+              },
+              "top_utility": {
+                "loss": 0.6468685865402222,
+                "auc": 0.6758224989318196,
+                "ap": 0.7020583314372147,
+                "messages_per_target": 2.4375
+              },
+              "direct_top": {
+                "loss": 0.6451504230499268,
+                "auc": 0.6793627540743454,
+                "ap": 0.7075483390853937,
+                "messages_per_target": 2.4375
+              },
+              "complementary": {
+                "loss": 0.6479392051696777,
+                "auc": 0.6723432826710615,
+                "ap": 0.701509606397887,
+                "messages_per_target": 2.4375
+              },
+              "synergy": {
+                "loss": 0.6479012966156006,
+                "auc": 0.6721601660257585,
+                "ap": 0.7016582569631143,
+                "messages_per_target": 2.4375
+              },
+              "oracle_analysis_only": {
+                "loss": 0.6168524026870728,
+                "auc": 0.7479094182994568,
+                "ap": 0.7627290258534829,
+                "messages_per_target": 1.30078125
+              },
+              "oracle_matched_count_analysis_only": {
+                "loss": 0.6413822174072266,
+                "auc": 0.6865043032411646,
+                "ap": 0.7182145203480077,
+                "messages_per_target": 2.4375
+              },
+              "shapley_rank_analysis_only": {
+                "loss": 0.641830325126648,
+                "auc": 0.6855887200146493,
+                "ap": 0.7167409781677923,
+                "messages_per_target": 2.4375
+              },
+              "regret_decomposition": {
+                "metric": "loss",
+                "learned_to_proxy": -0.001032710075378418,
+                "proxy_to_gold": 0.0065190792083740234,
+                "learned_to_gold": 0.0054863691329956055
+              }
+            },
+            "4": {
+              "random": {
+                "loss": 0.6467828154563904,
+                "auc": 0.6758835378135872,
+                "ap": 0.7043655485841427,
+                "messages_per_target": 2.7421875
+              },
+              "similarity": {
+                "loss": 0.6467828154563904,
+                "auc": 0.6758835378135872,
+                "ap": 0.7043655485841427,
+                "messages_per_target": 2.7421875
+              },
+              "top_utility": {
+                "loss": 0.6467828154563904,
+                "auc": 0.6758835378135872,
+                "ap": 0.7043655485841427,
+                "messages_per_target": 2.7421875
+              },
+              "direct_top": {
+                "loss": 0.6467828154563904,
+                "auc": 0.6758835378135872,
+                "ap": 0.7043655485841427,
+                "messages_per_target": 2.7421875
+              },
+              "complementary": {
+                "loss": 0.6467828154563904,
+                "auc": 0.6758835378135872,
+                "ap": 0.7043655485841427,
+                "messages_per_target": 2.7421875
+              },
+              "synergy": {
+                "loss": 0.6467828154563904,
+                "auc": 0.6758835378135872,
+                "ap": 0.7043655485841427,
+                "messages_per_target": 2.7421875
+              },
+              "oracle_analysis_only": {
+                "loss": 0.6168004274368286,
+                "auc": 0.7481535738265276,
+                "ap": 0.7629693127587432,
+                "messages_per_target": 1.33203125
+              },
+              "oracle_matched_count_analysis_only": {
+                "loss": 0.6467828154563904,
+                "auc": 0.6758835378135872,
+                "ap": 0.7043655485841427,
+                "messages_per_target": 2.7421875
+              },
+              "shapley_rank_analysis_only": {
+                "loss": 0.6467828154563904,
+                "auc": 0.6758835378135872,
+                "ap": 0.7043655485841427,
+                "messages_per_target": 2.7421875
+              },
+              "regret_decomposition": {
+                "metric": "loss",
+                "learned_to_proxy": 0.0,
+                "proxy_to_gold": 0.0,
+                "learned_to_gold": 0.0
+              }
+            }
+          }
+        },
+        {
+          "rates": [
+            0.5,
+            0.5
+          ],
+          "targets": 256,
+          "messages": 711,
+          "utility_mae": 0.022176964208483696,
+          "utility_sign_accuracy": 0.5175808668136597,
+          "utility_spearman": 0.06670305815359612,
+          "negative_loo_fraction": 0.49367088079452515,
+          "loo_mean": -0.0012912026140838861,
+          "shapley_mean": 0.0006695066695101559,
+          "absolute_interaction_mean": 0.009491246193647385,
+          "full": {
+            "loss": 0.6526357531547546,
+            "auc": 0.6624488049391772,
+            "ap": 0.6916982750635663
+          },
+          "none": {
+            "loss": 0.6544952392578125,
+            "auc": 0.6513234305275384,
+            "ap": 0.681703879076296
+          },
+          "soft": {
+            "loss": 0.6522448062896729,
+            "auc": 0.6594535118283514,
+            "ap": 0.6887738110068082
+          },
+          "hard": {
+            "loss": 0.6505035161972046,
+            "auc": 0.6674002078366648,
+            "ap": 0.6959161354030654
+          },
+          "direct_soft": {
+            "loss": 0.6530015468597412,
+            "auc": 0.6606149520141817,
+            "ap": 0.6861261498151475
+          },
+          "budgets": {
+            "1": {
+              "random": {
+                "loss": 0.6544605493545532,
+                "auc": 0.6564582187175255,
+                "ap": 0.6823791181162653,
+                "messages_per_target": 0.96484375
+              },
+              "similarity": {
+                "loss": 0.655192494392395,
+                "auc": 0.654930007946696,
+                "ap": 0.6846735168501079,
+                "messages_per_target": 0.96484375
+              },
+              "top_utility": {
+                "loss": 0.6501756906509399,
+                "auc": 0.6673390794058316,
+                "ap": 0.6935126439790626,
+                "messages_per_target": 0.96484375
+              },
+              "direct_top": {
+                "loss": 0.6514098644256592,
+                "auc": 0.6648939421725045,
+                "ap": 0.6898063504597343,
+                "messages_per_target": 0.96484375
+              },
+              "complementary": {
+                "loss": 0.6501756906509399,
+                "auc": 0.6673390794058316,
+                "ap": 0.6935126439790626,
+                "messages_per_target": 0.96484375
+              },
+              "synergy": {
+                "loss": 0.6501756906509399,
+                "auc": 0.6673390794058316,
+                "ap": 0.6935126439790626,
+                "messages_per_target": 0.96484375
+              },
+              "oracle_analysis_only": {
+                "loss": 0.629170835018158,
+                "auc": 0.7103123662815575,
+                "ap": 0.7304584036880868,
+                "messages_per_target": 0.78125
+              },
+              "oracle_matched_count_analysis_only": {
+                "loss": 0.6347835063934326,
+                "auc": 0.7001650467632496,
+                "ap": 0.7253127025410651,
+                "messages_per_target": 0.96484375
+              },
+              "shapley_rank_analysis_only": {
+                "loss": 0.6354269981384277,
+                "auc": 0.6982700654074211,
+                "ap": 0.7234237445787044,
+                "messages_per_target": 0.96484375
+              },
+              "regret_decomposition": {
+                "metric": "loss",
+                "learned_to_proxy": 0.0,
+                "proxy_to_gold": 0.015392184257507324,
+                "learned_to_gold": 0.015392184257507324
+              }
+            },
+            "2": {
+              "random": {
+                "loss": 0.6518291234970093,
+                "auc": 0.6626933186625099,
+                "ap": 0.6985617541873903,
+                "messages_per_target": 1.828125
+              },
+              "similarity": {
+                "loss": 0.6530465483665466,
+                "auc": 0.6617763922000123,
+                "ap": 0.6924434210739216,
+                "messages_per_target": 1.828125
+              },
+              "top_utility": {
+                "loss": 0.6518070101737976,
+                "auc": 0.6653218411883368,
+                "ap": 0.6955101527799361,
+                "messages_per_target": 1.828125
+              },
+              "direct_top": {
+                "loss": 0.6541298031806946,
+                "auc": 0.6598202824133504,
+                "ap": 0.6870872820853706,
+                "messages_per_target": 1.828125
+              },
+              "complementary": {
+                "loss": 0.6521698236465454,
+                "auc": 0.6639158872791735,
+                "ap": 0.6915969158155675,
+                "messages_per_target": 1.828125
+              },
+              "synergy": {
+                "loss": 0.6524543762207031,
+                "auc": 0.6631212176783423,
+                "ap": 0.6909156812856798,
+                "messages_per_target": 1.828125
+              },
+              "oracle_analysis_only": {
+                "loss": 0.6233253479003906,
+                "auc": 0.722965951464026,
+                "ap": 0.743010718942918,
+                "messages_per_target": 1.25
+              },
+              "oracle_matched_count_analysis_only": {
+                "loss": 0.636182427406311,
+                "auc": 0.6964362124824257,
+                "ap": 0.7282584682635905,
+                "messages_per_target": 1.828125
+              },
+              "shapley_rank_analysis_only": {
+                "loss": 0.6375942826271057,
+                "auc": 0.6936854330949326,
+                "ap": 0.7253899430590297,
+                "messages_per_target": 1.828125
+              },
+              "regret_decomposition": {
+                "metric": "loss",
+                "learned_to_proxy": -0.0006473660469055176,
+                "proxy_to_gold": 0.01627194881439209,
+                "learned_to_gold": 0.015624582767486572
+              }
+            },
+            "3": {
+              "random": {
+                "loss": 0.652958869934082,
+                "auc": 0.6616541353383458,
+                "ap": 0.689005174178917,
+                "messages_per_target": 2.47265625
+              },
+              "similarity": {
+                "loss": 0.6528763771057129,
+                "auc": 0.6629378323858427,
+                "ap": 0.6933540583169037,
+                "messages_per_target": 2.47265625
+              },
+              "top_utility": {
+                "loss": 0.6534271240234375,
+                "auc": 0.6611039794608473,
+                "ap": 0.692914502952213,
+                "messages_per_target": 2.47265625
+              },
+              "direct_top": {
+                "loss": 0.6527819633483887,
+                "auc": 0.6628155755241764,
+                "ap": 0.6905073268608162,
+                "messages_per_target": 2.47265625
+              },
+              "complementary": {
+                "loss": 0.6515872478485107,
+                "auc": 0.6642215294333396,
+                "ap": 0.695901740908476,
+                "messages_per_target": 2.47265625
+              },
+              "synergy": {
+                "loss": 0.6518391370773315,
+                "auc": 0.6637936304175072,
+                "ap": 0.6947541367386625,
+                "messages_per_target": 2.47265625
+              },
+              "oracle_analysis_only": {
+                "loss": 0.6227872371673584,
+                "auc": 0.7240051347881901,
+                "ap": 0.7442549049941118,
+                "messages_per_target": 1.36328125
+              },
+              "oracle_matched_count_analysis_only": {
+                "loss": 0.6468530297279358,
+                "auc": 0.6727183813191516,
+                "ap": 0.7058899153651232,
+                "messages_per_target": 2.47265625
+              },
+              "shapley_rank_analysis_only": {
+                "loss": 0.6474422216415405,
+                "auc": 0.6716180695641544,
+                "ap": 0.7043269598121211,
+                "messages_per_target": 2.47265625
+              },
+              "regret_decomposition": {
+                "metric": "loss",
+                "learned_to_proxy": 0.001587986946105957,
+                "proxy_to_gold": 0.004986107349395752,
+                "learned_to_gold": 0.006574094295501709
+              }
+            },
+            "4": {
+              "random": {
+                "loss": 0.6526357531547546,
+                "auc": 0.6624488049391772,
+                "ap": 0.6916982750635663,
+                "messages_per_target": 2.77734375
+              },
+              "similarity": {
+                "loss": 0.6526357531547546,
+                "auc": 0.6624488049391772,
+                "ap": 0.6916982750635663,
+                "messages_per_target": 2.77734375
+              },
+              "top_utility": {
+                "loss": 0.6526357531547546,
+                "auc": 0.6624488049391772,
+                "ap": 0.6916982750635663,
+                "messages_per_target": 2.77734375
+              },
+              "direct_top": {
+                "loss": 0.6526357531547546,
+                "auc": 0.6624488049391772,
+                "ap": 0.6916982750635663,
+                "messages_per_target": 2.77734375
+              },
+              "complementary": {
+                "loss": 0.6526357531547546,
+                "auc": 0.6624488049391772,
+                "ap": 0.6916982750635663,
+                "messages_per_target": 2.77734375
+              },
+              "synergy": {
+                "loss": 0.6526357531547546,
+                "auc": 0.6624488049391772,
+                "ap": 0.6916982750635663,
+                "messages_per_target": 2.77734375
+              },
+              "oracle_analysis_only": {
+                "loss": 0.6226918697357178,
+                "auc": 0.7242496485115227,
+                "ap": 0.74463973405518,
+                "messages_per_target": 1.39453125
+              },
+              "oracle_matched_count_analysis_only": {
+                "loss": 0.6526357531547546,
+                "auc": 0.6624488049391772,
+                "ap": 0.6916982750635663,
+                "messages_per_target": 2.77734375
+              },
+              "shapley_rank_analysis_only": {
+                "loss": 0.6526357531547546,
+                "auc": 0.6624488049391772,
+                "ap": 0.6916982750635663,
+                "messages_per_target": 2.77734375
+              },
+              "regret_decomposition": {
+                "metric": "loss",
+                "learned_to_proxy": 0.0,
+                "proxy_to_gold": 0.0,
+                "learned_to_gold": 0.0
+              }
+            }
+          }
+        },
+        {
+          "rates": [
+            0.75,
+            0.25
+          ],
+          "targets": 189,
+          "messages": 539,
+          "utility_mae": 0.02150128036737442,
+          "utility_sign_accuracy": 0.5324675440788269,
+          "utility_spearman": 0.10299816136086785,
+          "negative_loo_fraction": 0.48608535528182983,
+          "loo_mean": 0.0013651029439643025,
+          "shapley_mean": 0.0024840496480464935,
+          "absolute_interaction_mean": 0.008602110669016838,
+          "full": {
+            "loss": 0.6242218017578125,
+            "auc": 0.71455938697318,
+            "ap": 0.713193840545086
+          },
+          "none": {
+            "loss": 0.6313058733940125,
+            "auc": 0.7031778228532791,
+            "ap": 0.7035347781982295
+          },
+          "soft": {
+            "loss": 0.6288454532623291,
+            "auc": 0.7057696641875141,
+            "ap": 0.7040579952309891
+          },
+          "hard": {
+            "loss": 0.6234015226364136,
+            "auc": 0.7179400495830517,
+            "ap": 0.7200024911081179
+          },
+          "direct_soft": {
+            "loss": 0.628655195236206,
+            "auc": 0.705431597926527,
+            "ap": 0.7069790974674192
+          },
+          "budgets": {
+            "1": {
+              "random": {
+                "loss": 0.6273086071014404,
+                "auc": 0.7114041018706333,
+                "ap": 0.7085355153492237,
+                "messages_per_target": 0.952380895614624
+              },
+              "similarity": {
+                "loss": 0.6287639141082764,
+                "auc": 0.7037412666215912,
+                "ap": 0.7037105824549137,
+                "messages_per_target": 0.952380895614624
+              },
+              "top_utility": {
+                "loss": 0.6228874921798706,
+                "auc": 0.7161370295244535,
+                "ap": 0.7162633017379936,
+                "messages_per_target": 0.952380895614624
+              },
+              "direct_top": {
+                "loss": 0.6235472559928894,
+                "auc": 0.7161370295244535,
+                "ap": 0.7136426101449771,
+                "messages_per_target": 0.952380895614624
+              },
+              "complementary": {
+                "loss": 0.6228874921798706,
+                "auc": 0.7161370295244535,
+                "ap": 0.7162633017379936,
+                "messages_per_target": 0.952380895614624
+              },
+              "synergy": {
+                "loss": 0.6228874921798706,
+                "auc": 0.7161370295244535,
+                "ap": 0.7162633017379936,
+                "messages_per_target": 0.952380895614624
+              },
+              "oracle_analysis_only": {
+                "loss": 0.6033019423484802,
+                "auc": 0.7591841334234845,
+                "ap": 0.7523565286098366,
+                "messages_per_target": 0.8359788060188293
+              },
+              "oracle_matched_count_analysis_only": {
+                "loss": 0.6050668954849243,
+                "auc": 0.755014649537976,
+                "ap": 0.7497985663991629,
+                "messages_per_target": 0.952380895614624
+              },
+              "shapley_rank_analysis_only": {
+                "loss": 0.6053218245506287,
+                "auc": 0.7546765832769889,
+                "ap": 0.7493719585646403,
+                "messages_per_target": 0.952380895614624
+              },
+              "regret_decomposition": {
+                "metric": "loss",
+                "learned_to_proxy": 0.0,
+                "proxy_to_gold": 0.01782059669494629,
+                "learned_to_gold": 0.01782059669494629
+              }
+            },
+            "2": {
+              "random": {
+                "loss": 0.6279295682907104,
+                "auc": 0.7088122605363986,
+                "ap": 0.7067839362474478,
+                "messages_per_target": 1.8359787464141846
+              },
+              "similarity": {
+                "loss": 0.624858558177948,
+                "auc": 0.7137705656975434,
+                "ap": 0.7115174243923176,
+                "messages_per_target": 1.8359787464141846
+              },
+              "top_utility": {
+                "loss": 0.623494029045105,
+                "auc": 0.7163624070317782,
+                "ap": 0.7184969662396055,
+                "messages_per_target": 1.8359787464141846
+              },
+              "direct_top": {
+                "loss": 0.6249052286148071,
+                "auc": 0.7144466982195177,
+                "ap": 0.7146850958580905,
+                "messages_per_target": 1.8359787464141846
+              },
+              "complementary": {
+                "loss": 0.6262524127960205,
+                "auc": 0.7151228307414919,
+                "ap": 0.7160129368193824,
+                "messages_per_target": 1.8359787464141846
+              },
+              "synergy": {
+                "loss": 0.6255475878715515,
+                "auc": 0.716024340770791,
+                "ap": 0.715542338731542,
+                "messages_per_target": 1.8359787464141846
+              },
+              "oracle_analysis_only": {
+                "loss": 0.597974419593811,
+                "auc": 0.7698895650214107,
+                "ap": 0.7626735635044312,
+                "messages_per_target": 1.2857142686843872
+              },
+              "oracle_matched_count_analysis_only": {
+                "loss": 0.6085206270217896,
+                "auc": 0.7503944106378183,
+                "ap": 0.7500061357763954,
+                "messages_per_target": 1.8359787464141846
+              },
+              "shapley_rank_analysis_only": {
+                "loss": 0.60945063829422,
+                "auc": 0.7480279468109082,
+                "ap": 0.7474354951762181,
+                "messages_per_target": 1.8359787464141846
+              },
+              "regret_decomposition": {
+                "metric": "loss",
+                "learned_to_proxy": -0.002053558826446533,
+                "proxy_to_gold": 0.017026960849761963,
+                "learned_to_gold": 0.01497340202331543
+              }
+            },
+            "3": {
+              "random": {
+                "loss": 0.6239538192749023,
+                "auc": 0.715122830741492,
+                "ap": 0.7138888621068625,
+                "messages_per_target": 2.5132274627685547
+              },
+              "similarity": {
+                "loss": 0.6240300536155701,
+                "auc": 0.7159116520171286,
+                "ap": 0.7140150503157814,
+                "messages_per_target": 2.5132274627685547
+              },
+              "top_utility": {
+                "loss": 0.6234213709831238,
+                "auc": 0.7169258508000902,
+                "ap": 0.7183200722797867,
+                "messages_per_target": 2.5132274627685547
+              },
+              "direct_top": {
+                "loss": 0.6238288879394531,
+                "auc": 0.7162497182781158,
+                "ap": 0.7150652700219784,
+                "messages_per_target": 2.5132274627685547
+              },
+              "complementary": {
+                "loss": 0.6242115497589111,
+                "auc": 0.7155735857561415,
+                "ap": 0.7153501901721075,
+                "messages_per_target": 2.5132274627685547
+              },
+              "synergy": {
+                "loss": 0.6238365769386292,
+                "auc": 0.7163624070317782,
+                "ap": 0.717135613500345,
+                "messages_per_target": 2.5132274627685547
+              },
+              "oracle_analysis_only": {
+                "loss": 0.5971057415008545,
+                "auc": 0.7715798963263465,
+                "ap": 0.7645070231608015,
+                "messages_per_target": 1.4391534328460693
+              },
+              "oracle_matched_count_analysis_only": {
+                "loss": 0.6189106106758118,
+                "auc": 0.7251521298174441,
+                "ap": 0.7283634596919291,
+                "messages_per_target": 2.5132274627685547
+              },
+              "shapley_rank_analysis_only": {
+                "loss": 0.6191787123680115,
+                "auc": 0.7247013748027947,
+                "ap": 0.7280429360456349,
+                "messages_per_target": 2.5132274627685547
+              },
+              "regret_decomposition": {
+                "metric": "loss",
+                "learned_to_proxy": -0.0004152059555053711,
+                "proxy_to_gold": 0.004925966262817383,
+                "learned_to_gold": 0.004510760307312012
+              }
+            },
+            "4": {
+              "random": {
+                "loss": 0.6242218017578125,
+                "auc": 0.71455938697318,
+                "ap": 0.713193840545086,
+                "messages_per_target": 2.85185170173645
+              },
+              "similarity": {
+                "loss": 0.6242218017578125,
+                "auc": 0.71455938697318,
+                "ap": 0.713193840545086,
+                "messages_per_target": 2.85185170173645
+              },
+              "top_utility": {
+                "loss": 0.6242218017578125,
+                "auc": 0.71455938697318,
+                "ap": 0.713193840545086,
+                "messages_per_target": 2.85185170173645
+              },
+              "direct_top": {
+                "loss": 0.6242218017578125,
+                "auc": 0.71455938697318,
+                "ap": 0.713193840545086,
+                "messages_per_target": 2.85185170173645
+              },
+              "complementary": {
+                "loss": 0.6242218017578125,
+                "auc": 0.71455938697318,
+                "ap": 0.713193840545086,
+                "messages_per_target": 2.85185170173645
+              },
+              "synergy": {
+                "loss": 0.6242218017578125,
+                "auc": 0.71455938697318,
+                "ap": 0.713193840545086,
+                "messages_per_target": 2.85185170173645
+              },
+              "oracle_analysis_only": {
+                "loss": 0.5970406532287598,
+                "auc": 0.7715798963263465,
+                "ap": 0.7645070231608015,
+                "messages_per_target": 1.455026388168335
+              },
+              "oracle_matched_count_analysis_only": {
+                "loss": 0.6242218017578125,
+                "auc": 0.71455938697318,
+                "ap": 0.713193840545086,
+                "messages_per_target": 2.85185170173645
+              },
+              "shapley_rank_analysis_only": {
+                "loss": 0.6242218017578125,
+                "auc": 0.71455938697318,
+                "ap": 0.713193840545086,
+                "messages_per_target": 2.85185170173645
+              },
+              "regret_decomposition": {
+                "metric": "loss",
+                "learned_to_proxy": 0.0,
+                "proxy_to_gold": 0.0,
+                "learned_to_gold": 0.0
+              }
+            }
+          }
+        },
+        {
+          "rates": [
+            0.9,
+            0.9
+          ],
+          "targets": 256,
+          "messages": 714,
+          "utility_mae": 0.022714022547006607,
+          "utility_sign_accuracy": 0.5098039507865906,
+          "utility_spearman": 0.01793457803481672,
+          "negative_loo_fraction": 0.4901960790157318,
+          "loo_mean": -0.0006218005437403917,
+          "shapley_mean": -0.000510917161591351,
+          "absolute_interaction_mean": 0.009318617172539234,
+          "full": {
+            "loss": 0.6646418571472168,
+            "auc": 0.6459706959706959,
+            "ap": 0.6539806544513888
+          },
+          "none": {
+            "loss": 0.6632168889045715,
+            "auc": 0.6451770451770451,
+            "ap": 0.663413915260165
+          },
+          "soft": {
+            "loss": 0.664107620716095,
+            "auc": 0.6434676434676435,
+            "ap": 0.6565226691269435
+          },
+          "hard": {
+            "loss": 0.6619450449943542,
+            "auc": 0.6567765567765568,
+            "ap": 0.6662853361675145
+          },
+          "direct_soft": {
+            "loss": 0.6671890616416931,
+            "auc": 0.6400488400488401,
+            "ap": 0.6572752290679229
+          },
+          "budgets": {
+            "1": {
+              "random": {
+                "loss": 0.6650751829147339,
+                "auc": 0.645054945054945,
+                "ap": 0.660537748411397,
+                "messages_per_target": 0.97265625
+              },
+              "similarity": {
+                "loss": 0.6655462980270386,
+                "auc": 0.6440781440781441,
+                "ap": 0.6600975838002967,
+                "messages_per_target": 0.97265625
+              },
+              "top_utility": {
+                "loss": 0.6615554094314575,
+                "auc": 0.6542124542124542,
+                "ap": 0.6688867705598458,
+                "messages_per_target": 0.97265625
+              },
+              "direct_top": {
+                "loss": 0.6662851572036743,
+                "auc": 0.6415750915750915,
+                "ap": 0.6553979897218571,
+                "messages_per_target": 0.97265625
+              },
+              "complementary": {
+                "loss": 0.6615554094314575,
+                "auc": 0.6542124542124542,
+                "ap": 0.6688867705598458,
+                "messages_per_target": 0.97265625
+              },
+              "synergy": {
+                "loss": 0.6615554094314575,
+                "auc": 0.6542124542124542,
+                "ap": 0.6688867705598458,
+                "messages_per_target": 0.97265625
+              },
+              "oracle_analysis_only": {
+                "loss": 0.6401467323303223,
+                "auc": 0.7044566544566545,
+                "ap": 0.7117706031999615,
+                "messages_per_target": 0.7890625
+              },
+              "oracle_matched_count_analysis_only": {
+                "loss": 0.6437729597091675,
+                "auc": 0.6976800976800978,
+                "ap": 0.7064499449015029,
+                "messages_per_target": 0.97265625
+              },
+              "shapley_rank_analysis_only": {
+                "loss": 0.6444489359855652,
+                "auc": 0.6956043956043957,
+                "ap": 0.7042999051364596,
+                "messages_per_target": 0.97265625
+              },
+              "regret_decomposition": {
+                "metric": "loss",
+                "learned_to_proxy": 0.0,
+                "proxy_to_gold": 0.01778244972229004,
+                "learned_to_gold": 0.01778244972229004
+              }
+            },
+            "2": {
+              "random": {
+                "loss": 0.6649638414382935,
+                "auc": 0.6509157509157508,
+                "ap": 0.6592203903654156,
+                "messages_per_target": 1.8359375
+              },
+              "similarity": {
+                "loss": 0.6651270389556885,
+                "auc": 0.645970695970696,
+                "ap": 0.6595874505895795,
+                "messages_per_target": 1.8359375
+              },
+              "top_utility": {
+                "loss": 0.662935197353363,
+                "auc": 0.6531746031746032,
+                "ap": 0.6639792542166885,
+                "messages_per_target": 1.8359375
+              },
+              "direct_top": {
+                "loss": 0.6660976409912109,
+                "auc": 0.642918192918193,
+                "ap": 0.6512609368712422,
+                "messages_per_target": 1.8359375
+              },
+              "complementary": {
+                "loss": 0.6635980606079102,
+                "auc": 0.64993894993895,
+                "ap": 0.6617860071825323,
+                "messages_per_target": 1.8359375
+              },
+              "synergy": {
+                "loss": 0.6629682779312134,
+                "auc": 0.6525030525030525,
+                "ap": 0.662790234341647,
+                "messages_per_target": 1.8359375
+              },
+              "oracle_analysis_only": {
+                "loss": 0.6345058679580688,
+                "auc": 0.7197802197802198,
+                "ap": 0.725450022303712,
+                "messages_per_target": 1.24609375
+              },
+              "oracle_matched_count_analysis_only": {
+                "loss": 0.6447807550430298,
+                "auc": 0.6971916971916972,
+                "ap": 0.7073705654271094,
+                "messages_per_target": 1.8359375
+              },
+              "shapley_rank_analysis_only": {
+                "loss": 0.6460520625114441,
+                "auc": 0.6937118437118438,
+                "ap": 0.7044218400471514,
+                "messages_per_target": 1.8359375
+              },
+              "regret_decomposition": {
+                "metric": "loss",
+                "learned_to_proxy": -3.30805778503418e-05,
+                "proxy_to_gold": 0.018187522888183594,
+                "learned_to_gold": 0.018154442310333252
+              }
+            },
+            "3": {
+              "random": {
+                "loss": 0.6656901836395264,
+                "auc": 0.6424297924297925,
+                "ap": 0.6512765391860875,
+                "messages_per_target": 2.4921875
+              },
+              "similarity": {
+                "loss": 0.6647570133209229,
+                "auc": 0.6459096459096458,
+                "ap": 0.6555234606316767,
+                "messages_per_target": 2.4921875
+              },
+              "top_utility": {
+                "loss": 0.6645753383636475,
+                "auc": 0.645970695970696,
+                "ap": 0.6578258302310551,
+                "messages_per_target": 2.4921875
+              },
+              "direct_top": {
+                "loss": 0.6656514406204224,
+                "auc": 0.6427960927960928,
+                "ap": 0.6518555015105834,
+                "messages_per_target": 2.4921875
+              },
+              "complementary": {
+                "loss": 0.6649593114852905,
+                "auc": 0.6465811965811966,
+                "ap": 0.6555337534231438,
+                "messages_per_target": 2.4921875
+              },
+              "synergy": {
+                "loss": 0.665720522403717,
+                "auc": 0.6445054945054945,
+                "ap": 0.6543482310958285,
+                "messages_per_target": 2.4921875
+              },
+              "oracle_analysis_only": {
+                "loss": 0.6337740421295166,
+                "auc": 0.7221001221001221,
+                "ap": 0.7270489406438556,
+                "messages_per_target": 1.36328125
+              },
+              "oracle_matched_count_analysis_only": {
+                "loss": 0.6592668294906616,
+                "auc": 0.6587301587301587,
+                "ap": 0.6715494225742288,
+                "messages_per_target": 2.4921875
+              },
+              "shapley_rank_analysis_only": {
+                "loss": 0.6594071388244629,
+                "auc": 0.6586080586080587,
+                "ap": 0.6713176604993139,
+                "messages_per_target": 2.4921875
+              },
+              "regret_decomposition": {
+                "metric": "loss",
+                "learned_to_proxy": -0.00114518404006958,
+                "proxy_to_gold": 0.00645369291305542,
+                "learned_to_gold": 0.00530850887298584
+              }
+            },
+            "4": {
+              "random": {
+                "loss": 0.6646418571472168,
+                "auc": 0.6459706959706959,
+                "ap": 0.6539806544513888,
+                "messages_per_target": 2.7890625
+              },
+              "similarity": {
+                "loss": 0.6646418571472168,
+                "auc": 0.6459706959706959,
+                "ap": 0.6539806544513888,
+                "messages_per_target": 2.7890625
+              },
+              "top_utility": {
+                "loss": 0.6646418571472168,
+                "auc": 0.6459706959706959,
+                "ap": 0.6539806544513888,
+                "messages_per_target": 2.7890625
+              },
+              "direct_top": {
+                "loss": 0.6646418571472168,
+                "auc": 0.6459706959706959,
+                "ap": 0.6539806544513888,
+                "messages_per_target": 2.7890625
+              },
+              "complementary": {
+                "loss": 0.6646418571472168,
+                "auc": 0.6459706959706959,
+                "ap": 0.6539806544513888,
+                "messages_per_target": 2.7890625
+              },
+              "synergy": {
+                "loss": 0.6646418571472168,
+                "auc": 0.6459706959706959,
+                "ap": 0.6539806544513888,
+                "messages_per_target": 2.7890625
+              },
+              "oracle_analysis_only": {
+                "loss": 0.6337136626243591,
+                "auc": 0.7222222222222222,
+                "ap": 0.7271139899067312,
+                "messages_per_target": 1.37890625
+              },
+              "oracle_matched_count_analysis_only": {
+                "loss": 0.6646418571472168,
+                "auc": 0.6459706959706959,
+                "ap": 0.6539806544513888,
+                "messages_per_target": 2.7890625
+              },
+              "shapley_rank_analysis_only": {
+                "loss": 0.6646418571472168,
+                "auc": 0.6459706959706959,
+                "ap": 0.6539806544513888,
+                "messages_per_target": 2.7890625
+              },
+              "regret_decomposition": {
+                "metric": "loss",
+                "learned_to_proxy": 0.0,
+                "proxy_to_gold": 0.0,
+                "learned_to_gold": 0.0
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "seconds": 7.060907699982636,
+  "environment": {
+    "code_sha256": "18c18506356a596d3bc89694c0f77fdff069f0b0ddb6bee23db593a0a7c9bf9e",
+    "git_commit": "5c3e3b87fc39ba7fd67f693ba13b82a709fec8dd",
+    "python": "3.13.5",
+    "torch": "2.7.1+cu128",
+    "cuda": "12.8",
+    "gpu": "NVIDIA GeForce RTX 5070"
+  }
+}

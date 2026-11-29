@@ -1,0 +1,46 @@
+C:\Users\Nima\AppData\Local\Programs\Python\Python313\python.exe -m scripts.scientific_audit local --model "D:\Python Project\local_models\llama_3.2_1B" --updates 300 --split-seed 3001 --lr 0.003 --clip 5 --encoder-batch 16 --query-batch 128 --variant ensemble --length 512 --updates 100 --tag local-llama_3.2_1B-d78a6f3b-ensemble
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "D:\Python Project\tagsgnndiffusionlanguagemodel\scripts\scientific_audit.py", line 321, in <module>
+    main()
+    ~~~~^^
+  File "D:\Python Project\tagsgnndiffusionlanguagemodel\scripts\scientific_audit.py", line 314, in main
+    value = run(a)
+  File "D:\Python Project\tagsgnndiffusionlanguagemodel\scripts\scientific_local.py", line 287, in run
+    return dict(model=metadata, metrics=features(args.model, args))
+                                        ~~~~~~~~^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Nima\AppData\Local\Programs\Python\Python313\Lib\site-packages\torch\utils\_contextlib.py", line 116, in decorate_context
+    return func(*args, **kwargs)
+  File "D:\Python Project\tagsgnndiffusionlanguagemodel\scripts\scientific_local.py", line 200, in features
+    batch = tokenizer(d["texts"][i:i+args.encoder_batch], max_length=args.length,
+            ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                      truncation=True, padding=True, return_tensors="pt").to("cuda")
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Nima\AppData\Local\Programs\Python\Python313\Lib\site-packages\transformers\tokenization_utils_base.py", line 2910, in __call__
+    encodings = self._call_one(text=text, text_pair=text_pair, **all_kwargs)
+  File "C:\Users\Nima\AppData\Local\Programs\Python\Python313\Lib\site-packages\transformers\tokenization_utils_base.py", line 2998, in _call_one
+    return self.batch_encode_plus(
+           ~~~~~~~~~~~~~~~~~~~~~~^
+        batch_text_or_text_pairs=batch_text_or_text_pairs,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<17 lines>...
+        **kwargs,
+        ^^^^^^^^^
+    )
+    ^
+  File "C:\Users\Nima\AppData\Local\Programs\Python\Python313\Lib\site-packages\transformers\tokenization_utils_base.py", line 3190, in batch_encode_plus
+    padding_strategy, truncation_strategy, max_length, kwargs = self._get_padding_truncation_strategies(
+                                                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        padding=padding,
+        ^^^^^^^^^^^^^^^^
+    ...<4 lines>...
+        **kwargs,
+        ^^^^^^^^^
+    )
+    ^
+  File "C:\Users\Nima\AppData\Local\Programs\Python\Python313\Lib\site-packages\transformers\tokenization_utils_base.py", line 2806, in _get_padding_truncation_strategies
+    raise ValueError(
+    ...<3 lines>...
+    )
+ValueError: Asking to pad but the tokenizer does not have a padding token. Please select a token to use as `pad_token` `(tokenizer.pad_token = tokenizer.eos_token e.g.)` or add a new pad token via `tokenizer.add_special_tokens({'pad_token': '[PAD]'})`.

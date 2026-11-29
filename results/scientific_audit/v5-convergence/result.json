@@ -1,0 +1,466 @@
+{
+  "arguments": {
+    "stage": "component",
+    "dataset": "cora",
+    "variant": "v5-convergence",
+    "length": 64,
+    "split_seed": 3001,
+    "seed": 71,
+    "updates": 10000,
+    "batch": 4,
+    "subgraph": 8,
+    "lr": 0.0003,
+    "lm_lr": 2e-05,
+    "wd": 0.01,
+    "edge_weight": 1.0,
+    "loss_scale": "raw",
+    "warmup": 0.05,
+    "clip": 1.0,
+    "mask_distribution": "stratified",
+    "checkpoint": "auto",
+    "keep_checkpoints": false,
+    "gradient_audit": false,
+    "val_every": 64,
+    "val_cap": 64,
+    "diffusion_steps": [
+      1,
+      2,
+      4,
+      8,
+      16,
+      32
+    ],
+    "vocab": 1024,
+    "width": 48,
+    "depth": 2,
+    "dropout": 0.0,
+    "text_encoder": "cnn",
+    "fusion": 1.0,
+    "modality_dropout": 0.2,
+    "rollout_fraction": 0.0,
+    "scheduler": "constant",
+    "query_batch": 384,
+    "method": "weighted",
+    "topology": "full",
+    "models": "D:\\Python Project\\local_models",
+    "model": null,
+    "backbone_mode": "frozen",
+    "encoder_batch": 16,
+    "cache_mib": 2048,
+    "lora_rank": 8,
+    "lora_alpha": 2,
+    "lora_targets": "q_proj,v_proj",
+    "negative_ratio": 1,
+    "holdout_text": false,
+    "edge_targets": "all",
+    "edge_objective": "bce",
+    "embedding_loss": "mse",
+    "consistency_weight": 0.0,
+    "supervised_weight": 0.0,
+    "rl_group": 8,
+    "rl_entropy": 0.01,
+    "rl_reward": "zsum",
+    "rl_text_weight": 0.5,
+    "locked_split": null,
+    "tag": "v5-convergence"
+  },
+  "result": {
+    "evaluation": "validation",
+    "vocabulary": 1027,
+    "split_audit": {
+      "reference_edges": 5278,
+      "warm_nodes": 2573,
+      "split_hash": "55fbbd3329353ab4b97a05fd6ba74cbbd268269619028b4c5207f20784580b9b",
+      "base_edges": 2833,
+      "positive_counts": [
+        404,
+        404,
+        404
+      ],
+      "omitted_positive_edges": 18,
+      "legacy_false_negatives": {
+        "val_neg": 0,
+        "test_neg": 0,
+        "cold_neg": 0
+      },
+      "legacy_duplicates": {
+        "val_neg": 0,
+        "test_neg": 0,
+        "cold_neg": 1
+      },
+      "legacy_validation_test_overlap": 0
+    },
+    "arms": {
+      "mlm": {
+        "curve": [
+          {
+            "step": 32,
+            "dev": {
+              "text": 5.648604989051819,
+              "edge": 0.6989053040742874,
+              "token_accuracy": 0.0800781287252903,
+              "edge_auc": 0.4400536489941231,
+              "conditioning_text": 0.0,
+              "conditioning_edge": -0.00293932986096479
+            },
+            "objective": [
+              5.840594291687012
+            ],
+            "unique_token_positions": 9159,
+            "unique_edges": 0
+          },
+          {
+            "step": 64,
+            "dev": {
+              "text": 5.468464970588684,
+              "edge": 0.6985154449939728,
+              "token_accuracy": 0.0911458358168602,
+              "edge_auc": 0.4514279031970615,
+              "conditioning_text": 0.0,
+              "conditioning_edge": -0.002549508964875713
+            },
+            "objective": [
+              5.696258068084717
+            ],
+            "unique_token_positions": 13895,
+            "unique_edges": 0
+          },
+          {
+            "step": 100,
+            "dev": {
+              "text": 5.237386465072632,
+              "edge": 0.698771208524704,
+              "token_accuracy": 0.1158854216337204,
+              "edge_auc": 0.45231725803142153,
+              "conditioning_text": 0.0,
+              "conditioning_edge": -0.002805249096127227
+            },
+            "objective": [
+              5.455381393432617
+            ],
+            "unique_token_positions": 16584,
+            "unique_edges": 0
+          },
+          {
+            "step": 300,
+            "dev": {
+              "text": 4.721516728401184,
+              "edge": 0.6993137151002884,
+              "token_accuracy": 0.1718750037252903,
+              "edge_auc": 0.4438218759582052,
+              "conditioning_text": 0.0,
+              "conditioning_edge": -0.0033477844553999603
+            },
+            "objective": [
+              5.235147476196289
+            ],
+            "unique_token_positions": 19076,
+            "unique_edges": 0
+          },
+          {
+            "step": 1000,
+            "dev": {
+              "text": 4.517450273036957,
+              "edge": 0.7000108957290649,
+              "token_accuracy": 0.2115885503590107,
+              "edge_auc": 0.41384963443482614,
+              "conditioning_text": 0.0,
+              "conditioning_edge": -0.004044952976983041
+            },
+            "objective": [
+              5.103301525115967
+            ],
+            "unique_token_positions": 19113,
+            "unique_edges": 0
+          },
+          {
+            "step": 3000,
+            "dev": {
+              "text": 4.734997868537903,
+              "edge": 0.7017417103052139,
+              "token_accuracy": 0.2115885466337204,
+              "edge_auc": 0.4007772360642737,
+              "conditioning_text": 0.0,
+              "conditioning_edge": -0.005775752826593816
+            },
+            "objective": [
+              4.638545036315918
+            ],
+            "unique_token_positions": 19113,
+            "unique_edges": 0
+          },
+          {
+            "step": 10000,
+            "dev": {
+              "text": 5.175477027893066,
+              "edge": 0.7051888257265091,
+              "token_accuracy": 0.2063802145421505,
+              "edge_auc": 0.39427180728873656,
+              "conditioning_text": 0.0,
+              "conditioning_edge": -0.009222872322425246
+            },
+            "objective": [
+              4.392565727233887
+            ],
+            "unique_token_positions": 19113,
+            "unique_edges": 0
+          }
+        ],
+        "cuda_elapsed_seconds": 49.296125,
+        "peak_cuda_bytes": 99770880
+      },
+      "structure": {
+        "curve": [
+          {
+            "step": 32,
+            "dev": {
+              "text": 7.09004282951355,
+              "edge": 0.6142142862081528,
+              "token_accuracy": 0.0,
+              "edge_auc": 0.7233168939951012,
+              "conditioning_text": 0.025576484389603138,
+              "conditioning_edge": 0.0
+            },
+            "objective": [
+              0.5992307662963867
+            ],
+            "unique_token_positions": 0,
+            "unique_edges": 808
+          },
+          {
+            "step": 64,
+            "dev": {
+              "text": 7.085759162902832,
+              "edge": 0.6089557558298111,
+              "token_accuracy": 0.0,
+              "edge_auc": 0.7272060453830869,
+              "conditioning_text": 0.029860020615160465,
+              "conditioning_edge": 0.0
+            },
+            "objective": [
+              0.603615403175354
+            ],
+            "unique_token_positions": 0,
+            "unique_edges": 808
+          },
+          {
+            "step": 100,
+            "dev": {
+              "text": 7.091282248497009,
+              "edge": 0.6181480139493942,
+              "token_accuracy": 0.0006510416860692203,
+              "edge_auc": 0.7148234067670532,
+              "conditioning_text": 0.024337148293852806,
+              "conditioning_edge": 0.0
+            },
+            "objective": [
+              0.5883715748786926
+            ],
+            "unique_token_positions": 0,
+            "unique_edges": 808
+          },
+          {
+            "step": 300,
+            "dev": {
+              "text": 7.114987850189209,
+              "edge": 0.7218993008136749,
+              "token_accuracy": 0.0,
+              "edge_auc": 0.687129644234002,
+              "conditioning_text": 0.00063146254979074,
+              "conditioning_edge": 0.0
+            },
+            "objective": [
+              0.5110090374946594
+            ],
+            "unique_token_positions": 0,
+            "unique_edges": 808
+          },
+          {
+            "step": 1000,
+            "dev": {
+              "text": 7.118688464164734,
+              "edge": 2.242719531059265,
+              "token_accuracy": 0.0013020833721384406,
+              "edge_auc": 0.6552160519727361,
+              "conditioning_text": -0.0030693174339830875,
+              "conditioning_edge": 0.0
+            },
+            "objective": [
+              0.1380828320980072
+            ],
+            "unique_token_positions": 0,
+            "unique_edges": 808
+          },
+          {
+            "step": 3000,
+            "dev": {
+              "text": 7.119522929191589,
+              "edge": 3.979635536670685,
+              "token_accuracy": 0.0013020833721384406,
+              "edge_auc": 0.6468413111350715,
+              "conditioning_text": -0.0039035696536302567,
+              "conditioning_edge": 0.0
+            },
+            "objective": [
+              0.09140152484178543
+            ],
+            "unique_token_positions": 0,
+            "unique_edges": 808
+          },
+          {
+            "step": 10000,
+            "dev": {
+              "text": 7.114084005355835,
+              "edge": 4.163807272911072,
+              "token_accuracy": 0.001953125058207661,
+              "edge_auc": 0.6461440167351091,
+              "conditioning_text": 0.0015352685586549342,
+              "conditioning_edge": 0.0
+            },
+            "objective": [
+              0.06723039597272873
+            ],
+            "unique_token_positions": 0,
+            "unique_edges": 808
+          }
+        ],
+        "cuda_elapsed_seconds": 51.98806640625,
+        "peak_cuda_bytes": 87457280
+      },
+      "twinmask": {
+        "curve": [
+          {
+            "step": 32,
+            "dev": {
+              "text": 5.674972057342529,
+              "edge": 0.6203626096248627,
+              "token_accuracy": 0.08072916977107525,
+              "edge_auc": 0.7204143725411165,
+              "conditioning_text": -0.024001829093322158,
+              "conditioning_edge": -0.0016610668681096286
+            },
+            "objective": [
+              5.854545593261719,
+              0.601013720035553
+            ],
+            "unique_token_positions": 9100,
+            "unique_edges": 808
+          },
+          {
+            "step": 64,
+            "dev": {
+              "text": 5.511155366897583,
+              "edge": 0.614499494433403,
+              "token_accuracy": 0.0950520895421505,
+              "edge_auc": 0.7246326341261925,
+              "conditioning_text": -0.012394429533742368,
+              "conditioning_edge": -0.002291770069859922
+            },
+            "objective": [
+              5.797385215759277,
+              0.6112462878227234
+            ],
+            "unique_token_positions": 13848,
+            "unique_edges": 808
+          },
+          {
+            "step": 100,
+            "dev": {
+              "text": 5.279165029525757,
+              "edge": 0.6162799596786499,
+              "token_accuracy": 0.12109375186264515,
+              "edge_auc": 0.719644313880677,
+              "conditioning_text": 0.005649750295560807,
+              "conditioning_edge": 0.0008009916200535372
+            },
+            "objective": [
+              5.416802883148193,
+              0.6063214540481567
+            ],
+            "unique_token_positions": 16645,
+            "unique_edges": 808
+          },
+          {
+            "step": 300,
+            "dev": {
+              "text": 4.855460524559021,
+              "edge": 0.6073099672794342,
+              "token_accuracy": 0.1673177145421505,
+              "edge_auc": 0.7236211080147833,
+              "conditioning_text": -0.020500082056969404,
+              "conditioning_edge": -0.0006231741863302886
+            },
+            "objective": [
+              5.085608005523682,
+              0.534058153629303
+            ],
+            "unique_token_positions": 19068,
+            "unique_edges": 808
+          },
+          {
+            "step": 1000,
+            "dev": {
+              "text": 4.66353452205658,
+              "edge": 1.3263890147209167,
+              "token_accuracy": 0.20638021640479565,
+              "edge_auc": 0.6760333573302192,
+              "conditioning_text": -0.05673882272094488,
+              "conditioning_edge": -0.2406153343617916
+            },
+            "objective": [
+              4.806172847747803,
+              0.22303986549377441
+            ],
+            "unique_token_positions": 19113,
+            "unique_edges": 808
+          },
+          {
+            "step": 3000,
+            "dev": {
+              "text": 4.883049726486206,
+              "edge": 2.8600223064422607,
+              "token_accuracy": 0.2070312574505806,
+              "edge_auc": 0.6612588474671152,
+              "conditioning_text": -0.16252492368221283,
+              "conditioning_edge": -0.6116010397672653
+            },
+            "objective": [
+              4.6808061599731445,
+              0.05684438347816467
+            ],
+            "unique_token_positions": 19113,
+            "unique_edges": 808
+          },
+          {
+            "step": 10000,
+            "dev": {
+              "text": 5.4141703844070435,
+              "edge": 3.89750212430954,
+              "token_accuracy": 0.19531250186264515,
+              "edge_auc": 0.6487164826268198,
+              "conditioning_text": -0.4220258966088295,
+              "conditioning_edge": -0.6672061234712601
+            },
+            "objective": [
+              3.94966197013855,
+              0.024126311764121056
+            ],
+            "unique_token_positions": 19113,
+            "unique_edges": 808
+          }
+        ],
+        "cuda_elapsed_seconds": 86.9499453125,
+        "peak_cuda_bytes": 310030848
+      }
+    }
+  },
+  "seconds": 192.4612687000772,
+  "environment": {
+    "code_sha256": "18c18506356a596d3bc89694c0f77fdff069f0b0ddb6bee23db593a0a7c9bf9e",
+    "git_commit": "5c3e3b87fc39ba7fd67f693ba13b82a709fec8dd",
+    "python": "3.13.5",
+    "torch": "2.7.1+cu128",
+    "cuda": "12.8",
+    "gpu": "NVIDIA GeForce RTX 5070"
+  }
+}

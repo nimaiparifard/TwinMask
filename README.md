@@ -42,6 +42,82 @@ shards at startup. Rerun those groups after any model finishes copying. The laun
 Hugging Face loading. Base tokenizers and encoder weights used by the historical code must
 already exist in the local cache.
 
+### Audit results through 2026-11-29
+
+| Job group | Results saved | Remaining |
+| --- | ---: | ---: |
+| Baseline | 14 / 14 | 0 |
+| Optimization | 121 / 121 | 0 |
+| Convergence | 9 / 10 | 1 |
+| Diagnostics | 41 / 41 | 0 |
+| Components | 26 / 27 | 1 |
+| Local backbones | 6 / 13 | 7 |
+| Adapter training | 0 / 29 | 29 |
+
+The `full` queue had saved **217 of 226 results (96%)** at this snapshot. The local count includes
+the shared inventory. Across both queues there were **38 jobs remaining**, including the active
+128-token LLaMA comparison. Four runs had logged failures. Long Phase 1 edge-only training
+encountered non-finite gradients, Computers capacity hit a missing `texts` field, and the LLaMA
+Ensemble and Bridge jobs hit a missing padding token. See the
+[audit results and per-run logs](results/scientific_audit/). Gemma 2 and TinyLlama checkpoints on
+disk were incomplete. Additional complete checkpoints will expand the local and adapter queues.
+The final evaluations on locked splits 3107 and 3137 are also pending.
+
+#### Phase 1 and ArXiv
+
+On Cora, the token removal rates at lengths 64, 128, 256 and 512 were 66.9%, 37.1%, 8.3% and 0.9%.
+The curves show validation trajectories across the tested lengths and seeds. Full-length CE averages
+cover different token sets across lengths. [Truncation counts](results/scientific_audit/baseline-truncation/result.json)
+
+![Cora Phase 1 validation text loss and edge AUC by length and seed](results/scientific_audit/phase1_length_curves.png)
+
+| Cora edge-only training, validation at 300 updates | Edge AUC | Edge BCE |
+| --- | ---: | ---: |
+| All masked pairs, BCE | 0.322 | 0.795 |
+| All masked pairs, class-balanced BCE | 0.461 | 0.711 |
+| Balanced anchor pairs with evaluation-matched masking and clock | 0.810 | 0.495 |
+
+The anchor comparison changes both the target sampling and corruption protocol. The separate
+joint-model objective sweep gave an AUC of 0.886 and BCE of 0.541 with class-balanced BCE, versus
+0.877 and 0.683 with BCE. ArXiv reached validation AUC 0.948, edge BCE 0.569 and text CE 4.549 at
+1,000 updates. [Anchor comparison](results/scientific_audit/matched-edge-anchor/result.json)
+[Joint objective run](results/scientific_audit/phase1-edge-balanced_bce/result.json)
+[ArXiv results](results/scientific_audit/phase3-arxiv/result.json)
+
+#### V6 convergence and local encoders
+
+Across six Cora convergence runs, the joint model reached its lowest recorded text CE at 1,000
+updates. Edge BCE at 300 updates ranged from 0.610 to 0.638. By 10,000 updates it ranged from
+3.051 to 4.225. The text and edge validation curves favor different training budgets.
+[Validation sweep summary](results/scientific_audit/validation_summary.json)
+
+![V6 validation curves across splits, seeds and loss scales](results/scientific_audit/v6_convergence_curves.png)
+
+| Frozen contextual encoder on Cora | Length | MLM text CE | TwinMask text CE |
+| --- | ---: | ---: | ---: |
+| DistilRoBERTa | 16 | 8.598 | 8.403 |
+| DistilRoBERTa | 128 | 8.254 | 8.537 |
+| LLaMA 3.2 1B | 16 | 8.870 | 9.022 |
+
+These are validation measurements from the completed 300-update jobs. Compare transfer within
+each row using the shared canonical label space. [DistilRoBERTa results](results/scientific_audit/local-all-distilroberta-v1-7299c261-context-128/result.json)
+[LLaMA results](results/scientific_audit/local-llama_3.2_1B-d78a6f3b-context-16/result.json)
+
+#### CF-DIVE and rollout diagnostics
+
+Across Cora, CiteSeer and PubMed with three seeds each, the median Spearman correlation between
+entropy and validation accuracy gain was 0.230 on training-only graphs and 0.279 on full graphs.
+The corresponding medians for the CF flip score were 0.103 and 0.122. Dots show individual
+dataset/seed results and diamonds show medians. Positive NLL gain means a reduction in validation loss.
+
+![CF-DIVE acquisition score correlations by graph protocol and validation metric](results/scientific_audit/cf_utility_correlations.png)
+
+The rollout plots show the two endpoints of the feedback sweep for each clock. The
+[90-condition result file](results/scientific_audit/clock-and-gold-feedback/result.json) also
+records the three intermediate feedback mixtures. Gold feedback measures a diagnostic upper-information condition.
+
+![Text and edge rollout NLL for three clocks with generated or gold feedback](results/scientific_audit/rollout_clock_feedback.png)
+
 ### Reading the measurements
 
 - Phase 1 constructs token masks from tokenizer special IDs. The sampler constructs its message

@@ -1,0 +1,1709 @@
+{
+  "arguments": {
+    "stage": "component",
+    "dataset": "pubmed",
+    "variant": "v2",
+    "length": 16,
+    "split_seed": 3001,
+    "seed": 42,
+    "updates": 100,
+    "batch": 4,
+    "subgraph": 8,
+    "lr": 0.0003,
+    "lm_lr": 2e-05,
+    "wd": 0.01,
+    "edge_weight": 1.0,
+    "loss_scale": "raw",
+    "warmup": 0.05,
+    "clip": 1.0,
+    "mask_distribution": "stratified",
+    "checkpoint": "auto",
+    "keep_checkpoints": false,
+    "gradient_audit": false,
+    "val_every": 64,
+    "val_cap": 256,
+    "diffusion_steps": [
+      1,
+      2,
+      4,
+      8,
+      16,
+      32
+    ],
+    "vocab": 1024,
+    "width": 48,
+    "depth": 2,
+    "dropout": 0.0,
+    "text_encoder": "cnn",
+    "fusion": 1.0,
+    "modality_dropout": 0.2,
+    "rollout_fraction": 0.0,
+    "scheduler": "constant",
+    "query_batch": 384,
+    "method": "weighted",
+    "topology": "train",
+    "models": "D:\\Python Project\\local_models",
+    "model": null,
+    "backbone_mode": "frozen",
+    "encoder_batch": 16,
+    "cache_mib": 2048,
+    "lora_rank": 8,
+    "lora_alpha": 2,
+    "lora_targets": "q_proj,v_proj",
+    "negative_ratio": 1,
+    "holdout_text": false,
+    "edge_targets": "all",
+    "edge_objective": "bce",
+    "embedding_loss": "mse",
+    "consistency_weight": 0.0,
+    "supervised_weight": 0.0,
+    "rl_group": 8,
+    "rl_entropy": 0.01,
+    "rl_reward": "zsum",
+    "rl_text_weight": 0.5,
+    "locked_split": null,
+    "tag": "v2-pubmed"
+  },
+  "result": {
+    "seed": 42,
+    "epochs": 100,
+    "width": 48,
+    "vocab": 1024,
+    "best_fixed": "joint",
+    "rollout_training": true,
+    "soft_edges": true,
+    "clock_training": "mixed",
+    "encoder": null,
+    "text_length": 16,
+    "resplit_links": false,
+    "full_vocab": false,
+    "max_token_targets": null,
+    "test_vocab_coverage": 0.8180450201034546,
+    "dev_gain_spearman": 0.8563473794055378,
+    "dev_negative_gain_accuracy": 0.8409090909090909,
+    "directional_only": false,
+    "training_seconds": 4.415989300003275,
+    "controller_seconds": 2.9171157999662682,
+    "checkpoint_sha256": "ea91bf6cea09c9ce5461b5915399e63446b2353dbbd2a6a6d5c42f4d62841279",
+    "peak_mib": 2291.9853515625,
+    "cases": [
+      {
+        "text_rate": 0.25,
+        "edge_rate": 0.75,
+        "initial_clocks": [
+          0.25,
+          0.75
+        ],
+        "tokens": 12976,
+        "pairs": 5997,
+        "initial_token_ce": 3.9773669242858887,
+        "initial_edge_bce": 0.5229178071022034,
+        "structure_to_text": -0.028889894485473633,
+        "text_to_edge": 0.06531685590744019,
+        "metrics": {
+          "one_shot": {
+            "token_accuracy": 0.3115752041339874,
+            "edge_accuracy": 0.7388694882392883,
+            "edge_auc": 0.8605156449744794,
+            "edge_ap": 0.8512998876980761,
+            "edge_brier": 0.17314085083379754,
+            "calls": 1,
+            "trace": [
+              {
+                "action": "joint",
+                "tokens": [
+                  12976,
+                  0
+                ],
+                "pairs": [
+                  5997,
+                  0
+                ]
+              }
+            ],
+            "seconds": 0.009228000068105757
+          },
+          "joint": {
+            "token_accuracy": 0.3178945779800415,
+            "edge_accuracy": 0.745872974395752,
+            "edge_auc": 0.8561819685778982,
+            "edge_ap": 0.8476091981664573,
+            "edge_brier": 0.1728932788504251,
+            "calls": 4,
+            "trace": [
+              {
+                "action": "joint",
+                "tokens": [
+                  3244,
+                  0
+                ],
+                "pairs": [
+                  1500,
+                  0
+                ]
+              },
+              {
+                "action": "joint",
+                "tokens": [
+                  3244,
+                  0
+                ],
+                "pairs": [
+                  1499,
+                  0
+                ]
+              },
+              {
+                "action": "joint",
+                "tokens": [
+                  3244,
+                  0
+                ],
+                "pairs": [
+                  1499,
+                  0
+                ]
+              },
+              {
+                "action": "joint",
+                "tokens": [
+                  3244,
+                  0
+                ],
+                "pairs": [
+                  1499,
+                  0
+                ]
+              }
+            ],
+            "seconds": 0.02746920008212328
+          },
+          "text": {
+            "token_accuracy": 0.31912761926651,
+            "edge_accuracy": 0.7405369877815247,
+            "edge_auc": 0.8591627476918874,
+            "edge_ap": 0.8494036486845142,
+            "edge_brier": 0.17319627573549504,
+            "calls": 4,
+            "trace": [
+              {
+                "action": "text",
+                "tokens": [
+                  3244,
+                  0
+                ],
+                "pairs": [
+                  0,
+                  0
+                ]
+              },
+              {
+                "action": "text",
+                "tokens": [
+                  3244,
+                  0
+                ],
+                "pairs": [
+                  0,
+                  0
+                ]
+              },
+              {
+                "action": "text",
+                "tokens": [
+                  3244,
+                  0
+                ],
+                "pairs": [
+                  0,
+                  0
+                ]
+              },
+              {
+                "action": "joint",
+                "tokens": [
+                  3244,
+                  0
+                ],
+                "pairs": [
+                  5997,
+                  0
+                ]
+              }
+            ],
+            "seconds": 0.02717290003784001
+          },
+          "edge": {
+            "token_accuracy": 0.30849260091781616,
+            "edge_accuracy": 0.7450392246246338,
+            "edge_auc": 0.857837827194904,
+            "edge_ap": 0.8493984622444917,
+            "edge_brier": 0.17314539406705917,
+            "calls": 4,
+            "trace": [
+              {
+                "action": "edge",
+                "tokens": [
+                  0,
+                  0
+                ],
+                "pairs": [
+                  1500,
+                  0
+                ]
+              },
+              {
+                "action": "edge",
+                "tokens": [
+                  0,
+                  0
+                ],
+                "pairs": [
+                  1499,
+                  0
+                ]
+              },
+              {
+                "action": "edge",
+                "tokens": [
+                  0,
+                  0
+                ],
+                "pairs": [
+                  1499,
+                  0
+                ]
+              },
+              {
+                "action": "joint",
+                "tokens": [
+                  12976,
+                  0
+                ],
+                "pairs": [
+                  1499,
+                  0
+                ]
+              }
+            ],
+            "seconds": 0.02809440006967634
+          },
+          "correct": {
+            "token_accuracy": 0.32074597477912903,
+            "edge_accuracy": 0.7305319309234619,
+            "edge_auc": 0.8570041412317083,
+            "edge_ap": 0.8483278308249789,
+            "edge_brier": 0.1743968360464163,
+            "calls": 4,
+            "trace": [
+              {
+                "action": "correct",
+                "tokens": [
+                  3244,
+                  0
+                ],
+                "pairs": [
+                  1500,
+                  0
+                ]
+              },
+              {
+                "action": "rescore"
+              },
+              {
+                "action": "correct",
+                "tokens": [
+                  4866,
+                  324
+                ],
+                "pairs": [
+                  2249,
+                  150
+                ]
+              },
+              {
+                "action": "joint",
+                "tokens": [
+                  5190,
+                  0
+                ],
+                "pairs": [
+                  2398,
+                  0
+                ]
+              }
+            ],
+            "seconds": 0.027174800052307546
+          },
+          "entropy": {
+            "token_accuracy": 0.30849260091781616,
+            "edge_accuracy": 0.7450392246246338,
+            "edge_auc": 0.8578378828147561,
+            "edge_ap": 0.8493986790208816,
+            "edge_brier": 0.17314539414667213,
+            "calls": 4,
+            "trace": [
+              {
+                "action": "edge",
+                "tokens": [
+                  0,
+                  0
+                ],
+                "pairs": [
+                  1500,
+                  0
+                ]
+              },
+              {
+                "action": "edge",
+                "tokens": [
+                  0,
+                  0
+                ],
+                "pairs": [
+                  1499,
+                  0
+                ]
+              },
+              {
+                "action": "edge",
+                "tokens": [
+                  0,
+                  0
+                ],
+                "pairs": [
+                  1499,
+                  0
+                ]
+              },
+              {
+                "action": "joint",
+                "tokens": [
+                  12976,
+                  0
+                ],
+                "pairs": [
+                  1499,
+                  0
+                ]
+              }
+            ],
+            "seconds": 0.030530999996699393
+          },
+          "adaptive": {
+            "token_accuracy": 0.314118355512619,
+            "edge_accuracy": 0.7565449476242065,
+            "edge_auc": 0.8584270082882478,
+            "edge_ap": 0.8491876919594267,
+            "edge_brier": 0.16922256820938247,
+            "calls": 4,
+            "trace": [
+              {
+                "action": "text",
+                "tokens": [
+                  3244,
+                  0
+                ],
+                "pairs": [
+                  0,
+                  0
+                ]
+              },
+              {
+                "action": "edge",
+                "tokens": [
+                  0,
+                  0
+                ],
+                "pairs": [
+                  1999,
+                  0
+                ]
+              },
+              {
+                "action": "edge",
+                "tokens": [
+                  0,
+                  0
+                ],
+                "pairs": [
+                  1999,
+                  0
+                ]
+              },
+              {
+                "action": "joint",
+                "tokens": [
+                  9732,
+                  0
+                ],
+                "pairs": [
+                  1999,
+                  0
+                ]
+              }
+            ],
+            "seconds": 0.03248100006021559
+          }
+        },
+        "gates": {
+          "unimodal": {
+            "token_ce": 3.948477029800415,
+            "token_accuracy": 0.3137330412864685,
+            "edge_bce": 0.5882346630096436,
+            "edge_auc": 0.7559645060801398,
+            "weights": [
+              0.0,
+              0.0
+            ]
+          },
+          "joint": {
+            "token_ce": 3.9773671627044678,
+            "token_accuracy": 0.3115752041339874,
+            "edge_bce": 0.5229178071022034,
+            "edge_auc": 0.8605156449744794,
+            "weights": [
+              1.0,
+              1.0
+            ]
+          },
+          "learned": {
+            "token_ce": 3.948477029800415,
+            "token_accuracy": 0.3137330412864685,
+            "edge_bce": 0.5229178071022034,
+            "edge_auc": 0.8605156449744794,
+            "weights": [
+              0.0,
+              1.0
+            ]
+          },
+          "oracle_analysis_only": {
+            "token_ce": 3.948477029800415,
+            "token_accuracy": 0.3137330412864685,
+            "edge_bce": 0.5229178071022034,
+            "edge_auc": 0.8605156449744794,
+            "weights": [
+              0.0,
+              1.0
+            ]
+          }
+        }
+      },
+      {
+        "text_rate": 0.5,
+        "edge_rate": 0.5,
+        "initial_clocks": [
+          0.4999999701976776,
+          0.5
+        ],
+        "tokens": 25910,
+        "pairs": 3992,
+        "initial_token_ce": 4.217004299163818,
+        "initial_edge_bce": 0.5395517945289612,
+        "structure_to_text": -0.037230491638183594,
+        "text_to_edge": 0.03982949256896973,
+        "metrics": {
+          "one_shot": {
+            "token_accuracy": 0.28074100613594055,
+            "edge_accuracy": 0.7146793603897095,
+            "edge_auc": 0.8614315509606669,
+            "edge_ap": 0.8532397102380849,
+            "edge_brier": 0.18181744929960475,
+            "calls": 1,
+            "trace": [
+              {
+                "action": "joint",
+                "tokens": [
+                  25910,
+                  0
+                ],
+                "pairs": [
+                  3992,
+                  0
+                ]
+              }
+            ],
+            "seconds": 0.009946599951945245
+          },
+          "joint": {
+            "token_accuracy": 0.2865302860736847,
+            "edge_accuracy": 0.7309619188308716,
+            "edge_auc": 0.8644792332637273,
+            "edge_ap": 0.8553676503273651,
+            "edge_brier": 0.17159326256566385,
+            "calls": 4,
+            "trace": [
+              {
+                "action": "joint",
+                "tokens": [
+                  6478,
+                  0
+                ],
+                "pairs": [
+                  998,
+                  0
+                ]
+              },
+              {
+                "action": "joint",
+                "tokens": [
+                  6478,
+                  0
+                ],
+                "pairs": [
+                  998,
+                  0
+                ]
+              },
+              {
+                "action": "joint",
+                "tokens": [
+                  6477,
+                  0
+                ],
+                "pairs": [
+                  998,
+                  0
+                ]
+              },
+              {
+                "action": "joint",
+                "tokens": [
+                  6477,
+                  0
+                ],
+                "pairs": [
+                  998,
+                  0
+                ]
+              }
+            ],
+            "seconds": 0.03262539999559522
+          },
+          "text": {
+            "token_accuracy": 0.2864916920661926,
+            "edge_accuracy": 0.7309619188308716,
+            "edge_auc": 0.8631910311816695,
+            "edge_ap": 0.8538379710659554,
+            "edge_brier": 0.17501547017868066,
+            "calls": 4,
+            "trace": [
+              {
+                "action": "text",
+                "tokens": [
+                  6478,
+                  0
+                ],
+                "pairs": [
+                  0,
+                  0
+                ]
+              },
+              {
+                "action": "text",
+                "tokens": [
+                  6478,
+                  0
+                ],
+                "pairs": [
+                  0,
+                  0
+                ]
+              },
+              {
+                "action": "text",
+                "tokens": [
+                  6477,
+                  0
+                ],
+                "pairs": [
+                  0,
+                  0
+                ]
+              },
+              {
+                "action": "joint",
+                "tokens": [
+                  6477,
+                  0
+                ],
+                "pairs": [
+                  3992,
+                  0
+                ]
+              }
+            ],
+            "seconds": 0.03264509991277009
+          },
+          "edge": {
+            "token_accuracy": 0.28043225407600403,
+            "edge_accuracy": 0.7199398875236511,
+            "edge_auc": 0.8634685267782622,
+            "edge_ap": 0.8544533735340054,
+            "edge_brier": 0.17954906774126195,
+            "calls": 4,
+            "trace": [
+              {
+                "action": "edge",
+                "tokens": [
+                  0,
+                  0
+                ],
+                "pairs": [
+                  998,
+                  0
+                ]
+              },
+              {
+                "action": "edge",
+                "tokens": [
+                  0,
+                  0
+                ],
+                "pairs": [
+                  998,
+                  0
+                ]
+              },
+              {
+                "action": "edge",
+                "tokens": [
+                  0,
+                  0
+                ],
+                "pairs": [
+                  998,
+                  0
+                ]
+              },
+              {
+                "action": "joint",
+                "tokens": [
+                  25910,
+                  0
+                ],
+                "pairs": [
+                  998,
+                  0
+                ]
+              }
+            ],
+            "seconds": 0.03269849997013807
+          },
+          "correct": {
+            "token_accuracy": 0.2835584580898285,
+            "edge_accuracy": 0.7457414865493774,
+            "edge_auc": 0.863843164659687,
+            "edge_ap": 0.8536478644327079,
+            "edge_brier": 0.16925624680195483,
+            "calls": 4,
+            "trace": [
+              {
+                "action": "correct",
+                "tokens": [
+                  6478,
+                  0
+                ],
+                "pairs": [
+                  998,
+                  0
+                ]
+              },
+              {
+                "action": "rescore"
+              },
+              {
+                "action": "correct",
+                "tokens": [
+                  9716,
+                  647
+                ],
+                "pairs": [
+                  1497,
+                  99
+                ]
+              },
+              {
+                "action": "joint",
+                "tokens": [
+                  10363,
+                  0
+                ],
+                "pairs": [
+                  1596,
+                  0
+                ]
+              }
+            ],
+            "seconds": 0.0323088999139145
+          },
+          "entropy": {
+            "token_accuracy": 0.28043225407600403,
+            "edge_accuracy": 0.7199398875236511,
+            "edge_auc": 0.8634685267782622,
+            "edge_ap": 0.8544533735340054,
+            "edge_brier": 0.17954906782898114,
+            "calls": 4,
+            "trace": [
+              {
+                "action": "edge",
+                "tokens": [
+                  0,
+                  0
+                ],
+                "pairs": [
+                  998,
+                  0
+                ]
+              },
+              {
+                "action": "edge",
+                "tokens": [
+                  0,
+                  0
+                ],
+                "pairs": [
+                  998,
+                  0
+                ]
+              },
+              {
+                "action": "edge",
+                "tokens": [
+                  0,
+                  0
+                ],
+                "pairs": [
+                  998,
+                  0
+                ]
+              },
+              {
+                "action": "joint",
+                "tokens": [
+                  25910,
+                  0
+                ],
+                "pairs": [
+                  998,
+                  0
+                ]
+              }
+            ],
+            "seconds": 0.039018700015731156
+          },
+          "adaptive": {
+            "token_accuracy": 0.28216904401779175,
+            "edge_accuracy": 0.734218418598175,
+            "edge_auc": 0.8643961477436256,
+            "edge_ap": 0.8542922538581361,
+            "edge_brier": 0.1721329174850677,
+            "calls": 4,
+            "trace": [
+              {
+                "action": "text",
+                "tokens": [
+                  6478,
+                  0
+                ],
+                "pairs": [
+                  0,
+                  0
+                ]
+              },
+              {
+                "action": "edge",
+                "tokens": [
+                  0,
+                  0
+                ],
+                "pairs": [
+                  1331,
+                  0
+                ]
+              },
+              {
+                "action": "edge",
+                "tokens": [
+                  0,
+                  0
+                ],
+                "pairs": [
+                  1331,
+                  0
+                ]
+              },
+              {
+                "action": "joint",
+                "tokens": [
+                  19432,
+                  0
+                ],
+                "pairs": [
+                  1330,
+                  0
+                ]
+              }
+            ],
+            "seconds": 0.039643900003284216
+          }
+        },
+        "gates": {
+          "unimodal": {
+            "token_ce": 4.179773807525635,
+            "token_accuracy": 0.2840215861797333,
+            "edge_bce": 0.5793812870979309,
+            "edge_auc": 0.7661724960823044,
+            "weights": [
+              0.0,
+              0.0
+            ]
+          },
+          "joint": {
+            "token_ce": 4.217004299163818,
+            "token_accuracy": 0.28074100613594055,
+            "edge_bce": 0.5395517945289612,
+            "edge_auc": 0.8614314254538389,
+            "weights": [
+              1.0,
+              1.0
+            ]
+          },
+          "learned": {
+            "token_ce": 4.179773807525635,
+            "token_accuracy": 0.2840215861797333,
+            "edge_bce": 0.5424747467041016,
+            "edge_auc": 0.8477047436811704,
+            "weights": [
+              0.0,
+              0.7063961145771085
+            ]
+          },
+          "oracle_analysis_only": {
+            "token_ce": 4.179773807525635,
+            "token_accuracy": 0.2840215861797333,
+            "edge_bce": 0.5395517945289612,
+            "edge_auc": 0.8614314254538389,
+            "weights": [
+              0.0,
+              1.0
+            ]
+          }
+        }
+      },
+      {
+        "text_rate": 0.75,
+        "edge_rate": 0.25,
+        "initial_clocks": [
+          0.75,
+          0.25
+        ],
+        "tokens": 38584,
+        "pairs": 2016,
+        "initial_token_ce": 4.433107376098633,
+        "initial_edge_bce": 0.5344608426094055,
+        "structure_to_text": -0.03503704071044922,
+        "text_to_edge": 0.031080901622772217,
+        "metrics": {
+          "one_shot": {
+            "token_accuracy": 0.2495594024658203,
+            "edge_accuracy": 0.7266865372657776,
+            "edge_auc": 0.8689357138350893,
+            "edge_ap": 0.87759686980228,
+            "edge_brier": 0.17934643185550161,
+            "calls": 1,
+            "trace": [
+              {
+                "action": "joint",
+                "tokens": [
+                  38584,
+                  0
+                ],
+                "pairs": [
+                  2016,
+                  0
+                ]
+              }
+            ],
+            "seconds": 0.01149010006338358
+          },
+          "joint": {
+            "token_accuracy": 0.2502332627773285,
+            "edge_accuracy": 0.7579365372657776,
+            "edge_auc": 0.877363809854268,
+            "edge_ap": 0.8834494926130321,
+            "edge_brier": 0.16700994388543486,
+            "calls": 4,
+            "trace": [
+              {
+                "action": "joint",
+                "tokens": [
+                  9646,
+                  0
+                ],
+                "pairs": [
+                  504,
+                  0
+                ]
+              },
+              {
+                "action": "joint",
+                "tokens": [
+                  9646,
+                  0
+                ],
+                "pairs": [
+                  504,
+                  0
+                ]
+              },
+              {
+                "action": "joint",
+                "tokens": [
+                  9646,
+                  0
+                ],
+                "pairs": [
+                  504,
+                  0
+                ]
+              },
+              {
+                "action": "joint",
+                "tokens": [
+                  9646,
+                  0
+                ],
+                "pairs": [
+                  504,
+                  0
+                ]
+              }
+            ],
+            "seconds": 0.03726840007584542
+          },
+          "text": {
+            "token_accuracy": 0.25191789865493774,
+            "edge_accuracy": 0.7628968954086304,
+            "edge_auc": 0.879791692953126,
+            "edge_ap": 0.885867705504947,
+            "edge_brier": 0.1638897345273025,
+            "calls": 4,
+            "trace": [
+              {
+                "action": "text",
+                "tokens": [
+                  9646,
+                  0
+                ],
+                "pairs": [
+                  0,
+                  0
+                ]
+              },
+              {
+                "action": "text",
+                "tokens": [
+                  9646,
+                  0
+                ],
+                "pairs": [
+                  0,
+                  0
+                ]
+              },
+              {
+                "action": "text",
+                "tokens": [
+                  9646,
+                  0
+                ],
+                "pairs": [
+                  0,
+                  0
+                ]
+              },
+              {
+                "action": "joint",
+                "tokens": [
+                  9646,
+                  0
+                ],
+                "pairs": [
+                  2016,
+                  0
+                ]
+              }
+            ],
+            "seconds": 0.03741950006224215
+          },
+          "edge": {
+            "token_accuracy": 0.2498963326215744,
+            "edge_accuracy": 0.7301587462425232,
+            "edge_auc": 0.8737766938994385,
+            "edge_ap": 0.8812925828135197,
+            "edge_brier": 0.1785115236120846,
+            "calls": 4,
+            "trace": [
+              {
+                "action": "edge",
+                "tokens": [
+                  0,
+                  0
+                ],
+                "pairs": [
+                  504,
+                  0
+                ]
+              },
+              {
+                "action": "edge",
+                "tokens": [
+                  0,
+                  0
+                ],
+                "pairs": [
+                  504,
+                  0
+                ]
+              },
+              {
+                "action": "edge",
+                "tokens": [
+                  0,
+                  0
+                ],
+                "pairs": [
+                  504,
+                  0
+                ]
+              },
+              {
+                "action": "joint",
+                "tokens": [
+                  38584,
+                  0
+                ],
+                "pairs": [
+                  504,
+                  0
+                ]
+              }
+            ],
+            "seconds": 0.037621700088493526
+          },
+          "correct": {
+            "token_accuracy": 0.25114038586616516,
+            "edge_accuracy": 0.7336310148239136,
+            "edge_auc": 0.8785467005236263,
+            "edge_ap": 0.8846879727961944,
+            "edge_brier": 0.17106979663354357,
+            "calls": 4,
+            "trace": [
+              {
+                "action": "correct",
+                "tokens": [
+                  9646,
+                  0
+                ],
+                "pairs": [
+                  504,
+                  0
+                ]
+              },
+              {
+                "action": "rescore"
+              },
+              {
+                "action": "correct",
+                "tokens": [
+                  14469,
+                  964
+                ],
+                "pairs": [
+                  756,
+                  50
+                ]
+              },
+              {
+                "action": "joint",
+                "tokens": [
+                  15433,
+                  0
+                ],
+                "pairs": [
+                  806,
+                  0
+                ]
+              }
+            ],
+            "seconds": 0.038484100019559264
+          },
+          "entropy": {
+            "token_accuracy": 0.2498963326215744,
+            "edge_accuracy": 0.7301587462425232,
+            "edge_auc": 0.8737766938994385,
+            "edge_ap": 0.8812925828135197,
+            "edge_brier": 0.17851152413129834,
+            "calls": 4,
+            "trace": [
+              {
+                "action": "edge",
+                "tokens": [
+                  0,
+                  0
+                ],
+                "pairs": [
+                  504,
+                  0
+                ]
+              },
+              {
+                "action": "edge",
+                "tokens": [
+                  0,
+                  0
+                ],
+                "pairs": [
+                  504,
+                  0
+                ]
+              },
+              {
+                "action": "edge",
+                "tokens": [
+                  0,
+                  0
+                ],
+                "pairs": [
+                  504,
+                  0
+                ]
+              },
+              {
+                "action": "joint",
+                "tokens": [
+                  38584,
+                  0
+                ],
+                "pairs": [
+                  504,
+                  0
+                ]
+              }
+            ],
+            "seconds": 0.04807790007907897
+          },
+          "adaptive": {
+            "token_accuracy": 0.25132179260253906,
+            "edge_accuracy": 0.7291666865348816,
+            "edge_auc": 0.8759729275755475,
+            "edge_ap": 0.8824684231601163,
+            "edge_brier": 0.1735103309992652,
+            "calls": 4,
+            "trace": [
+              {
+                "action": "text",
+                "tokens": [
+                  9646,
+                  0
+                ],
+                "pairs": [
+                  0,
+                  0
+                ]
+              },
+              {
+                "action": "edge",
+                "tokens": [
+                  0,
+                  0
+                ],
+                "pairs": [
+                  672,
+                  0
+                ]
+              },
+              {
+                "action": "edge",
+                "tokens": [
+                  0,
+                  0
+                ],
+                "pairs": [
+                  672,
+                  0
+                ]
+              },
+              {
+                "action": "joint",
+                "tokens": [
+                  28938,
+                  0
+                ],
+                "pairs": [
+                  672,
+                  0
+                ]
+              }
+            ],
+            "seconds": 0.04737400007434189
+          }
+        },
+        "gates": {
+          "unimodal": {
+            "token_ce": 4.398070335388184,
+            "token_accuracy": 0.2505701780319214,
+            "edge_bce": 0.5655417442321777,
+            "edge_auc": 0.8004443725947891,
+            "weights": [
+              0.0,
+              0.0
+            ]
+          },
+          "joint": {
+            "token_ce": 4.433107376098633,
+            "token_accuracy": 0.2495594024658203,
+            "edge_bce": 0.5344608426094055,
+            "edge_auc": 0.8689357138350892,
+            "weights": [
+              1.0,
+              1.0
+            ]
+          },
+          "learned": {
+            "token_ce": 4.398070335388184,
+            "token_accuracy": 0.2505701780319214,
+            "edge_bce": 0.5307292938232422,
+            "edge_auc": 0.8572369251151347,
+            "weights": [
+              0.0,
+              0.6030021040415829
+            ]
+          },
+          "oracle_analysis_only": {
+            "token_ce": 4.398070335388184,
+            "token_accuracy": 0.2505701780319214,
+            "edge_bce": 0.5294721126556396,
+            "edge_auc": 0.8640976909974134,
+            "weights": [
+              0.0,
+              0.75
+            ]
+          }
+        }
+      },
+      {
+        "text_rate": 0.9,
+        "edge_rate": 0.9,
+        "initial_clocks": [
+          0.8999999463558197,
+          0.9
+        ],
+        "tokens": 46552,
+        "pairs": 7206,
+        "initial_token_ce": 4.625426292419434,
+        "initial_edge_bce": 0.6052436828613281,
+        "structure_to_text": -0.06626081466674805,
+        "text_to_edge": -0.03428691625595093,
+        "metrics": {
+          "one_shot": {
+            "token_accuracy": 0.23367416858673096,
+            "edge_accuracy": 0.6604219079017639,
+            "edge_auc": 0.8344648614137768,
+            "edge_ap": 0.8340839118656699,
+            "edge_brier": 0.21083893166178092,
+            "calls": 1,
+            "trace": [
+              {
+                "action": "joint",
+                "tokens": [
+                  46552,
+                  0
+                ],
+                "pairs": [
+                  7206,
+                  0
+                ]
+              }
+            ],
+            "seconds": 0.01338909997139126
+          },
+          "joint": {
+            "token_accuracy": 0.22920604050159454,
+            "edge_accuracy": 0.729808509349823,
+            "edge_auc": 0.8531743809398867,
+            "edge_ap": 0.848867880870678,
+            "edge_brier": 0.17545871356344822,
+            "calls": 4,
+            "trace": [
+              {
+                "action": "joint",
+                "tokens": [
+                  11638,
+                  0
+                ],
+                "pairs": [
+                  1802,
+                  0
+                ]
+              },
+              {
+                "action": "joint",
+                "tokens": [
+                  11638,
+                  0
+                ],
+                "pairs": [
+                  1802,
+                  0
+                ]
+              },
+              {
+                "action": "joint",
+                "tokens": [
+                  11638,
+                  0
+                ],
+                "pairs": [
+                  1801,
+                  0
+                ]
+              },
+              {
+                "action": "joint",
+                "tokens": [
+                  11638,
+                  0
+                ],
+                "pairs": [
+                  1801,
+                  0
+                ]
+              }
+            ],
+            "seconds": 0.04067309992387891
+          },
+          "text": {
+            "token_accuracy": 0.22933493554592133,
+            "edge_accuracy": 0.7031640410423279,
+            "edge_auc": 0.8472807236007359,
+            "edge_ap": 0.8429275768007158,
+            "edge_brier": 0.1889647342529321,
+            "calls": 4,
+            "trace": [
+              {
+                "action": "text",
+                "tokens": [
+                  11638,
+                  0
+                ],
+                "pairs": [
+                  0,
+                  0
+                ]
+              },
+              {
+                "action": "text",
+                "tokens": [
+                  11638,
+                  0
+                ],
+                "pairs": [
+                  0,
+                  0
+                ]
+              },
+              {
+                "action": "text",
+                "tokens": [
+                  11638,
+                  0
+                ],
+                "pairs": [
+                  0,
+                  0
+                ]
+              },
+              {
+                "action": "joint",
+                "tokens": [
+                  11638,
+                  0
+                ],
+                "pairs": [
+                  7206,
+                  0
+                ]
+              }
+            ],
+            "seconds": 0.04139609995763749
+          },
+          "edge": {
+            "token_accuracy": 0.23202009499073029,
+            "edge_accuracy": 0.694005012512207,
+            "edge_auc": 0.842778247637603,
+            "edge_ap": 0.8409304582408353,
+            "edge_brier": 0.19481515866307608,
+            "calls": 4,
+            "trace": [
+              {
+                "action": "edge",
+                "tokens": [
+                  0,
+                  0
+                ],
+                "pairs": [
+                  1802,
+                  0
+                ]
+              },
+              {
+                "action": "edge",
+                "tokens": [
+                  0,
+                  0
+                ],
+                "pairs": [
+                  1802,
+                  0
+                ]
+              },
+              {
+                "action": "edge",
+                "tokens": [
+                  0,
+                  0
+                ],
+                "pairs": [
+                  1801,
+                  0
+                ]
+              },
+              {
+                "action": "joint",
+                "tokens": [
+                  46552,
+                  0
+                ],
+                "pairs": [
+                  1801,
+                  0
+                ]
+              }
+            ],
+            "seconds": 0.04077790002338588
+          },
+          "correct": {
+            "token_accuracy": 0.23146158456802368,
+            "edge_accuracy": 0.7145434617996216,
+            "edge_auc": 0.8530738525921637,
+            "edge_ap": 0.8489015375395395,
+            "edge_brier": 0.18240225454540673,
+            "calls": 4,
+            "trace": [
+              {
+                "action": "correct",
+                "tokens": [
+                  11638,
+                  0
+                ],
+                "pairs": [
+                  1802,
+                  0
+                ]
+              },
+              {
+                "action": "rescore"
+              },
+              {
+                "action": "correct",
+                "tokens": [
+                  17457,
+                  1163
+                ],
+                "pairs": [
+                  2702,
+                  180
+                ]
+              },
+              {
+                "action": "joint",
+                "tokens": [
+                  18620,
+                  0
+                ],
+                "pairs": [
+                  2882,
+                  0
+                ]
+              }
+            ],
+            "seconds": 0.040490300045348704
+          },
+          "entropy": {
+            "token_accuracy": 0.23202009499073029,
+            "edge_accuracy": 0.694005012512207,
+            "edge_auc": 0.8427782476376031,
+            "edge_ap": 0.8409304582408353,
+            "edge_brier": 0.19481515872491925,
+            "calls": 4,
+            "trace": [
+              {
+                "action": "edge",
+                "tokens": [
+                  0,
+                  0
+                ],
+                "pairs": [
+                  1802,
+                  0
+                ]
+              },
+              {
+                "action": "edge",
+                "tokens": [
+                  0,
+                  0
+                ],
+                "pairs": [
+                  1802,
+                  0
+                ]
+              },
+              {
+                "action": "edge",
+                "tokens": [
+                  0,
+                  0
+                ],
+                "pairs": [
+                  1801,
+                  0
+                ]
+              },
+              {
+                "action": "joint",
+                "tokens": [
+                  46552,
+                  0
+                ],
+                "pairs": [
+                  1801,
+                  0
+                ]
+              }
+            ],
+            "seconds": 0.05126990005373955
+          },
+          "adaptive": {
+            "token_accuracy": 0.23060232400894165,
+            "edge_accuracy": 0.7121843099594116,
+            "edge_auc": 0.8544468156124453,
+            "edge_ap": 0.8503411212609211,
+            "edge_brier": 0.18340947900426974,
+            "calls": 4,
+            "trace": [
+              {
+                "action": "joint",
+                "tokens": [
+                  11638,
+                  0
+                ],
+                "pairs": [
+                  1802,
+                  0
+                ]
+              },
+              {
+                "action": "edge",
+                "tokens": [
+                  0,
+                  0
+                ],
+                "pairs": [
+                  1802,
+                  0
+                ]
+              },
+              {
+                "action": "edge",
+                "tokens": [
+                  0,
+                  0
+                ],
+                "pairs": [
+                  1801,
+                  0
+                ]
+              },
+              {
+                "action": "joint",
+                "tokens": [
+                  34914,
+                  0
+                ],
+                "pairs": [
+                  1801,
+                  0
+                ]
+              }
+            ],
+            "seconds": 0.051486600073985755
+          }
+        },
+        "gates": {
+          "unimodal": {
+            "token_ce": 4.5591654777526855,
+            "token_accuracy": 0.23500600457191467,
+            "edge_bce": 0.5709567666053772,
+            "edge_auc": 0.7811967772691617,
+            "weights": [
+              0.0,
+              0.0
+            ]
+          },
+          "joint": {
+            "token_ce": 4.625426769256592,
+            "token_accuracy": 0.23367416858673096,
+            "edge_bce": 0.6052436828613281,
+            "edge_auc": 0.8344648614137766,
+            "weights": [
+              1.0,
+              1.0
+            ]
+          },
+          "learned": {
+            "token_ce": 4.5591654777526855,
+            "token_accuracy": 0.23500600457191467,
+            "edge_bce": 0.5629686713218689,
+            "edge_auc": 0.7974881470915377,
+            "weights": [
+              0.0,
+              0.1846447930759345
+            ]
+          },
+          "oracle_analysis_only": {
+            "token_ce": 4.5591654777526855,
+            "token_accuracy": 0.23500600457191467,
+            "edge_bce": 0.5615652203559875,
+            "edge_auc": 0.80342656072956,
+            "weights": [
+              0.0,
+              0.25
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "seconds": 12.766872200067155,
+  "environment": {
+    "code_sha256": "18c18506356a596d3bc89694c0f77fdff069f0b0ddb6bee23db593a0a7c9bf9e",
+    "git_commit": "5c3e3b87fc39ba7fd67f693ba13b82a709fec8dd",
+    "python": "3.13.5",
+    "torch": "2.7.1+cu128",
+    "cuda": "12.8",
+    "gpu": "NVIDIA GeForce RTX 5070"
+  }
+}
