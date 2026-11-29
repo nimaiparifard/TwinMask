@@ -89,11 +89,11 @@ def diversity(probs, y):
                 oracle_accuracy=float((~errors).any(0).float().mean()))
 
 
-def run(name, seed, epochs, device, out):
+def run(name, seed, epochs, device, out, *, data=None):
     set_seed(seed)
     if device.type == "cuda":
         torch.cuda.reset_peak_memory_stats(device)
-    data = load(name)
+    data = load(name) if data is None else data
     x, y, pairs = (data[k].to(device) for k in ("emb", "y", "train_pos"))
     order = torch.randperm(len(x), device=device)
     tr, va, te = order[:int(.6*len(x))], order[int(.6*len(x)):int(.8*len(x))], order[int(.8*len(x)):]

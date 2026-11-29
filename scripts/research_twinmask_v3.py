@@ -267,7 +267,7 @@ def budget_choices(panel, subsets, utility, synergy, direct, generator):
                             for key, value in objectives.items()} for budget in (1, 2, 3, 4)}
 
 
-def phase(name, seed, device, limit):
+def phase(name, seed, device, limit, *, checkpoint_dir=None):
     set_seed(seed)
     started = tick(device)
     fit, test = {k: [] for k in ("text", "edge")}, {k: [] for k in ("text", "edge")}
@@ -343,7 +343,7 @@ def phase(name, seed, device, limit):
                     }
                 cases.append(case)
         rows[direction] = cases
-    directory = Path("checkpoints/research_twinmask_v3")
+    directory = Path(checkpoint_dir or "checkpoints/research_twinmask_v3")
     directory.mkdir(parents=True, exist_ok=True)
     torch.save(weights_to_save, directory / f"{name}_{seed}.pt")
     return dict(seed=seed, seconds=tick(device)-started, target_limit=limit, directions=rows)

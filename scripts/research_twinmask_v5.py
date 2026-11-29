@@ -139,14 +139,16 @@ def edge_loss(logits, truth):
     return F.binary_cross_entropy_with_logits(logits, truth.float(), reduction="none")
 
 
-def fit_backbones(make_case, ids, vocab, fit_nodes, rng, device, epochs, architectures=ARCHITECTURES, target_cap=None):
+def fit_backbones(make_case, ids, vocab, fit_nodes, rng, device, epochs, architectures=ARCHITECTURES, target_cap=None, *, on_step=None, paired_mask_seed=None):
     models = {}
     for architecture in architectures:
         model = IsolatedTwin(vocab, architecture=architecture).to(device)
         optimizer = torch.optim.AdamW(model.parameters(), lr=.003)
         for step in range(epochs):
             rates = RATES[step % len(RATES)]
-            case = make_case(0, rates, fit_nodes, rng)
+            mask_rng = (rng if paired_mask_seed is None else
+                        torch.Generator(device=device).manual_seed(paired_mask_seed+step))
+            case = make_case(0, rates, fit_nodes, mask_rng)
             state = case.initial()
             if architecture == "twinmask" and step % 3 == 2:
                 with torch.no_grad():
@@ -170,6 +172,8 @@ def fit_backbones(make_case, ids, vocab, fit_nodes, rng, device, epochs, archite
             optimizer.zero_grad()
             sum(losses).backward()
             optimizer.step()
+            if on_step is not None:
+                on_step(architecture, step+1, model, case, x_index, a_index, losses)
         models[architecture] = model.eval()
     return models
 
@@ -276,6 +280,10 @@ def prepare_cases(data, base, positives, negatives, split_seed, device, vocab_li
         backdrop, pool = context.clone(), torch.zeros_like(ids, dtype=torch.bool)
         backdrop[nodes] = ids[nodes]
         pool[nodes] = ids[nodes] > OTHER
+        if "fixed_target_columns" in data:
+            columns = torch.zeros(ids.shape[1], dtype=torch.bool, device=device)
+            columns[data["fixed_target_columns"]] = True
+            pool &= columns[None, :]
         return Case(backdrop, ids, corruption(pool, rates[0], rng), pairs[:, shuffle], labels[shuffle],
                     corruption(torch.ones_like(labels).bool(), rates[1], rng), base.to(device), rates)
 

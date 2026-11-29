@@ -381,7 +381,7 @@ def variant_suffix(clock_training, rollout, soft_edges, encoder, resplit, full_v
 
 
 def run(name, seed, epochs, device, width, vocab_size, clock_training="mixed", rollout=True, soft_edges=True,
-        encoder=None, length=16, resplit=False, full_vocab=False, max_token_targets=512, directional_only=False):
+        encoder=None, length=16, resplit=False, full_vocab=False, max_token_targets=512, directional_only=False, *, checkpoint_dir=None):
     if name == "arxiv":
         raise ValueError("The cached arxiv split is undirected. A directed temporal split is required for ogbn-arxiv.")
     set_seed(seed)
@@ -551,7 +551,7 @@ def run(name, seed, epochs, device, width, vocab_size, clock_training="mixed", r
                 row["metrics"][policy] = result
         rows.append(row)
     suffix = variant_suffix(clock_training, rollout, soft_edges, encoder, resplit, full_vocab, directional_only)
-    directory = Path("checkpoints/research_twinmask_v2" + suffix)
+    directory = Path(checkpoint_dir or ("checkpoints/research_twinmask_v2" + suffix))
     directory.mkdir(parents=True, exist_ok=True)
     path = directory / f"{name}_{seed}.pt"
     torch.save(dict(model={k: v for k, v in model.state_dict().items() if not k.startswith("encoder.")},

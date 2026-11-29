@@ -1,0 +1,248 @@
+{
+  "arguments": {
+    "stage": "representation",
+    "dataset": "cora",
+    "variant": "joint",
+    "length": 64,
+    "split_seed": 0,
+    "seed": 0,
+    "updates": 4,
+    "batch": 4,
+    "subgraph": 8,
+    "lr": 0.001,
+    "lm_lr": 2e-05,
+    "wd": 0.01,
+    "edge_weight": 1.0,
+    "loss_scale": "raw",
+    "warmup": 0.05,
+    "clip": 1.0,
+    "mask_distribution": "stratified",
+    "checkpoint": "auto",
+    "keep_checkpoints": false,
+    "val_every": 64,
+    "val_cap": 64,
+    "diffusion_steps": [
+      1,
+      2,
+      4,
+      8,
+      16,
+      32
+    ],
+    "vocab": 1024,
+    "width": 64,
+    "depth": 2,
+    "dropout": 0.0,
+    "text_encoder": "cnn",
+    "fusion": 1.0,
+    "modality_dropout": 0.2,
+    "rollout_fraction": 0.0,
+    "scheduler": "constant",
+    "query_batch": 384,
+    "method": "weighted",
+    "topology": "full",
+    "models": "D:\\Python Project\\local_models",
+    "model": null,
+    "backbone_mode": "frozen",
+    "encoder_batch": 16,
+    "cache_mib": 2048,
+    "lora_rank": 8,
+    "lora_alpha": 2,
+    "lora_targets": "q_proj,v_proj",
+    "negative_ratio": 1,
+    "holdout_text": false,
+    "edge_targets": "all",
+    "edge_objective": "bce",
+    "embedding_loss": "mse",
+    "consistency_weight": 0.0,
+    "supervised_weight": 0.0,
+    "rl_group": 8,
+    "rl_entropy": 0.01,
+    "rl_reward": "zsum",
+    "rl_text_weight": 0.5,
+    "locked_split": null,
+    "tag": "cora-representation-smoke"
+  },
+  "result": {
+    "metrics": {
+      "minilm": {
+        "linear_accuracy": 0.625,
+        "knn_accuracy": 0.578125,
+        "effective_rank": 57.74900436401367,
+        "cka_with_minilm": 1.0000026226043701,
+        "cosine_with_minilm": 1.0,
+        "class_separation": 0.04691578447818756
+      },
+      "phase0": {
+        "linear_accuracy": 0.546875,
+        "knn_accuracy": 0.5,
+        "effective_rank": 42.307125091552734,
+        "cka_with_minilm": 0.4401445984840393,
+        "cosine_with_minilm": null,
+        "class_separation": 0.029179587960243225
+      },
+      "phase0_reconstruction": {
+        "linear_accuracy": 0.546875,
+        "knn_accuracy": 0.421875,
+        "effective_rank": 60.652374267578125,
+        "cka_with_minilm": 0.8967514634132385,
+        "cosine_with_minilm": 0.7732604742050171,
+        "class_separation": 0.013550132513046265
+      },
+      "phase1_historical": {
+        "linear_accuracy": 0.5625,
+        "knn_accuracy": 0.4375,
+        "effective_rank": 54.79130172729492,
+        "cka_with_minilm": 0.6614582538604736,
+        "cosine_with_minilm": null,
+        "class_separation": 0.017630964517593384
+      }
+    },
+    "validation_nodes": [
+      10,
+      16,
+      17,
+      33,
+      46,
+      56,
+      73,
+      93,
+      188,
+      217,
+      227,
+      339,
+      423,
+      448,
+      649,
+      706,
+      711,
+      746,
+      800,
+      1010,
+      1048,
+      1085,
+      1100,
+      1135,
+      1273,
+      1274,
+      1279,
+      1290,
+      1434,
+      1471,
+      1474,
+      1477,
+      1483,
+      1543,
+      1579,
+      1618,
+      1648,
+      1686,
+      1720,
+      1764,
+      1807,
+      1808,
+      1829,
+      1874,
+      1884,
+      1894,
+      1949,
+      1965,
+      2005,
+      2055,
+      2057,
+      2058,
+      2199,
+      2201,
+      2235,
+      2269,
+      2327,
+      2368,
+      2430,
+      2581,
+      2628,
+      2658,
+      2663,
+      2665
+    ],
+    "error_correlation": [
+      [
+        0.9999999403953552,
+        0.3322807848453522,
+        0.7212923765182495,
+        0.3578300178050995
+      ],
+      [
+        0.33228081464767456,
+        1.0,
+        0.43251240253448486,
+        0.20959098637104034
+      ],
+      [
+        0.7212923765182495,
+        0.43251240253448486,
+        1.0,
+        0.33613649010658264
+      ],
+      [
+        0.3578300178050995,
+        0.20959098637104034,
+        0.33613649010658264,
+        1.0
+      ]
+    ],
+    "oracle_accuracy": 0.8125,
+    "historical_ensemble_test_oracles": {
+      "raw": {
+        "oracle_accuracy": 0.8782287836074829
+      },
+      "shared_raw": {
+        "oracle_accuracy": 0.8800737857818604
+      },
+      "diffusion_1": {
+        "oracle_accuracy": 0.8763837814331055
+      },
+      "diffusion_2": {
+        "oracle_accuracy": 0.8819188475608826
+      },
+      "diffusion_5": {
+        "oracle_accuracy": 0.9022140502929688
+      },
+      "gaussian_5": {
+        "oracle_accuracy": 0.9040590524673462
+      },
+      "dropout_5": {
+        "oracle_accuracy": 0.8966789841651917
+      },
+      "head_ensemble_5": {
+        "oracle_accuracy": 0.9243542551994324
+      },
+      "selected": {
+        "oracle_accuracy": 0.8819188475608826
+      },
+      "diffusion_raw_plus_4": {
+        "oracle_accuracy": 0.8948339223861694
+      },
+      "mean_embedding": {
+        "oracle_accuracy": 0.8726937174797058
+      },
+      "fixed_noise_autoencoder": {
+        "oracle_accuracy": 0.8597785830497742
+      },
+      "diffusion_one_at_30": {
+        "oracle_accuracy": 0.8708487153053284
+      },
+      "independent_raw_plus_4": {
+        "oracle_accuracy": 0.8966789841651917
+      }
+    }
+  },
+  "seconds": 5.233599600032903,
+  "environment": {
+    "code_sha256": "8d1ee57cf1685a34b2c0b354c985a30d77fa4c75d615c97b1dfa6556d5b2e27c",
+    "git_commit": "f20f216031863df0e9207f7f208272913baf81d4",
+    "python": "3.13.5",
+    "torch": "2.7.1+cu128",
+    "cuda": "12.8",
+    "gpu": "NVIDIA GeForce RTX 5070"
+  }
+}

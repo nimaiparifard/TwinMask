@@ -1,0 +1,224 @@
+{
+  "arguments": {
+    "stage": "phase1",
+    "dataset": "cora",
+    "variant": "notopo_full",
+    "length": 64,
+    "split_seed": 0,
+    "seed": 0,
+    "updates": 300,
+    "batch": 4,
+    "subgraph": 8,
+    "lr": 0.0003,
+    "lm_lr": 2e-05,
+    "wd": 0.01,
+    "edge_weight": 1.0,
+    "loss_scale": "raw",
+    "warmup": 0.05,
+    "clip": 1.0,
+    "mask_distribution": "stratified",
+    "checkpoint": "auto",
+    "keep_checkpoints": true,
+    "val_every": 50,
+    "val_cap": 64,
+    "diffusion_steps": [
+      1,
+      2,
+      4,
+      8,
+      16,
+      32
+    ],
+    "vocab": 1024,
+    "width": 48,
+    "depth": 2,
+    "dropout": 0.0,
+    "text_encoder": "cnn",
+    "fusion": 1.0,
+    "modality_dropout": 0.2,
+    "rollout_fraction": 0.0,
+    "scheduler": "constant",
+    "query_batch": 384,
+    "method": "weighted",
+    "topology": "full",
+    "models": "D:\\Python Project\\local_models",
+    "model": null,
+    "backbone_mode": "frozen",
+    "encoder_batch": 16,
+    "cache_mib": 2048,
+    "lora_rank": 8,
+    "lora_alpha": 2,
+    "lora_targets": "q_proj,v_proj",
+    "negative_ratio": 1,
+    "edge_objective": "bce",
+    "embedding_loss": "mse",
+    "consistency_weight": 0.0,
+    "supervised_weight": 0.0,
+    "rl_group": 8,
+    "rl_entropy": 0.01,
+    "rl_reward": "zsum",
+    "rl_text_weight": 0.5,
+    "locked_split": null,
+    "tag": "architecture-notopo_full"
+  },
+  "result": {
+    "cache": {
+      "dataset": "cora",
+      "tokenizer_name": "roberta-base",
+      "tokenizer_hash": "619c489172128a50e2c01d625d84f4ea170160f0cce2f94434c606f1255a7dc5",
+      "max_length": 64,
+      "split_seed": 0,
+      "preprocessing_hash": "a9fbc8277ddc6149f38c066ea39c7987c592082287b6d8d26e64e424f3c22966",
+      "raw_data_hash": "38e29c03bd0498e420e0267b4d59166e1453bc733c2e734c06cc71c0b22e0d14",
+      "fingerprint": "236b19db3b8954936171e0953c7e15b92464b0e210731af2684264c89354ee8f"
+    },
+    "truncation": {
+      "original_tokens": 457620,
+      "removed_tokens": 306281,
+      "truncated_documents": 2315,
+      "token_fraction_removed": 0.6692911148988243,
+      "document_fraction_truncated": 0.8548744460856721
+    },
+    "history": [
+      {
+        "step": 1,
+        "Lx": 16.015357971191406,
+        "La": 0.5452715158462524,
+        "grad_norm": 284.9773254394531,
+        "sec": 1.8356647491455078
+      },
+      {
+        "val_ce": 5.40063669398211,
+        "val_auc": 0.683349609375,
+        "val_bce": 3.4070634841918945,
+        "step": 50,
+        "val_joint": 5.414254712287227
+      },
+      {
+        "step": 100,
+        "Lx": 5.995413780212402,
+        "La": 8.904492278816178e-05,
+        "grad_norm": 7.914706707000732,
+        "sec": 8.43083143234253
+      },
+      {
+        "val_ce": 4.939266056668931,
+        "val_auc": 0.684814453125,
+        "val_bce": 4.689534664154053,
+        "step": 100,
+        "val_joint": 7.221848932728456
+      },
+      {
+        "val_ce": 4.761898405655571,
+        "val_auc": 0.6981201171875,
+        "val_bce": 3.036914348602295,
+        "step": 150,
+        "val_joint": 4.821236893915185
+      },
+      {
+        "step": 200,
+        "Lx": 5.7453227043151855,
+        "La": 0.0005284620565362275,
+        "grad_norm": 8.97601318359375,
+        "sec": 16.33334183692932
+      },
+      {
+        "val_ce": 4.655913280542346,
+        "val_auc": 0.722900390625,
+        "val_bce": 3.8732142448425293,
+        "step": 200,
+        "val_joint": 6.017971891380714
+      },
+      {
+        "val_ce": 4.602468137879303,
+        "val_auc": 0.7352294921875,
+        "val_bce": 3.283820152282715,
+        "step": 250,
+        "val_joint": 5.162718790609799
+      },
+      {
+        "step": 300,
+        "Lx": 6.711588382720947,
+        "La": 0.0013980865478515625,
+        "grad_norm": 5.79463005065918,
+        "sec": 24.00581169128418
+      },
+      {
+        "val_ce": 4.548053597712863,
+        "val_auc": 0.747314453125,
+        "val_bce": 3.3468873500823975,
+        "step": 300,
+        "val_joint": 5.248678806611965
+      },
+      {
+        "checkpoint": "best-edge",
+        "selected_step": 300,
+        "best_scores": {
+          "best-text": [
+            4.548053597712863,
+            300
+          ],
+          "best-edge": [
+            -0.747314453125,
+            300
+          ],
+          "best-joint": [
+            4.821236893915185,
+            150
+          ]
+        }
+      }
+    ],
+    "checkpoint_validation": {
+      "last": {
+        "val_ce": 4.548053597712863,
+        "val_auc": 0.747314453125,
+        "val_bce": 3.3468873500823975,
+        "step": 300,
+        "val_joint": 5.248678806611965
+      },
+      "best-text": {
+        "val_ce": 4.548053597712863,
+        "val_auc": 0.747314453125,
+        "val_bce": 3.3468873500823975,
+        "step": 300,
+        "val_joint": 5.248678806611965
+      },
+      "best-edge": {
+        "val_ce": 4.548053597712863,
+        "val_auc": 0.747314453125,
+        "val_bce": 3.3468873500823975,
+        "step": 300,
+        "val_joint": 5.248678806611965
+      },
+      "best-joint": {
+        "val_ce": 4.761898405655571,
+        "val_auc": 0.6981201171875,
+        "val_bce": 3.036914348602295,
+        "step": 150,
+        "val_joint": 4.821236893915185
+      }
+    },
+    "mixer_output_norms": {
+      "0.attention_out": 1.0602514743804932,
+      "0.ff_out": 1.7903416156768799,
+      "1.attention_out": 1.1924126148223877,
+      "1.ff_out": 1.957448959350586,
+      "2.attention_out": 1.718244194984436,
+      "2.ff_out": 2.7943496704101562,
+      "3.attention_out": 1.4184253215789795,
+      "3.ff_out": 1.843806505203247
+    },
+    "seconds": 26.040872812271118,
+    "peak_cuda_bytes": 3372521984
+  },
+  "seconds": 29.83707529999083,
+  "environment": {
+    "code_sha256": "3b39e65e869a445aff439f40d4b40417b146e135c307301afbc1a8696dd6e8b7",
+    "git_commit": "f20f216031863df0e9207f7f208272913baf81d4",
+    "python": "3.13.5",
+    "torch": "2.7.1+cu128",
+    "cuda": "12.8",
+    "gpu": "NVIDIA GeForce RTX 5070"
+  }
+}

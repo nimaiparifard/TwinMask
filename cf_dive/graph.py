@@ -29,11 +29,19 @@ def edge_proposals(adj, text, seed=721):
     return proposals
 
 
-def prepare(name, device):
+def prepare(name, device, *, topology="full", diffusion_path=None, require_full_reference=False):
     data = load(name)
     n = data["num_nodes"]
-    pairs = undirected_unique(torch.cat([data[key] for key in
-        ("train_pos", "val_pos", "test_pos", "cold_pos")], dim=1), n)
+    if topology not in {"full", "train"}:
+        raise ValueError(f"Unknown graph topology {topology}")
+    keys = ("train_pos", "val_pos", "test_pos", "cold_pos", "cold_cold_pos") if topology == "full" else ("train_pos",)
+    pairs = data.get("all_true_edges") if topology == "full" else None
+    if pairs is None and topology == "full" and require_full_reference:
+        from twinmask.audit_protocol import reference
+
+        pairs = reference(name, data)
+    if pairs is None:
+        pairs = undirected_unique(torch.cat([data[key] for key in keys if key in data], dim=1), n)
     src, dst = torch.cat([pairs, pairs.flip(0)], dim=1).numpy()
     adj = csr_matrix((np.ones(len(src), dtype=np.float32), (src, dst)), shape=(n, n))
     degree = np.diff(adj.indptr)
@@ -42,7 +50,7 @@ def prepare(name, device):
     # Fixed unlabeled semantic anchors for coverage, shared by all selectors.
     anchors = np.random.default_rng(38).choice(n, 24, replace=False)
     group = (text @ text[anchors].T).argmax(1)
-    cache = Path(ROOT, "checkpoints", f"emb_{name}_joint_s0.pt")
+    cache = diffusion_path or Path(ROOT, "checkpoints", f"emb_{name}_joint_s0.pt")
     diffusion = torch.load(cache, map_location="cpu", weights_only=True).float()
     views = []
     for x in (data["emb"].float(), diffusion):

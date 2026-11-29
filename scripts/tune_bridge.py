@@ -21,7 +21,9 @@ import torch.nn as nn
 import torch.nn.functional as F
 from torch_geometric.utils import to_undirected
 
-DIV = r"C:/Users/Nima/Desktop/Python Project/DIVERGE"
+from pathlib import Path
+
+DIV = os.environ.get("TWINMASK_DIVERGE_DIR", str(Path(__file__).resolve().parents[2] / "DIVERGE"))
 sys.path.insert(0, DIV); sys.path.insert(0, ".")
 from common.dataloader import re_split_data  # noqa: E402
 from common.gnn import GNNEncoder  # noqa: E402

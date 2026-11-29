@@ -86,11 +86,11 @@ def nelbo(model, batches, which, fix_other, n_t=10, seed=0, anchor_only=False):
     return tot / items
 
 
-def analyse(name, variant="joint", seed=0, n_sub=256, bs=32, k=16, grid=(0.0, 0.25, 0.5, 0.75, 1.0), do_heat=True):
+def analyse(name, variant="joint", seed=0, n_sub=256, bs=32, k=16, grid=(0.0, 0.25, 0.5, 0.75, 1.0), do_heat=True, *, data=None, model=None):
     set_seed(seed)
-    d = load(name)
-    model = load_model(name, variant, seed)
-    S = SubgraphSampler(d, k=k, seed=777)
+    d = load(name) if data is None else data
+    model = load_model(name, variant, seed) if model is None else model.eval()
+    S = SubgraphSampler(d, k=k, seed=777, topology_free=variant == "notopo_full")
     rng = np.random.default_rng(777)
     groups = eval_batches(S, d, n_sub, bs, k, rng)
     batches = [S.build(g) for g in groups]

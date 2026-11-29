@@ -2,6 +2,9 @@
 cache MiniLM sentence embeddings (phase 0) and RoBERTa token ids (phase 1+)."""
 import os
 import argparse
+import hashlib
+import json
+import tempfile
 from pathlib import Path
 import numpy as np
 import torch
@@ -114,36 +117,101 @@ def embed_minilm(texts, bs=256):
                                      normalize_embeddings=True)).float()
 
 
-def tokenize_roberta(texts, L=64):
+def tokenize_roberta(texts, L=64, tokenizer_name="roberta-base", *, with_stats=False):
     from transformers import AutoTokenizer
-    tok = AutoTokenizer.from_pretrained("roberta-base")
+    tok = AutoTokenizer.from_pretrained(tokenizer_name)
+    if L < tok.num_special_tokens_to_add():
+        raise ValueError("max_length must accommodate special tokens")
     ids = torch.full((len(texts), L), tok.pad_token_id, dtype=torch.int32)
-    for s in range(0, len(texts), 4096):
-        enc = tok(texts[s:s + 4096], truncation=True, max_length=L, padding="max_length")["input_ids"]
-        ids[s:s + len(enc)] = torch.tensor(enc, dtype=torch.int32)
-    return ids
+    original = removed = truncated = 0
+    for start in range(0, len(texts), 1024):
+        batch = texts[start:start + 1024]
+        if with_stats:
+            lengths = tok(batch, add_special_tokens=False, verbose=False, return_length=True)["length"]
+            capacity = L - tok.num_special_tokens_to_add()
+            dropped = [max(0, length - capacity) for length in lengths]
+            original += sum(lengths)
+            removed += sum(dropped)
+            truncated += sum(count > 0 for count in dropped)
+        enc = tok(batch, truncation=True, max_length=L, padding="max_length")["input_ids"]
+        ids[start:start + len(enc)] = torch.tensor(enc, dtype=torch.int32)
+    if not with_stats:
+        return ids
+    return ids, dict(original_tokens=original, removed_tokens=removed, truncated_documents=truncated,
+                     token_fraction_removed=removed / max(1, original),
+                     document_fraction_truncated=truncated / max(1, len(texts)))
 
 
-def prepare(name, L=64):
+def file_hash(path):
+    with open(path, "rb") as f:
+        return hashlib.file_digest(f, "sha256").hexdigest()
+
+
+def prepare(name, L=64, tokenizer_name="roberta-base", split_seed=0):
+    """Return the verified cache path for an exact preprocessing request."""
+    from transformers import AutoTokenizer
+
     os.makedirs(PROC, exist_ok=True)
-    out = os.path.join(PROC, f"{name}.pt")
-    if os.path.exists(out):
-        return
-    d = build_split(name)
-    d["emb"] = embed_minilm(d["texts"])
-    d["tokens"] = tokenize_roberta(d["texts"], L)
-    torch.save(d, out)
-    print(f"[{name}] n={d['num_nodes']} train_e={d['train_pos'].shape[1]} test_e={d['test_pos'].shape[1]} "
-          f"cold_nodes={len(d['cold_nodes'])} cold_e={d['cold_pos'].shape[1]} hom={d['homophily']:.3f}")
+    raw = Path(DIVERGE_DIR) / f"{name}.pt"
+    tok = AutoTokenizer.from_pretrained(tokenizer_name, use_fast=True)
+    tokenizer_hash = hashlib.sha256(tok.backend_tokenizer.to_str().encode()).hexdigest()
+    metadata = dict(dataset=name, tokenizer_name=tokenizer_name, tokenizer_hash=tokenizer_hash,
+                    max_length=L, split_seed=split_seed, preprocessing_hash=file_hash(__file__),
+                    raw_data_hash=file_hash(raw))
+    fingerprint = hashlib.sha256(json.dumps(metadata, sort_keys=True).encode()).hexdigest()
+    metadata["fingerprint"] = fingerprint
+    out = Path(PROC) / f"{name}-{fingerprint}.pt"
+    if out.exists():
+        load(name, cache=out, expected_metadata=metadata)
+        return out
+    d = build_split(name, seed=split_seed)
+    legacy = Path(PROC) / f"{name}.pt"
+    previous = load(name) if legacy.exists() else {}
+    if previous.get("texts") == d["texts"] and "emb" in previous:
+        d["emb"] = previous["emb"]
+        d["embedding_source"] = f"legacy:{legacy.name}"
+    else:
+        d["emb"] = embed_minilm(d["texts"])
+        d["embedding_source"] = "sentence-transformers/all-MiniLM-L6-v2"
+    d["tokens"], d["truncation"] = tokenize_roberta(d["texts"], L, tokenizer_name, with_stats=True)
+    d["tokenizer_ids"] = dict(pad=tok.pad_token_id, mask=tok.mask_token_id,
+                              special=tok.all_special_ids)
+    d["cache_metadata"] = metadata
+    fd, temporary = tempfile.mkstemp(dir=PROC, suffix=".tmp")
+    os.close(fd)
+    try:
+        torch.save(d, temporary)
+        os.replace(temporary, out)
+    finally:
+        Path(temporary).unlink(missing_ok=True)
+    return out
 
 
-def load(name):
-    return torch.load(os.path.join(PROC, f"{name}.pt"), weights_only=False)
+def load(name, *, cache=None, expected_metadata=None):
+    d = torch.load(cache or Path(PROC) / f"{name}.pt", weights_only=False, map_location="cpu")
+    if cache is not None:
+        meta = d["cache_metadata"]
+        digest = hashlib.sha256(json.dumps({k: v for k, v in meta.items() if k != "fingerprint"},
+                                           sort_keys=True).encode()).hexdigest()
+        if (meta["dataset"] != name or tuple(d["tokens"].shape) != (d["num_nodes"], meta["max_length"])
+                or digest != meta["fingerprint"] or Path(cache).stem != f"{name}-{digest}"
+                or (expected_metadata is not None and meta != expected_metadata)):
+            raise ValueError(f"Invalid preprocessing cache: {cache}")
+    return d
 
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--datasets", nargs="+", default=["cora", "citeseer", "pubmed", "wikics", "instagram", "reddit"])
+    ap.add_argument("--length", type=int, default=64)
+    ap.add_argument("--tokenizer", default="roberta-base")
+    ap.add_argument("--split-seed", type=int, default=0)
+    ap.add_argument("--publish-legacy-default", action="store_true",
+                    help="Create the historical cache path if missing")
     a = ap.parse_args()
     for nm in a.datasets:
-        prepare(nm)
+        cache = prepare(nm, a.length, a.tokenizer, a.split_seed)
+        legacy = Path(PROC) / f"{nm}.pt"
+        if (a.publish_legacy_default or (a.length, a.tokenizer, a.split_seed) == (64, "roberta-base", 0)) and not legacy.exists():
+            os.link(cache, legacy)
+        print(cache, load(nm, cache=cache)["truncation"])

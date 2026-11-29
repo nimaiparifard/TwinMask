@@ -1,0 +1,123 @@
+{
+  "arguments": {
+    "stage": "phase1",
+    "dataset": "cora",
+    "variant": "joint",
+    "length": 64,
+    "split_seed": 0,
+    "seed": 0,
+    "updates": 4,
+    "batch": 2,
+    "subgraph": 4,
+    "lr": 0.0003,
+    "lm_lr": 2e-05,
+    "wd": 0.01,
+    "edge_weight": 1.0,
+    "loss_scale": "raw",
+    "warmup": 0.05,
+    "clip": 1.0,
+    "mask_distribution": "stratified",
+    "checkpoint": "best-joint",
+    "keep_checkpoints": true,
+    "val_every": 2,
+    "val_cap": 8,
+    "diffusion_steps": [
+      1,
+      2,
+      4,
+      8,
+      16,
+      32
+    ],
+    "vocab": 1024,
+    "width": 48,
+    "depth": 2,
+    "dropout": 0.0,
+    "query_batch": 384,
+    "method": "weighted",
+    "topology": "full",
+    "models": "D:\\Python Project\\local_models",
+    "model": null,
+    "tag": "cora-phase1-smoke"
+  },
+  "result": {
+    "cache": {
+      "dataset": "cora",
+      "tokenizer_name": "roberta-base",
+      "tokenizer_hash": "619c489172128a50e2c01d625d84f4ea170160f0cce2f94434c606f1255a7dc5",
+      "max_length": 64,
+      "split_seed": 0,
+      "preprocessing_hash": "a9fbc8277ddc6149f38c066ea39c7987c592082287b6d8d26e64e424f3c22966",
+      "raw_data_hash": "38e29c03bd0498e420e0267b4d59166e1453bc733c2e734c06cc71c0b22e0d14",
+      "fingerprint": "236b19db3b8954936171e0953c7e15b92464b0e210731af2684264c89354ee8f"
+    },
+    "truncation": {
+      "original_tokens": 457620,
+      "removed_tokens": 306281,
+      "truncated_documents": 2315,
+      "token_fraction_removed": 0.6692911148988243,
+      "document_fraction_truncated": 0.8548744460856721
+    },
+    "history": [
+      {
+        "step": 1,
+        "Lx": 16.721450805664062,
+        "La": 0.6452701687812805,
+        "grad_norm": 336.145263671875,
+        "sec": 2.1388821601867676
+      },
+      {
+        "val_ce": 9.722765709743026,
+        "val_auc": 0.546875,
+        "val_bce": 0.8469808101654053,
+        "step": 2,
+        "val_joint": 2.1201066512586717
+      },
+      {
+        "step": 4,
+        "Lx": 9.096708297729492,
+        "La": 0.757290780544281,
+        "grad_norm": 36.13904571533203,
+        "sec": 3.576070547103882
+      },
+      {
+        "val_ce": 8.61885676108116,
+        "val_auc": 0.59375,
+        "val_bce": 0.7055046558380127,
+        "step": 4,
+        "val_joint": 1.8140225786627822
+      },
+      {
+        "checkpoint": "best-joint",
+        "selected_step": 4,
+        "best_scores": {
+          "best-text": [
+            8.61885676108116,
+            4
+          ],
+          "best-edge": [
+            -0.59375,
+            4
+          ],
+          "best-joint": [
+            1.8140225786627822,
+            4
+          ]
+        }
+      }
+    ],
+    "mixer_output_norms": {
+      "0.attention_out": 0.3842431306838989,
+      "0.ff_out": 0.5415725111961365,
+      "1.attention_out": 0.3817893862724304,
+      "1.ff_out": 0.5418277382850647,
+      "2.attention_out": 0.37230509519577026,
+      "2.ff_out": 0.5308244824409485,
+      "3.attention_out": 0.34254568815231323,
+      "3.ff_out": 0.4939141869544983
+    },
+    "seconds": 5.327691555023193,
+    "peak_cuda_bytes": 2188336640
+  },
+  "seconds": 9.659393100009765
+}

@@ -1,0 +1,332 @@
+{
+  "arguments": {
+    "stage": "local",
+    "dataset": "cora",
+    "variant": "joint",
+    "length": 8,
+    "split_seed": 0,
+    "seed": 0,
+    "updates": 1,
+    "batch": 4,
+    "subgraph": 8,
+    "lr": 0.0003,
+    "lm_lr": 2e-05,
+    "wd": 0.01,
+    "edge_weight": 1.0,
+    "loss_scale": "raw",
+    "warmup": 0.05,
+    "clip": 1.0,
+    "mask_distribution": "stratified",
+    "checkpoint": "auto",
+    "keep_checkpoints": false,
+    "val_every": 64,
+    "val_cap": 8,
+    "diffusion_steps": [
+      1,
+      2,
+      4,
+      8,
+      16,
+      32
+    ],
+    "vocab": 1024,
+    "width": 48,
+    "depth": 2,
+    "dropout": 0.0,
+    "query_batch": 32,
+    "method": "weighted",
+    "topology": "full",
+    "models": "D:\\Python Project\\local_models",
+    "model": "D:\\Python Project\\local_models\\llama_3.2_1B",
+    "backbone_mode": "frozen",
+    "encoder_batch": 64,
+    "cache_mib": 2048,
+    "lora_rank": 8,
+    "lora_alpha": 2,
+    "lora_targets": "q_proj,v_proj",
+    "negative_ratio": 1,
+    "rl_group": 8,
+    "rl_entropy": 0.01,
+    "rl_reward": "zsum",
+    "rl_text_weight": 0.5,
+    "locked_split": null,
+    "tag": "cora-llama-context-smoke"
+  },
+  "result": {
+    "model": {
+      "path": "D:\\Python Project\\local_models\\llama_3.2_1B",
+      "weights": [
+        {
+          "name": "model.safetensors",
+          "size": 2471645608,
+          "mtime_ns": 1755175147411053000
+        }
+      ]
+    },
+    "canonical_labels": "RoBERTa",
+    "metrics": {
+      "evaluation": "validation",
+      "config": {
+        "lr": 0.0003,
+        "wd": 0.01,
+        "width": 48,
+        "depth": 2,
+        "dropout": 0.0,
+        "edge_weight": 1.0,
+        "fusion": 1.0,
+        "modality_dropout": 0.2,
+        "rollout": 0.0,
+        "lr_text": 1.0,
+        "lr_structure": 1.0,
+        "lr_fusion": 1.0,
+        "normalize": false,
+        "scheduler": "constant",
+        "structural_stats": false,
+        "text_encoder": "cnn",
+        "length": 8,
+        "vocab_limit": 1024,
+        "learned_gates": false,
+        "loss_scale": "raw",
+        "gradient_clip": 1.0,
+        "query_batch": 32,
+        "warmup_ratio": 0.05,
+        "backbone_lr": 2e-05
+      },
+      "arms": {
+        "mlm": {
+          "metrics": {
+            "text": 6.912586331367493,
+            "edge": 0.6966230869293213,
+            "token_accuracy": 0.010416667151730508,
+            "edge_auc": 0.44074993920440086,
+            "conditioning_text": 0.0,
+            "conditioning_edge": -0.001588295737747103,
+            "chance_normalized": 0.9968546828367667
+          },
+          "common_prefix_metrics": {
+            "text": 6.912586331367493,
+            "edge": 0.6966230869293213,
+            "token_accuracy": 0.010416667151730508,
+            "edge_auc": 0.44074993920440086,
+            "conditioning_text": 0.0,
+            "conditioning_edge": -0.0015882964071352035
+          },
+          "history": {
+            "curve": [
+              {
+                "step": 1,
+                "dev": {
+                  "text": 6.912586331367493,
+                  "edge": 0.6966230869293213,
+                  "token_accuracy": 0.010416667151730508,
+                  "edge_auc": 0.44074993920440086,
+                  "conditioning_text": 0.0,
+                  "conditioning_edge": -0.001588296057889238
+                },
+                "score": 0.9968546828367667,
+                "gradients": {},
+                "tokens_sampled": 32,
+                "edges_sampled": 0,
+                "unique_token_positions": 32,
+                "unique_edges": 0,
+                "train": [
+                  6.981312274932861,
+                  null
+                ]
+              }
+            ],
+            "best_step": 1,
+            "initialization_hash": "dc5f95a39ca04ca6bad0b59c05ce146650ca6d5292ed48b0bdef64044be2675c",
+            "checkpoint_hash": "24df6487513c271ce761a7142b10291dd8facd9d7d5134cad325ef5d2e16ba87",
+            "learned_gates": null,
+            "seconds": 14.70140340004582,
+            "peak_cuda_bytes": 3037319168
+          },
+          "vocabulary": 1027,
+          "perturbations": null
+        },
+        "twinmask": {
+          "metrics": {
+            "text": 6.93069064617157,
+            "edge": 0.6927842497825623,
+            "token_accuracy": 0.005859375174622983,
+            "edge_auc": 0.5149548314858052,
+            "conditioning_text": -0.01944504934363067,
+            "conditioning_edge": -0.0011575489479582757,
+            "chance_normalized": 0.9994709415219658
+          },
+          "common_prefix_metrics": {
+            "text": 6.930690765380859,
+            "edge": 0.6927842497825623,
+            "token_accuracy": 0.005859375174622983,
+            "edge_auc": 0.5149548314858052,
+            "conditioning_text": -0.019445050973445177,
+            "conditioning_edge": -0.001157549035269767
+          },
+          "history": {
+            "curve": [
+              {
+                "step": 1,
+                "dev": {
+                  "text": 6.93069064617157,
+                  "edge": 0.6927842497825623,
+                  "token_accuracy": 0.005859375174622983,
+                  "edge_auc": 0.5149548314858052,
+                  "conditioning_text": -0.019445047713816166,
+                  "conditioning_edge": -0.0011575489770621061
+                },
+                "score": 0.9994709415219658,
+                "gradients": {
+                  "shared": {
+                    "text_norm": 11.03827953338623,
+                    "text_zero_fraction": 0.05102930963039398,
+                    "text_nonfinite": 0,
+                    "edge_norm": 0.4014347493648529,
+                    "edge_zero_fraction": 0.20170891284942627,
+                    "edge_nonfinite": 0,
+                    "cosine": 0.03920191153883934
+                  },
+                  "text": {
+                    "text_norm": 10.938435554504395,
+                    "text_zero_fraction": 0.0,
+                    "text_nonfinite": 0,
+                    "edge_norm": 0.271131694316864,
+                    "edge_zero_fraction": 0.0,
+                    "edge_nonfinite": 0,
+                    "cosine": 0.04112031310796738
+                  },
+                  "structure": {
+                    "text_norm": 0.4200350344181061,
+                    "text_zero_fraction": 0.0,
+                    "text_nonfinite": 0,
+                    "edge_norm": 0.09479246288537979,
+                    "edge_zero_fraction": 0.0,
+                    "edge_nonfinite": 0,
+                    "cosine": 0.03270132467150688
+                  },
+                  "fusion_heads": {
+                    "text_norm": 1.4204959869384766,
+                    "text_zero_fraction": 0.2088860273361206,
+                    "text_nonfinite": 0,
+                    "edge_norm": 0.28044939041137695,
+                    "edge_zero_fraction": 0.8256857395172119,
+                    "edge_nonfinite": 0,
+                    "cosine": null
+                  },
+                  "text_encoder": {
+                    "text_norm": 10.938435554504395,
+                    "text_zero_fraction": 0.0,
+                    "text_nonfinite": 0,
+                    "edge_norm": 0.271131694316864,
+                    "edge_zero_fraction": 0.0,
+                    "edge_nonfinite": 0,
+                    "cosine": 0.04112031310796738,
+                    "update_norm": 0.13303085335502363,
+                    "relative_update": 0.03322455654856442
+                  },
+                  "graph_encoder": {
+                    "text_norm": 0.4200350344181061,
+                    "text_zero_fraction": 0.0,
+                    "text_nonfinite": 0,
+                    "edge_norm": 0.09479246288537979,
+                    "edge_zero_fraction": 0.0,
+                    "edge_nonfinite": 0,
+                    "cosine": 0.03270132467150688,
+                    "update_norm": 0.02922634360199763,
+                    "relative_update": 0.0031505788830222337
+                  },
+                  "fusion": {
+                    "text_norm": 0.6606377959251404,
+                    "text_zero_fraction": 0.5,
+                    "text_nonfinite": 0,
+                    "edge_norm": 0.028082309290766716,
+                    "edge_zero_fraction": 0.5,
+                    "edge_nonfinite": 0,
+                    "cosine": null,
+                    "update_norm": 0.020346286060740452,
+                    "relative_update": 0.0036149120453933276
+                  },
+                  "text_decoder": {
+                    "text_norm": 1.257524013519287,
+                    "text_zero_fraction": 0.0,
+                    "text_nonfinite": 0,
+                    "edge_norm": 0.0,
+                    "edge_zero_fraction": 1.0,
+                    "edge_nonfinite": 0,
+                    "cosine": null,
+                    "update_norm": 0.0672871654236951,
+                    "relative_update": 0.003372340069922979
+                  },
+                  "edge_decoder": {
+                    "text_norm": 0.0,
+                    "text_zero_fraction": 1.0,
+                    "text_nonfinite": 0,
+                    "edge_norm": 0.27903982996940613,
+                    "edge_zero_fraction": 0.19833002984523773,
+                    "edge_nonfinite": 0,
+                    "cosine": null,
+                    "update_norm": 0.02889098796785018,
+                    "relative_update": 0.00505618216268668
+                  }
+                },
+                "tokens_sampled": 32,
+                "edges_sampled": 32,
+                "unique_token_positions": 32,
+                "unique_edges": 32,
+                "train": [
+                  7.096799850463867,
+                  0.6982415914535522
+                ]
+              }
+            ],
+            "best_step": 1,
+            "initialization_hash": "dc5f95a39ca04ca6bad0b59c05ce146650ca6d5292ed48b0bdef64044be2675c",
+            "checkpoint_hash": "31a94248bcecb4655125fefad98c67e76f42f31f6e939122b9ce817a8cada008",
+            "learned_gates": null,
+            "seconds": 12.932932500028983,
+            "peak_cuda_bytes": 3399047680
+          },
+          "vocabulary": 1027,
+          "perturbations": null
+        }
+      },
+      "text_transfer": -0.01810431480407715,
+      "edge_transfer": null,
+      "text_transfer_normalized": -0.0026107986398811543,
+      "split_audit": {
+        "reference_edges": 5278,
+        "warm_nodes": 2573,
+        "split_hash": "a6e94a4e171d68d980387fb950f9954503816182917e01a7c2031cd1e8ac608d",
+        "base_edges": 2833,
+        "positive_counts": [
+          404,
+          404,
+          404
+        ],
+        "omitted_positive_edges": 18,
+        "legacy_false_negatives": {
+          "val_neg": 0,
+          "test_neg": 0,
+          "cold_neg": 0
+        },
+        "legacy_duplicates": {
+          "val_neg": 0,
+          "test_neg": 0,
+          "cold_neg": 1
+        },
+        "legacy_validation_test_overlap": 0
+      },
+      "text_cache": null,
+      "truncation": null
+    }
+  },
+  "seconds": 38.13034559995867,
+  "environment": {
+    "code_sha256": "396c950def3c1c9578dd9211b422f48a7be85de8c396ef8e52c26dbc80c2bfca",
+    "git_commit": "f20f216031863df0e9207f7f208272913baf81d4",
+    "python": "3.13.5",
+    "torch": "2.7.1+cu128",
+    "cuda": "12.8",
+    "gpu": "NVIDIA GeForce RTX 5070"
+  }
+}

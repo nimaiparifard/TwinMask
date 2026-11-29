@@ -29,7 +29,7 @@ import torch.nn.functional as F
 
 from .model import ABSENT, MASKED, PRESENT
 from .sampler import SubgraphSampler
-from .tm import DEV, MASK_ID, to_dev
+from .tm import DEV, to_dev
 
 EPS = 1e-6
 
@@ -37,8 +37,12 @@ EPS = 1e-6
 # ------------------------------------------------------------------ episodes
 class ColdEpisodes:
     def __init__(self, d, k=12, n_pos=3, n_neg=3):
+        if k < 3:
+            raise ValueError("Cold rollout needs room for a target, a positive and a negative")
         self.S = SubgraphSampler(d, k=k, seed=0)
-        self.k, self.n_pos, self.n_neg = k, n_pos, n_neg
+        self.k = k
+        self.n_pos = min(n_pos, k//2)
+        self.n_neg = min(n_neg, k-1-self.n_pos)
         cold = self.S.cold
         nbr = defaultdict(set)
         for a, b in d["cold_pos"].t().tolist():
@@ -60,8 +64,10 @@ class ColdEpisodes:
         lists, truth = [], []
         for c in cold_nodes:
             c = int(c)
-            pos = list(self.nbr[c]); rng.shuffle(pos)
-            neg = [int(v) for v in rng.choice(self.S.warm, 4 * self.n_neg) if int(v) not in self.nbr[c]][:self.n_neg]
+            pos = sorted(self.nbr[c])
+            rng.shuffle(pos)
+            negative_pool = np.setdiff1d(self.S.warm, pos)
+            neg = rng.choice(negative_pool, min(self.n_neg, len(negative_pool)), replace=False).tolist()
             anchors = pos[:self.n_pos] + neg
             rng.shuffle(anchors)
             sub = self.S.gather(anchors, self.k - 1)  # warm nodes + their training neighbourhood
@@ -72,12 +78,12 @@ class ColdEpisodes:
         tr = torch.zeros(B, k, device=DEV)
         for i, t in enumerate(truth):
             tr[i, :len(t)] = torch.tensor(t, device=DEV)
-        pos = torch.arange(L, device=DEV)[None]
-        maskable = b["attn"][:, 0] & (pos > 0)
+        maskable = b["maskable"][:, 0]
         r = torch.from_numpy(rng.random((B, L))).to(DEV)
         tok_m = maskable & (r < rho)
         edge_m = b["valid"].clone(); edge_m[:, 0] = False
-        return dict(b=b, true_e=tr, tok_m=tok_m, edge_m=edge_m, maskable=maskable)
+        return dict(b=b, true_e=tr, tok_m=tok_m, edge_m=edge_m, maskable=maskable,
+                    nominal=torch.full((B,), rho, device=DEV))
 
 
 def repeat(ep, G):
@@ -89,15 +95,21 @@ def repeat(ep, G):
 
 # ------------------------------------------------------------------ one reverse trajectory
 class Rollout:
-    def __init__(self, model, ep, mode="generate"):
-        self.m, self.mode = model, mode
+    def __init__(self, model, ep, mode="generate", *, clock="target", gold_fraction=0., seed=0, diagnostics=False):
+        self.audit = diagnostics
+        if clock not in {"target", "subgraph", "nominal"} or not 0 <= gold_fraction <= 1:
+            raise ValueError("Invalid clock or gold feedback fraction")
+        self.m, self.mode, self.clock = model, mode, clock
+        self.gold_fraction = 1. if mode == "teacher" else gold_fraction
+        self.rng = torch.Generator(device=DEV).manual_seed(seed)
+        self.diagnostics = []
         b = ep["b"]
         self.attn, self.valid = b["attn"], b["valid"]
         self.true_ids = b["ids"][:, 0].long()
         self.true_e = ep["true_e"]
         self.ids = b["ids"].clone()
         self.tok_m = ep["tok_m"].clone()
-        self.ids[:, 0] = torch.where(self.tok_m, torch.full_like(self.ids[:, 0], MASK_ID), self.ids[:, 0])
+        self.ids[:, 0] = torch.where(self.tok_m, b["mask_id"][:, 0], self.ids[:, 0])
         self.edge_m = ep["edge_m"].clone()
         self.edge_m0 = ep["edge_m"].clone()
         st =b["state"].clone()
@@ -106,6 +118,8 @@ class Rollout:
         st[:, 0, 0] = b["state"][:, 0, 0]
         self.state = st
         self.n_maskable = ep["maskable"].sum(1).float().clamp(min=1)
+        self.n_subgraph = b["maskable"].sum((1, 2)).float().clamp(min=1)
+        self.nominal = ep.get("nominal")
         self.n_tok0 = self.tok_m.sum(1)
         self.n_edge0 = self.edge_m.sum(1)
         nv = self.valid.sum(1).float()
@@ -121,6 +135,10 @@ class Rollout:
     def observe(self):
         B, k, L = self.ids.shape
         t_x = self.tok_m.sum(1).float() / self.n_maskable
+        if self.clock == "subgraph":
+            t_x = self.tok_m.sum(1).float() / self.n_subgraph
+        elif self.clock == "nominal":
+            t_x = self.nominal * self.tok_m.sum(1).float() / self.n_tok0.clamp_min(1)
         t_a = self.edge_m.sum(1).float() / self.n_pair
         with torch.autocast("cuda", dtype=torch.bfloat16):
             _, x, elog = self.m(self.ids, self.attn, self.valid, self.state, t_x, t_a)
@@ -169,19 +187,40 @@ class Rollout:
 
     def _apply(self, obs, pt, pe):
         # text
-        val = obs["tok_pred"] if self.mode == "generate" else self.true_ids
+        gold_t = torch.rand(pt.shape, device=pt.device, generator=self.rng) < self.gold_fraction
+        gold_e = torch.rand(pe.shape, device=pe.device, generator=self.rng) < self.gold_fraction
+        val = torch.where(gold_t, self.true_ids, obs["tok_pred"])
         self.ids[:, 0] = torch.where(pt, val.to(self.ids.dtype), self.ids[:, 0])
         self.rec_tok_lp = torch.where(pt, obs["tok_lpt"], self.rec_tok_lp)
         self.rec_tok_hit = torch.where(pt, (obs["tok_pred"] == self.true_ids).float(), self.rec_tok_hit)
         self.tok_m = self.tok_m & ~pt
         # edges
-        ev = (obs["edge_p"] > 0.5) if self.mode == "generate" else (self.true_e > 0.5)
+        ev = torch.where(gold_e, self.true_e > .5, obs["edge_p"] > .5)
         new = torch.where(ev, torch.full_like(self.state[:, 0], PRESENT), torch.full_like(self.state[:, 0], ABSENT))
         row = torch.where(pe, new, self.state[:, 0])
         self.state[:, 0, :] = row
         self.state[:, :, 0] = row
         self.rec_edge_p = torch.where(pe, obs["edge_p"], self.rec_edge_p)
         self.edge_m = self.edge_m & ~pe
+        if self.audit:
+            self.record_step(obs, pt, pe, gold_t, gold_e)
+
+    def record_step(self, obs, pt, pe, gold_t, gold_e):
+        truth = self.true_e[pe]
+        prob = obs["edge_p"][pe]
+        token_hit = obs["tok_pred"][pt] == self.true_ids[pt]
+        bad_text = pt & (obs["tok_pred"] != self.true_ids) & ~gold_t
+        bad_edge = pe & ((obs["edge_p"] > .5) != self.true_e.bool()) & ~gold_e
+        per_episode = bad_text.sum(1) + bad_edge.sum(1)
+        self.diagnostics.append(dict(
+            tokens=int(pt.sum()), edges=int(pe.sum()),
+            text_nll=float(-obs["tok_lpt"][pt].mean()) if pt.any() else None,
+            edge_bce=float(F.binary_cross_entropy(prob, truth)) if pe.any() else None,
+            edge_brier=float((prob-truth).square().mean()) if pe.any() else None,
+            text_confidence=float(obs["tok_conf"][pt].mean()) if pt.any() else None,
+            text_accuracy=float(token_hit.float().mean()) if pt.any() else None,
+            wrong_feedback=int(per_episode.sum()),
+            wrong_feedback_by_episode=per_episode.tolist()))
 
     # -------------------------------------------------- summary
     def remaining(self):

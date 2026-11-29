@@ -1,0 +1,224 @@
+{
+  "arguments": {
+    "stage": "phase1",
+    "dataset": "cora",
+    "variant": "notopo",
+    "length": 64,
+    "split_seed": 0,
+    "seed": 0,
+    "updates": 300,
+    "batch": 4,
+    "subgraph": 8,
+    "lr": 0.0003,
+    "lm_lr": 2e-05,
+    "wd": 0.01,
+    "edge_weight": 1.0,
+    "loss_scale": "raw",
+    "warmup": 0.05,
+    "clip": 1.0,
+    "mask_distribution": "stratified",
+    "checkpoint": "auto",
+    "keep_checkpoints": true,
+    "val_every": 50,
+    "val_cap": 64,
+    "diffusion_steps": [
+      1,
+      2,
+      4,
+      8,
+      16,
+      32
+    ],
+    "vocab": 1024,
+    "width": 48,
+    "depth": 2,
+    "dropout": 0.0,
+    "text_encoder": "cnn",
+    "fusion": 1.0,
+    "modality_dropout": 0.2,
+    "rollout_fraction": 0.0,
+    "scheduler": "constant",
+    "query_batch": 384,
+    "method": "weighted",
+    "topology": "full",
+    "models": "D:\\Python Project\\local_models",
+    "model": null,
+    "backbone_mode": "frozen",
+    "encoder_batch": 16,
+    "cache_mib": 2048,
+    "lora_rank": 8,
+    "lora_alpha": 2,
+    "lora_targets": "q_proj,v_proj",
+    "negative_ratio": 1,
+    "edge_objective": "bce",
+    "embedding_loss": "mse",
+    "consistency_weight": 0.0,
+    "supervised_weight": 0.0,
+    "rl_group": 8,
+    "rl_entropy": 0.01,
+    "rl_reward": "zsum",
+    "rl_text_weight": 0.5,
+    "locked_split": null,
+    "tag": "architecture-notopo"
+  },
+  "result": {
+    "cache": {
+      "dataset": "cora",
+      "tokenizer_name": "roberta-base",
+      "tokenizer_hash": "619c489172128a50e2c01d625d84f4ea170160f0cce2f94434c606f1255a7dc5",
+      "max_length": 64,
+      "split_seed": 0,
+      "preprocessing_hash": "a9fbc8277ddc6149f38c066ea39c7987c592082287b6d8d26e64e424f3c22966",
+      "raw_data_hash": "38e29c03bd0498e420e0267b4d59166e1453bc733c2e734c06cc71c0b22e0d14",
+      "fingerprint": "236b19db3b8954936171e0953c7e15b92464b0e210731af2684264c89354ee8f"
+    },
+    "truncation": {
+      "original_tokens": 457620,
+      "removed_tokens": 306281,
+      "truncated_documents": 2315,
+      "token_fraction_removed": 0.6692911148988243,
+      "document_fraction_truncated": 0.8548744460856721
+    },
+    "history": [
+      {
+        "step": 1,
+        "Lx": 16.96504783630371,
+        "La": 0.6286407113075256,
+        "grad_norm": 326.7820739746094,
+        "sec": 1.9851527214050293
+      },
+      {
+        "val_ce": 5.426556254953578,
+        "val_auc": 0.64599609375,
+        "val_bce": 0.6987409591674805,
+        "step": 50,
+        "val_joint": 1.5093656388043768
+      },
+      {
+        "step": 100,
+        "Lx": 5.8089070320129395,
+        "La": 0.6063173413276672,
+        "grad_norm": 6.903940200805664,
+        "sec": 8.537299394607544
+      },
+      {
+        "val_ce": 5.0020801842730975,
+        "val_auc": 0.5966796875,
+        "val_bce": 0.7331076264381409,
+        "step": 100,
+        "val_joint": 1.5197339220869166
+      },
+      {
+        "val_ce": 4.867950899428216,
+        "val_auc": 0.7281494140625,
+        "val_bce": 0.7900035381317139,
+        "step": 150,
+        "val_joint": 1.5894267492614678
+      },
+      {
+        "step": 200,
+        "Lx": 6.131267070770264,
+        "La": 0.6077156066894531,
+        "grad_norm": 10.72288990020752,
+        "sec": 15.648768663406372
+      },
+      {
+        "val_ce": 4.718122947803442,
+        "val_auc": 0.7562255859375,
+        "val_bce": 0.8639301061630249,
+        "step": 200,
+        "val_joint": 1.6822394052311584
+      },
+      {
+        "val_ce": 4.645707919355752,
+        "val_auc": 0.7298583984375,
+        "val_bce": 0.875062108039856,
+        "step": 250,
+        "val_joint": 1.6916099188446085
+      },
+      {
+        "step": 300,
+        "Lx": 6.970967769622803,
+        "La": 0.635668158531189,
+        "grad_norm": 5.8933796882629395,
+        "sec": 22.833253622055054
+      },
+      {
+        "val_ce": 4.6096517811650815,
+        "val_auc": 0.74658203125,
+        "val_bce": 0.7351586222648621,
+        "step": 300,
+        "val_joint": 1.4864410524153473
+      },
+      {
+        "checkpoint": "best-edge",
+        "selected_step": 200,
+        "best_scores": {
+          "best-text": [
+            4.6096517811650815,
+            300
+          ],
+          "best-edge": [
+            -0.7562255859375,
+            200
+          ],
+          "best-joint": [
+            1.4864410524153473,
+            300
+          ]
+        }
+      }
+    ],
+    "checkpoint_validation": {
+      "last": {
+        "val_ce": 4.6096517811650815,
+        "val_auc": 0.74658203125,
+        "val_bce": 0.7351586222648621,
+        "step": 300,
+        "val_joint": 1.4864410524153473
+      },
+      "best-text": {
+        "val_ce": 4.6096517811650815,
+        "val_auc": 0.74658203125,
+        "val_bce": 0.7351586222648621,
+        "step": 300,
+        "val_joint": 1.4864410524153473
+      },
+      "best-edge": {
+        "val_ce": 4.718122947803442,
+        "val_auc": 0.7562255859375,
+        "val_bce": 0.8639301061630249,
+        "step": 200,
+        "val_joint": 1.6822394052311584
+      },
+      "best-joint": {
+        "val_ce": 4.6096517811650815,
+        "val_auc": 0.74658203125,
+        "val_bce": 0.7351586222648621,
+        "step": 300,
+        "val_joint": 1.4864410524153473
+      }
+    },
+    "mixer_output_norms": {
+      "0.attention_out": 1.0159871578216553,
+      "0.ff_out": 1.7035363912582397,
+      "1.attention_out": 1.2253082990646362,
+      "1.ff_out": 1.935705542564392,
+      "2.attention_out": 1.682608962059021,
+      "2.ff_out": 2.5978691577911377,
+      "3.attention_out": 1.3658993244171143,
+      "3.ff_out": 2.082655191421509
+    },
+    "seconds": 24.875313758850098,
+    "peak_cuda_bytes": 3306363904
+  },
+  "seconds": 28.715950199984945,
+  "environment": {
+    "code_sha256": "3b39e65e869a445aff439f40d4b40417b146e135c307301afbc1a8696dd6e8b7",
+    "git_commit": "f20f216031863df0e9207f7f208272913baf81d4",
+    "python": "3.13.5",
+    "torch": "2.7.1+cu128",
+    "cuda": "12.8",
+    "gpu": "NVIDIA GeForce RTX 5070"
+  }
+}

@@ -6,6 +6,7 @@ import random
 import numpy as np
 import torch
 import torch.nn as nn
+from torch.nn import functional as F
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import accuracy_score, average_precision_score, f1_score, roc_auc_score
 from sklearn.preprocessing import StandardScaler
@@ -16,6 +17,23 @@ RESULTS = os.path.join(ROOT, "results")
 
 def set_seed(s):
     random.seed(s); np.random.seed(s); torch.manual_seed(s); torch.cuda.manual_seed_all(s)
+
+
+def training_edge_loss(logits, truth, objective):
+    loss = F.binary_cross_entropy_with_logits(logits, truth.to(logits.dtype), reduction="none")
+    if objective == "bce":
+        return loss.mean()
+    if objective == "focal":
+        return (loss * (-torch.expm1(-loss)).square()).mean()
+    positive = truth == 1
+    if not positive.any() or positive.all():
+        return loss.mean()
+    if objective == "balanced_bce":
+        return .5*(loss[positive].mean() + loss[~positive].mean())
+    if objective == "bpr":
+        return F.softplus(logits[~positive][None, :] - logits[positive][:, None]).mean()
+    raise ValueError(f"Unknown edge objective {objective}")
+
 
 
 def lp_metrics(pos, neg):

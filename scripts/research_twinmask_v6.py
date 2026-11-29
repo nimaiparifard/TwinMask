@@ -17,7 +17,7 @@ from scripts.research_twinmask import MASK, UNKNOWN
 from scripts.research_twinmask_v5 import (IsolatedTwin, RATES, clock_at, edge_loss, prepare_cases, reveal,
                                           text_loss)
 from twinmask.audit_protocol import graph_split, induced_raw_split
-from twinmask.common import save_json, set_seed
+from twinmask.common import save_json, set_seed, training_edge_loss
 
 
 FAMILIES = ("mlm", "structure", "structure_gat", "text_link", "gae", "sage", "gat", "twinmask")
@@ -48,13 +48,20 @@ class Config:
     length: int = 16
     vocab_limit: int = 1024
     learned_gates: bool = False
+    loss_scale: str = "raw"
+    gradient_clip: float = 5.
+    query_batch: int = 384
+    warmup_ratio: float = 0.
+    backbone_lr: float | None = None
+    edge_objective: str = "bce"
+    consistency_weight: float = 0.
 
 
 def grouped_parameters(model):
     groups = {"text": [], "structure": [], "fusion_heads": []}
     for name, param in model.named_parameters():
         prefix = name.split(".")[0]
-        tag = "text" if prefix in {"emb", "position", "local", "pretrained_projection"} else (
+        tag = "text" if prefix in {"emb", "position", "local", "local_encoder", "pretrained_projection"} else (
             "structure" if prefix in {"structure", "layers"} else "fusion_heads")
         groups[tag].append(param)
     return groups
@@ -82,13 +89,25 @@ def gradient_step(losses, params, weight, method, probe, groups, loss_origin):
     a, b = [torch.autograd.grad(loss, params, retain_graph=True, allow_unused=True) for loss in losses]
     shared = [i for i, (x, y) in enumerate(zip(a, b)) if x is not None and y is not None]
     record = {}
-    for label, members in {"shared": params, **groups}.items():
-        ids = {id(p) for p in members}
-        index = [i for i in shared if id(params[i]) in ids]
-        if index and probe:
-            x, y = (torch.cat([seq[i].flatten() for i in index]) for seq in (a, b))
-            record[label] = dict(cosine=float(F.cosine_similarity(x, y, dim=0)),
-                                 text_norm=float(x.norm()), edge_norm=float(y.norm()))
+    if probe:
+        lookup = {id(parameter): i for i, parameter in enumerate(params)}
+        for label, members in {"shared": params, **groups}.items():
+            indices = [lookup[id(p)] for p in members if id(p) in lookup]
+            if not indices:
+                continue
+            group = {}
+            for task, gradients in (("text", a), ("edge", b)):
+                grad = torch.cat([(gradients[i] if gradients[i] is not None else
+                                   torch.zeros_like(params[i])).detach().flatten() for i in indices])
+                group.update({f"{task}_norm": float(grad.norm()),
+                              f"{task}_zero_fraction": float((grad == 0).float().mean()),
+                              f"{task}_nonfinite": int((~grad.isfinite()).sum())})
+            jointly_used = [i for i in indices if a[i] is not None and b[i] is not None]
+            group["cosine"] = None
+            if jointly_used:
+                x, y = (torch.cat([seq[i].flatten() for i in jointly_used]) for seq in (a, b))
+                group["cosine"] = float(F.cosine_similarity(x, y, dim=0))
+            record[label] = group
     wa, wb = weight
     if method == "gradnorm" and shared:
         x, y = (torch.cat([g[i].flatten() for i in shared]).norm().clamp_min(1e-9) for g in (a, b))
@@ -199,7 +218,7 @@ def stage_cases(make, nodes, split, device, side):
 
 def train(shared, split, model_seed, family, config, device, updates, *, method="weighted",
           directions=(1., 1.), fixed_steps=False, trial=None, convergence=False, diagnostic=False,
-          model_factory=None, mask_bank=None):
+          model_factory=None, mask_bank=None, milestones=None, common_prefix=16):
     set_seed(model_seed)
     make, ids, vocab, nodes, _ = build_cases(shared, split, config, device)
     model = (IsolatedTwin(vocab, config.width, family, depth=config.depth, length=config.length,
@@ -210,22 +229,57 @@ def train(shared, split, model_seed, family, config, device, updates, *, method=
     if config.learned_gates:
         model.gate_logits = torch.nn.Parameter(torch.zeros(2, device=device))
     groups = grouped_parameters(model)
-    optimizer = torch.optim.AdamW([{"params": p, "lr": config.lr*m}
-                                  for p, m in zip(groups.values(), (config.lr_text, config.lr_structure, config.lr_fusion))],
-                                 weight_decay=config.wd)
+    diagnostic_groups = {
+        "text_encoder": {"emb", "position", "local", "local_encoder", "pretrained_projection"},
+        "graph_encoder": {"structure", "layers"},
+        "fusion": {"t_fuse", "e_fuse", "gate_logits"},
+        "text_decoder": {"token"},
+        "edge_decoder": {"link", "decode_gae"},
+    }
+    diagnostic_groups = {group: [p for name, p in model.named_parameters()
+                                 if p.requires_grad and name.split(".")[0] in prefixes]
+                         for group, prefixes in diagnostic_groups.items()}
+    optimizer_groups = [{"params": [v for v in p if v.requires_grad], "lr": config.lr*m}
+                        for p, m in zip(groups.values(), (config.lr_text, config.lr_structure, config.lr_fusion))]
+    backbone = {id(p) for name, p in model.named_parameters() if name.startswith("local_encoder.backbone.")}
+    if config.backbone_lr is not None and backbone:
+        for group in optimizer_groups:
+            group["params"] = [p for p in group["params"] if id(p) not in backbone]
+        optimizer_groups.append(dict(params=[p for p in model.parameters() if id(p) in backbone and p.requires_grad],
+                                     lr=config.backbone_lr))
+    optimizer = torch.optim.AdamW(optimizer_groups, weight_decay=config.wd)
     schedule = (torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, updates, eta_min=1e-5)
                 if config.scheduler == "cosine" else None)
+    if not 0 <= config.warmup_ratio < 1 or config.gradient_clip <= 0 or config.query_batch < 1:
+        raise ValueError("Invalid optimization parameters")
+    if config.consistency_weight and not config.dropout:
+        raise ValueError("Consistency comparison requires nonzero dropout")
+    if config.loss_scale not in {"raw", "chance"}:
+        raise ValueError("Unknown loss scale")
+    if config.warmup_ratio:
+        warm = max(1, int(updates * config.warmup_ratio))
+        ramp = torch.optim.lr_scheduler.LambdaLR(optimizer, lambda step: min(1., (step+1)/warm))
+        schedule = (torch.optim.lr_scheduler.SequentialLR(optimizer, [ramp, schedule], [warm])
+                    if schedule is not None else ramp)
     dev = stage_cases(make, nodes, split, device, 1)
-    checkpoints = sorted(set([step for step in (CONVERGENCE if convergence else (16, 32, 64, 100, 160, 300))
+    checkpoints = sorted(set([step for step in (milestones or (CONVERGENCE if convergence else (16, 32, 64, 100, 160, 300)))
                               if step <= updates]+[updates]))
     best, best_state, best_step, stale = math.inf, None, 0, 0
     log, accum, origin = [], [], None
-    params = list(model.parameters())
+    params = [p for p in model.parameters() if p.requires_grad]
     signature = sha256()
     for p in params:
-        signature.update(p.detach().cpu().numpy().tobytes())
+        signature.update(p.detach().cpu().contiguous().reshape(-1).view(torch.uint8).numpy().tobytes())
     initialization_hash = signature.hexdigest()
     started = tick(device)
+    if device.type == "cuda":
+        torch.cuda.reset_peak_memory_stats(device)
+    n_tokens = n_edges = 0
+    seen_tokens = torch.zeros_like(ids, dtype=torch.bool) if diagnostic else None
+    if diagnostic:
+        edge_reference = torch.cat((shared[2][0], shared[3][0]), 1).to(device)
+        edge_keys = (edge_reference[0]*len(ids)+edge_reference[1]).sort().values
+        seen_edge_ids = torch.zeros_like(edge_keys, dtype=torch.bool)
     for step in range(1, updates+1):
         model.train()
         # Pair masks and target samples across architectures without sharing optimizer state.
@@ -234,17 +288,37 @@ def train(shared, split, model_seed, family, config, device, updates, *, method=
         aug_rng = torch.Generator(device=device).manual_seed(model_seed*4049+step)
         case = make(0, RATES[(step-1) % len(RATES)], nodes[0], mask_rng)
         state = case.initial()
-        x, a = sample_queries(case, mask_rng, 384)
+        x, a = sample_queries(case, mask_rng, config.query_batch)
         if family == "twinmask" and config.rollout and float(torch.rand((), device=device, generator=aug_rng)) < config.rollout:
             with torch.no_grad():
                 scores = model.predict(case, state)
                 state, _ = reveal(case, state, scores, case.mask, case.edge_mask, 2, "free", aug_rng)
             x = tuple(i[state[0][x] == MASK] for i in x)
             a = a[state[1][a] == UNKNOWN]
+        if family in JOINT or family == "mlm":
+            n_tokens += len(x[0])
+            if diagnostic:
+                seen_tokens[x] = True
+        if family != "mlm":
+            n_edges += len(a)
+            if diagnostic:
+                edge_ids = case.pairs[:, a]
+                index = torch.searchsorted(edge_keys, edge_ids[0]*len(ids)+edge_ids[1])
+                seen_edge_ids[index] = True
         x_logit, a_logit = model.predict(case, state, text_query=x, edge_query=a, clocks=clock_at(case, state))
         mode = int(float(torch.rand((), device=device, generator=aug_rng)) < config.modality_dropout)
         lx = text_loss(x_logit[mode], ids[x]).mean() if family == "mlm" or family in JOINT else None
-        la = edge_loss(a_logit[mode], case.labels[a]).mean() if family != "mlm" else None
+        la = (training_edge_loss(a_logit[mode], case.labels[a], config.edge_objective)
+              if family != "mlm" else None)
+        if config.consistency_weight:
+            with torch.no_grad():
+                other_x, other_a = model.predict(case, state, text_query=x, edge_query=a, clocks=clock_at(case, state))
+            if lx is not None:
+                consistency = F.kl_div(x_logit[mode].log_softmax(-1), other_x[mode].softmax(-1), reduction="batchmean")
+                lx = lx + config.consistency_weight*consistency
+            if la is not None:
+                consistency = F.mse_loss(a_logit[mode].sigmoid(), other_a[mode].sigmoid())
+                la = la + config.consistency_weight*consistency
         accum.append([float(lx.detach()) if lx is not None else None, float(la.detach()) if la is not None else None])
         optimizer.zero_grad()
         report = {}
@@ -253,29 +327,43 @@ def train(shared, split, model_seed, family, config, device, updates, *, method=
             w = (1., config.edge_weight)
             if config.normalize:
                 w = tuple(v*2/sum(w) for v in w)
+            if config.loss_scale == "chance":
+                w = w[0]/math.log(vocab), w[1]/math.log(2)
             if origin is None:
                 origin = torch.stack((lx.detach(), la.detach())).clamp_min(1e-8)
             if probe or method in ("pcgrad", "cagrad", "gradnorm"):
-                report = gradient_step((lx, la), params, w, method, probe, groups, origin)
+                report = gradient_step((lx, la), params, w, method, probe, {**groups, **diagnostic_groups}, origin)
             else:
                 (w[0]*lx+w[1]*la).backward()
         else:
             (lx if lx is not None else la).backward()
-        torch.nn.utils.clip_grad_norm_(params, 5.)
+        torch.nn.utils.clip_grad_norm_(params, config.gradient_clip, error_if_nonfinite=True)
+        previous = {id(p): p.detach().clone() for p in params} if probe else {}
         optimizer.step()
+        if probe:
+            for label, group in diagnostic_groups.items():
+                if label not in report:
+                    continue
+                delta = sum(float((p.detach()-previous[id(p)]).square().sum()) for p in group)**.5
+                weight = sum(float(previous[id(p)].square().sum()) for p in group)**.5
+                report[label].update(update_norm=delta, relative_update=delta/max(weight, 1e-12))
         if schedule:
             schedule.step()
         if step not in checkpoints:
             continue
-        validation = measure(model.eval(), dev)
+        validation = measure(model.eval(), dev, common_prefix=common_prefix)
         objective = metric_score(validation, vocab, family)
         log.append(dict(step=step, dev=validation, score=objective, gradients=report,
+                        tokens_sampled=n_tokens, edges_sampled=n_edges,
+                        unique_token_positions=int(seen_tokens.sum()) if diagnostic else None,
+                        unique_edges=int(seen_edge_ids.sum()) if diagnostic else None,
                         train=[float(np.mean([v[i] for v in accum if v[i] is not None])) if accum[-1][i] is not None
                                else None for i in range(2)]))
         accum = []
         if objective < best:
             best, best_step, stale = objective, step, 0
-            best_state = {k: v.detach().cpu().clone() for k, v in model.state_dict().items()}
+            if not fixed_steps:
+                best_state = {k: v.detach().cpu().clone() for k, v in model.state_dict().items()}
         else:
             stale += 1
         if trial is not None:
@@ -288,14 +376,19 @@ def train(shared, split, model_seed, family, config, device, updates, *, method=
     if not fixed_steps:
         model.load_state_dict(best_state)
     final_hash = sha256()
-    for p in model.state_dict().values():
-        final_hash.update(p.detach().cpu().contiguous().numpy().tobytes())
+    frozen_names = {name for name, p in model.named_parameters() if not p.requires_grad}
+    for name, p in model.state_dict().items():
+        if name in frozen_names:
+            continue
+        final_hash.update(p.detach().cpu().contiguous().reshape(-1).view(torch.uint8).numpy().tobytes())
     return model.eval(), (make, nodes, vocab), dict(curve=log, best_step=best_step,
                                                    initialization_hash=initialization_hash,
                                                    checkpoint_hash=final_hash.hexdigest(),
                                                    learned_gates=(model.gate_logits.detach().sigmoid().tolist()
                                                                   if model.gate_logits is not None else None),
-                                                   seconds=tick(device)-started)
+                                                   seconds=tick(device)-started,
+                                                   peak_cuda_bytes=torch.cuda.max_memory_allocated(device)
+                                                   if device.type == "cuda" else None)
 
 
 def suggest(trial, family):

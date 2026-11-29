@@ -355,6 +355,9 @@ def evaluate(data, local, sets, direct, risk, rng, comparators=None, uncertainty
         picked["threshold"] = choose(threshold_score, masks, allowed, budget, cost=.1)
         picked["decision_cost"] = choose(scores["decision"], masks, allowed, budget, cost=cost)
         decision_count = counts[picked["decision_cost"], ix]
+        # A fit-only score is evaluated at exactly the same per-target count.
+        same_count = allowed & (counts == decision_count)
+        picked["observable_matched_count"] = scores["aware_loo"].masked_fill(~same_count, -torch.inf).argmax(0)
         for key, value in (("matched_random", random), ("matched_oracle_analysis_only", -loss)):
             picked[key] = value.masked_fill(~(allowed & (counts == decision_count)), -torch.inf).argmax(0)
         picked["risk"] = choose(risk_score, masks, allowed, budget, cost=cost)

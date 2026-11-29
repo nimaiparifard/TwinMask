@@ -1,0 +1,219 @@
+{
+  "arguments": {
+    "stage": "phase1",
+    "dataset": "cora",
+    "variant": "joint",
+    "length": 256,
+    "split_seed": 0,
+    "seed": 0,
+    "updates": 300,
+    "batch": 2,
+    "subgraph": 8,
+    "lr": 0.0003,
+    "lm_lr": 2e-05,
+    "wd": 0.01,
+    "edge_weight": 1.0,
+    "loss_scale": "raw",
+    "warmup": 0.05,
+    "clip": 1.0,
+    "mask_distribution": "stratified",
+    "checkpoint": "auto",
+    "keep_checkpoints": true,
+    "val_every": 50,
+    "val_cap": 64,
+    "diffusion_steps": [
+      1,
+      2,
+      4,
+      8,
+      16,
+      32
+    ],
+    "vocab": 1024,
+    "width": 48,
+    "depth": 2,
+    "dropout": 0.0,
+    "query_batch": 384,
+    "method": "weighted",
+    "topology": "full",
+    "models": "D:\\Python Project\\local_models",
+    "model": null,
+    "backbone_mode": "frozen",
+    "encoder_batch": 16,
+    "cache_mib": 2048,
+    "lora_rank": 8,
+    "lora_alpha": 2,
+    "lora_targets": "q_proj,v_proj",
+    "negative_ratio": 1,
+    "edge_objective": "bce",
+    "embedding_loss": "mse",
+    "consistency_weight": 0.0,
+    "supervised_weight": 0.0,
+    "rl_group": 8,
+    "rl_entropy": 0.01,
+    "rl_reward": "zsum",
+    "rl_text_weight": 0.5,
+    "locked_split": null,
+    "tag": "length-256"
+  },
+  "result": {
+    "cache": {
+      "dataset": "cora",
+      "tokenizer_name": "roberta-base",
+      "tokenizer_hash": "619c489172128a50e2c01d625d84f4ea170160f0cce2f94434c606f1255a7dc5",
+      "max_length": 256,
+      "split_seed": 0,
+      "preprocessing_hash": "a9fbc8277ddc6149f38c066ea39c7987c592082287b6d8d26e64e424f3c22966",
+      "raw_data_hash": "38e29c03bd0498e420e0267b4d59166e1453bc733c2e734c06cc71c0b22e0d14",
+      "fingerprint": "d61e9e2bb3c9c00d987a969851699a783c6b9d1e9b297aa5eee37c5c2db78f78"
+    },
+    "truncation": {
+      "original_tokens": 457620,
+      "removed_tokens": 37996,
+      "truncated_documents": 396,
+      "token_fraction_removed": 0.08302958786766312,
+      "document_fraction_truncated": 0.14623338257016247
+    },
+    "history": [
+      {
+        "step": 1,
+        "Lx": 18.466880798339844,
+        "La": 0.6170718669891357,
+        "grad_norm": 282.33319091796875,
+        "sec": 1.8536908626556396
+      },
+      {
+        "val_ce": 7.395924825049531,
+        "val_auc": 0.316650390625,
+        "val_bce": 0.9070208668708801,
+        "step": 50,
+        "val_joint": 1.991776760796058
+      },
+      {
+        "step": 100,
+        "Lx": 7.235288143157959,
+        "La": 0.6162201762199402,
+        "grad_norm": 1.299396276473999,
+        "sec": 10.735542297363281
+      },
+      {
+        "val_ce": 7.328875359627341,
+        "val_auc": 0.3135986328125,
+        "val_bce": 0.7991552948951721,
+        "step": 100,
+        "val_joint": 1.8299657258117703
+      },
+      {
+        "val_ce": 7.280450820524907,
+        "val_auc": 0.315673828125,
+        "val_bce": 0.7873162627220154,
+        "step": 150,
+        "val_joint": 1.8084122408422403
+      },
+      {
+        "step": 200,
+        "Lx": 7.331637859344482,
+        "La": 0.6425675749778748,
+        "grad_norm": 1.4455901384353638,
+        "sec": 21.49613380432129
+      },
+      {
+        "val_ce": 7.2658423573593245,
+        "val_auc": 0.3153076171875,
+        "val_bce": 0.8070061206817627,
+        "step": 200,
+        "val_joint": 1.8354691976823436
+      },
+      {
+        "val_ce": 7.243085514596278,
+        "val_auc": 0.318359375,
+        "val_bce": 0.8453083038330078,
+        "step": 250,
+        "val_joint": 1.8886253311007928
+      },
+      {
+        "step": 300,
+        "Lx": 7.63762903213501,
+        "La": 0.5245741605758667,
+        "grad_norm": 2.179143190383911,
+        "sec": 31.72389245033264
+      },
+      {
+        "val_ce": 7.239055319168661,
+        "val_auc": 0.310791015625,
+        "val_bce": 0.7918275594711304,
+        "step": 300,
+        "val_joint": 1.8110966242104425
+      },
+      {
+        "checkpoint": "best-edge",
+        "selected_step": 250,
+        "best_scores": {
+          "best-text": [
+            7.239055319168661,
+            300
+          ],
+          "best-edge": [
+            -0.318359375,
+            250
+          ],
+          "best-joint": [
+            1.8084122408422403,
+            150
+          ]
+        }
+      }
+    ],
+    "checkpoint_validation": {
+      "last": {
+        "val_ce": 7.239055319168661,
+        "val_auc": 0.310791015625,
+        "val_bce": 0.7918275594711304,
+        "step": 300,
+        "val_joint": 1.8110966242104425
+      },
+      "best-text": {
+        "val_ce": 7.239055319168661,
+        "val_auc": 0.310791015625,
+        "val_bce": 0.7918275594711304,
+        "step": 300,
+        "val_joint": 1.8110966242104425
+      },
+      "best-edge": {
+        "val_ce": 7.243085514596278,
+        "val_auc": 0.318359375,
+        "val_bce": 0.8453083038330078,
+        "step": 250,
+        "val_joint": 1.8886253311007928
+      },
+      "best-joint": {
+        "val_ce": 7.280450820524907,
+        "val_auc": 0.315673828125,
+        "val_bce": 0.7873162627220154,
+        "step": 150,
+        "val_joint": 1.8084122408422403
+      }
+    },
+    "mixer_output_norms": {
+      "0.attention_out": 0.7700508832931519,
+      "0.ff_out": 1.0976873636245728,
+      "1.attention_out": 1.0516165494918823,
+      "1.ff_out": 1.4968910217285156,
+      "2.attention_out": 2.036532402038574,
+      "2.ff_out": 2.6801626682281494,
+      "3.attention_out": 1.2460048198699951,
+      "3.ff_out": 1.751765489578247
+    },
+    "seconds": 34.051923751831055,
+    "peak_cuda_bytes": 3864670208
+  },
+  "seconds": 37.86753549997229,
+  "environment": {
+    "code_sha256": "e41d0a7d107cd1cb23f37f7774f01fd857f714ac0bd399d1953e23fa73fb8146",
+    "git_commit": "f20f216031863df0e9207f7f208272913baf81d4",
+    "python": "3.13.5",
+    "torch": "2.7.1+cu128",
+    "cuda": "12.8",
+    "gpu": "NVIDIA GeForce RTX 5070"
+  }
+}

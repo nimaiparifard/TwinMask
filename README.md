@@ -7,6 +7,72 @@
 
 <!-- research-v6-results -->
 
+## Scientific audit · Windows
+
+Run the audit from this checkout with its existing CUDA environment. The launcher runs one
+job at a time on the GPU. It saves configurations, metrics, and logs under
+`results/scientific_audit/<tag>/`. Completed tags are skipped on repeat runs. Training checkpoints
+from the audit usually live under `checkpoints/scientific_audit/`. V4 uses its existing checkpoint
+directory with an audit-specific suffix.
+
+```bat
+run_scientific_audit.bat baseline
+run_scientific_audit.bat optimization --list
+run_scientific_audit.bat convergence
+run_scientific_audit.bat diagnostics
+run_scientific_audit.bat components
+run_scientific_audit.bat local --models "D:\Python Project\local_models"
+run_scientific_audit.bat adapters --models "D:\Python Project\local_models"
+run_scientific_audit.bat summary
+```
+
+| Group | Measurements |
+| --- | --- |
+| `baseline` | Cache and split audit, token-removal rate, fixed-batch overfit, 64/128/256/512-token Phase 1 training, checkpoint comparison, both topology controls, and four synthetic controls |
+| `optimization` | Grouped capacity, optimization, and loss sweeps. Each trial varies one factor or one named interaction. Phase 0 covers negative-to-positive ratios. Phase 1 covers subgraph size, batch size, learning rate, and masking distribution |
+| `convergence` | V5 and V6 learning curves at 32/64/100/300/1000/3000/10000 updates, paired model seeds and link splits, sampled and unique targets, gradient statistics, elapsed time, and peak allocated CUDA memory |
+| `diagnostics` | Three rollout clocks, five feedback mixtures, diffusion step counts, CF-DIVE classifier convergence and candidate caps, per-node labeling utility, both graph protocols, and TwinMask-Path reward and policy sweeps |
+| `components` | Existing V1–V5 runners, V4.1 matched topology, Phase 2 TSMI, and ArXiv Phase 3 training |
+| `local` | Model inventory, frozen Phase 0 feature encoding, and contextual encoders with paired MLM and TwinMask arms |
+| `adapters` | Opt-in LoRA/QLoRA comparisons over rank, alpha, target modules, and learning rate. Random and full training controls are queued for RoBERTa-compatible models |
+
+`full` queues the groups through `local`. The much more expensive `adapters` group is run separately.
+Use `--list` to print a group's command lines. The local groups inspect the checkpoint indexes and
+shards at startup. Rerun those groups after any model finishes copying. The launcher uses offline
+Hugging Face loading. Base tokenizers and encoder weights used by the historical code must
+already exist in the local cache.
+
+### Reading the measurements
+
+- Phase 1 constructs token masks from tokenizer special IDs. The sampler constructs its message
+  graph from training edges and independently excludes held-out pairs from the BCE objective.
+  `notopo` suppresses attention bias. `notopo_full` also removes structural features and uses
+  randomly sampled warm context. Edge targets and evaluation pairs retain their original labels.
+  The optimization queue includes a run that withholds validation and test text during training
+  and a run with balanced, forced candidate pairs that match the link-evaluation corruption.
+- Compare the four checkpoint criteria on the same Phase 1 validation cases. For language capacity,
+  compare the common text prefix and same-vocabulary arms, then inspect full-length metrics.
+  Use CE divided by log vocabulary as a chance-relative measure and compare matched target sets. Analyze `text_transfer` and `edge_transfer` alongside the individual task losses.
+- V6 stores validation perturbations for text shuffle, constant text, random graphs,
+  degree-preserving edge swaps, zero cross-modal messages, and gold context. The random
+  and degree-preserving cases should be compared with `hidden_candidate_control` because they
+  remove visible candidate labels as well. Gold context and gold feedback are diagnostic controls.
+- Read the synthetic controls as tests of behavior under known evidence. The graph degree
+  is informative in the positive arm, reverses in development in the misleading arm, and is
+  statistically independent of the label in the independent arm. In the complementary arm,
+  the target combines a graph bit with a text bit using XOR. The mask applies to the target column while the conditioning text bit stays visible.
+- For CF-DIVE, compare methods within the same graph protocol, initial labels, seed, and
+  classifier budget. Candidate recall is based on the full development pool. Spearman
+  correlations compare acquisition scores with matched retraining gains on sampled pool nodes.
+- The contextual causal arms encode both orders of the masked canonical token sequence with the
+  same causal model and use the same decoder architecture and RoBERTa label space. This alignment isolates
+  decoder vocabulary from backbone choice. The feature arm uses each model's native tokenizer
+  and mean pooling.
+- Keep a separate test pass for selected configurations. The audit V6 runner accepts
+  `--split-seed 3001 --locked-split 3107` (or `3137`) with a new tag and the same selected training
+  options. Some historical component runners report their existing test protocol for reproduction.
+  Their output is excluded from the validation summary.
+
 ## TwinMask V5.1 and V6 · Hyperparameter optimization and transfer
 
 V5.1 removes the out-of-scope CLI-variable reference in the mechanism study. The CLI now regenerates all 54 synthetic rows. The [artifact manifest](results/research_twinmask_v6/manifest.json) records the repository base commit, current source hashes, graph reference hashes, and saved checkpoint hashes.

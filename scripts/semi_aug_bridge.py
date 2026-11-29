@@ -17,7 +17,7 @@ import numpy as np
 import torch
 from torch_geometric.utils import to_undirected
 
-DIV = os.environ.get("TWINMASK_DIVERGE_DIR", r"C:/Users/Nima/Desktop/Python Project/DIVERGE")
+DIV = os.environ.get("TWINMASK_DIVERGE_DIR", str(Path(__file__).resolve().parents[2] / "DIVERGE"))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.path.append(DIV)
 from diverge2 import core  # noqa: E402
@@ -44,7 +44,7 @@ def member(t, x, ei, seed):
 def diffusion_view(t, emb, ei_u, variant, seed, cfg=(256, 1000, 1.0, 0.1), *, device=dev):
     hid, ep, lam, pb = cfg
     n = emb.shape[0]
-    d = dict(num_nodes=n, emb=emb.cpu(), train_pos=t.und.cpu(), cold_nodes=torch.zeros(0, dtype=torch.long))
+    d = dict(num_nodes=n, emb=emb.cpu(), train_pos=t.und.cpu(), all_true_edges=t.und.cpu(), cold_nodes=torch.zeros(0, dtype=torch.long))
     model, x0, _, _ = phase0.train_return_model("semi", variant, seed, epochs=ep, data=d, hid=hid, lam_e=lam,
                                                 p_bound=pb, select_lp=False, dev=device)
     with torch.no_grad():

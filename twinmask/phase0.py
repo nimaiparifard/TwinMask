@@ -22,7 +22,7 @@ from torch_geometric.nn import GCNConv
 from torch_geometric.utils import to_undirected
 
 from .common import TimeEmb, lp_metrics, probe_nc, sample_t, save_json, set_seed
-from .data import load
+from .data import load, sample_negatives
 from .heart import load_heart, rank_metrics
 
 
@@ -62,7 +62,7 @@ def train_return_model(name, variant, seed=0, epochs=1000, data=None, **kw):
 
 
 def run(name, variant, seed=0, epochs=1500, lr=1e-3, wd=1e-5, lam_e=1.0, dev="cuda", quiet=False, return_model=False,
-        data=None, hid=256, p_bound=0.1, select_lp=True):
+        data=None, hid=256, p_bound=0.1, select_lp=True, negative_ratio=1, embedding_loss="mse", supervised_weight=0.):
     """data: optional override of the processed dataset dict (e.g. other text features in 'emb', other edges)."""
     set_seed(seed)
     d = load(name) if data is None else data
@@ -73,8 +73,28 @@ def run(name, variant, seed=0, epochs=1500, lr=1e-3, wd=1e-5, lam_e=1.0, dev="cu
     tr = d["train_pos"].to(dev)
     is_cold = torch.zeros(n, dtype=torch.bool, device=dev); is_cold[d["cold_nodes"].to(dev)] = True
     warm = torch.nonzero(~is_cold).view(-1)
+    truth = d.get("all_true_edges")
+    if truth is None:
+        from .audit_protocol import reference
+        truth = reference(name, d)
+    blocked = set((truth[0] * n + truth[1]).tolist())
+    for split in ("train_pos", "val_pos", "test_pos", "cold_pos", "val_neg", "test_neg", "cold_neg"):
+        if split in d:
+            lo, hi = d[split].amin(0), d[split].amax(0)
+            blocked.update((lo * n + hi).tolist())
+    warm_ids = warm.cpu().numpy()
+    rng = np.random.default_rng(seed)
+    negative_samples = 0
+    if negative_ratio < 1:
+        raise ValueError("negative_ratio must be positive")
     model = Denoiser(x0.shape[1], hid=hid).to(dev)
-    opt = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=wd)
+    classifier = None
+    parameters = list(model.parameters())
+    if supervised_weight:
+        classifier = nn.Linear(hid, len(d["label_names"])).to(dev)
+        parameters.extend(classifier.parameters())
+        class_fit, class_labels = d["train_mask"].to(dev) & ~is_cold, d["y"].to(dev)
+    opt = torch.optim.AdamW(parameters, lr=lr, weight_decay=wd)
     E = tr.shape[1]
     best, best_state, t0 = -1, None, time.time()
 
@@ -112,14 +132,28 @@ def run(name, variant, seed=0, epochs=1500, lr=1e-3, wd=1e-5, lam_e=1.0, dev="cu
         loss = torch.zeros((), device=dev)
         # text loss: x0-prediction MSE on noised nodes
         if variant not in ("edge_only", "mlp_lp", "gae"):
-            w = (t_x > 0).float()
-            mse = ((model.x0(hc, x_t, t_x) - x0) ** 2).mean(-1)
-            loss = loss + (w * mse).sum() / w.sum().clamp(min=1)
+            eligible = (t_x > 0) & ~is_cold
+            if eligible.any():
+                predicted = model.x0(hc, x_t, t_x)[eligible]
+                target = x0[eligible]
+                if embedding_loss == "mse":
+                    loss = loss + F.mse_loss(predicted, target)
+                elif embedding_loss == "cosine":
+                    loss = loss + (1-F.cosine_similarity(predicted, target)).mean()
+                elif embedding_loss == "contrastive":
+                    ix = torch.randperm(len(target), device=dev)[:512]
+                    logits = F.normalize(predicted[ix]) @ F.normalize(target[ix]).T / .1
+                    loss = loss + F.cross_entropy(logits, torch.arange(len(ix), device=dev))
+                else:
+                    raise ValueError(f"Unknown embedding loss {embedding_loss}")
+        if classifier is not None:
+            loss = loss + supervised_weight * F.cross_entropy(classifier(h[class_fit]), class_labels[class_fit])
         # edge loss on masked positives vs random warm negatives
         if variant != "text_only" and msk.shape[1] > 0:
             k = min(msk.shape[1], 20000)
             pos = msk[:, torch.randperm(msk.shape[1], device=dev)[:k]]
-            neg = warm[torch.randint(len(warm), (2, k), device=dev)]
+            neg = sample_negatives(n, k * negative_ratio, blocked, rng, warm_ids).to(dev)
+            negative_samples += neg.shape[1]
             lp, ln = model.edge_logit(h, pos), model.edge_logit(h, neg)
             loss = loss + lam_e * (F.binary_cross_entropy_with_logits(lp, torch.ones_like(lp)) +
                                    F.binary_cross_entropy_with_logits(ln, torch.zeros_like(ln)))
@@ -143,6 +177,8 @@ def run(name, variant, seed=0, epochs=1500, lr=1e-3, wd=1e-5, lam_e=1.0, dev="cu
     if return_model:
         return model, x0, mu, sd
     res = dict(dataset=name, variant=variant, seed=seed, train_sec=time.time() - t0)
+    res["negative_sampling"] = dict(sampled=negative_samples, true_edges=0, self_loops=0,
+                                    within_batch_duplicates=0, ratio=negative_ratio)
     with torch.no_grad():
         hc, h = full_embed()
         if variant != "text_only":
@@ -201,13 +237,22 @@ if __name__ == "__main__":
     ap.add_argument("--variants", nargs="+", default=["joint", "tied", "text_only", "edge_only", "mlp_lp", "gae"])
     ap.add_argument("--seeds", nargs="+", type=int, default=[0, 1, 2])
     ap.add_argument("--epochs", type=int, default=1500)
+    ap.add_argument("--hidden", type=int, default=256)
+    ap.add_argument("--lr", type=float, default=1e-3)
+    ap.add_argument("--wd", type=float, default=1e-5)
+    ap.add_argument("--negative-ratio", type=int, default=1)
+    ap.add_argument("--embedding-loss", choices=("mse", "cosine", "contrastive"), default="mse")
+    ap.add_argument("--supervised-weight", type=float, default=0.)
+    ap.add_argument("--tag", default="phase0")
     a = ap.parse_args()
     allres = []
     for nm in a.datasets:
         for s in a.seeds:
             allres.append(baselines(nm, s))
             for v in a.variants:
-                r = run(nm, v, s, epochs=a.epochs)
+                r = run(nm, v, s, epochs=a.epochs, hid=a.hidden, lr=a.lr, wd=a.wd,
+                        negative_ratio=a.negative_ratio, embedding_loss=a.embedding_loss,
+                        supervised_weight=a.supervised_weight)
                 print({k: r[k] for k in r if k in ("dataset", "variant", "seed", "lp", "cold", "nc", "train_sec")}, flush=True)
                 allres.append(r)
-        save_json(allres, "phase0", "phase0_all.json")
+        save_json(allres, a.tag, "phase0_all.json")

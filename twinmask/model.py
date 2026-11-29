@@ -45,7 +45,7 @@ class GraphMixer(nn.Module):
         B, k, d = x.shape
         if self.topo == "static":  # unknown edges are treated as absent (the "edge dropout" view)
             state = torch.where(state == MASKED, torch.full_like(state, ABSENT), state)
-        elif self.topo == "none":  # structure-blind: every pair looks the same
+        elif self.topo in ("none", "full_none"):  # structure-blind: every pair looks the same
             state = torch.where(state == SELF, state, torch.full_like(state, MASKED))
         bias = self.state_bias(state).permute(0, 3, 1, 2).float()  # B,H,k,k
         bias = bias.masked_fill(~valid[:, None, None, :], float("-inf"))
@@ -70,7 +70,7 @@ class TwinMask(nn.Module):
             del enc
         cfg = self.lm.config
         d = cfg.hidden_size
-        self.mask_id = None
+        self.topo = topo
         self.mix_after = tuple(mix_after)
         self.mixers = nn.ModuleList([GraphMixer(d, cfg.num_attention_heads, topo) for _ in mix_after])
         self.tx, self.ta = TimeEmb(d), TimeEmb(d)
@@ -102,6 +102,8 @@ class TwinMask(nn.Module):
         # softmax attention is a weighted mean and cannot count neighbours when node inputs coincide
         # (e.g. fully masked text), so degree and common-neighbour / path counts are given explicitly.
         A = (state == PRESENT).float()
+        if self.topo == "full_none":
+            A = torch.zeros_like(A)
         A2 = A @ A
         A3 = A2 @ A
         deg = A.sum(-1, keepdim=True)  # B,k,1

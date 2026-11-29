@@ -5,7 +5,9 @@ Resumable; a failing method is logged and skipped."""
 import json, os, sys, time, traceback
 import numpy as np, torch
 from torch_geometric.utils import to_undirected
-DIV = r"C:/Users/Nima/Desktop/Python Project/DIVERGE"
+from pathlib import Path
+
+DIV = os.environ.get("TWINMASK_DIVERGE_DIR", str(Path(__file__).resolve().parents[2] / "DIVERGE"))
 sys.path.insert(0, DIV); sys.path.insert(0, ".")
 from tags_data_augmentation.semi_study import diva_ideas as D  # noqa: E402
 from scripts.semi_aug_bridge import member, diffusion_view, zs, VARIANTS  # noqa: E402

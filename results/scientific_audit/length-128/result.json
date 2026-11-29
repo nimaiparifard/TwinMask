@@ -1,0 +1,215 @@
+{
+  "arguments": {
+    "stage": "phase1",
+    "dataset": "cora",
+    "variant": "joint",
+    "length": 128,
+    "split_seed": 0,
+    "seed": 0,
+    "updates": 300,
+    "batch": 2,
+    "subgraph": 8,
+    "lr": 0.0003,
+    "lm_lr": 2e-05,
+    "wd": 0.01,
+    "edge_weight": 1.0,
+    "loss_scale": "raw",
+    "warmup": 0.05,
+    "clip": 1.0,
+    "mask_distribution": "stratified",
+    "checkpoint": "auto",
+    "keep_checkpoints": true,
+    "val_every": 50,
+    "val_cap": 64,
+    "diffusion_steps": [
+      1,
+      2,
+      4,
+      8,
+      16,
+      32
+    ],
+    "vocab": 1024,
+    "width": 48,
+    "depth": 2,
+    "dropout": 0.0,
+    "query_batch": 384,
+    "method": "weighted",
+    "topology": "full",
+    "models": "D:\\Python Project\\local_models",
+    "model": null,
+    "backbone_mode": "frozen",
+    "encoder_batch": 16,
+    "cache_mib": 2048,
+    "lora_rank": 8,
+    "lora_alpha": 2,
+    "lora_targets": "q_proj,v_proj",
+    "negative_ratio": 1,
+    "rl_group": 8,
+    "rl_entropy": 0.01,
+    "rl_reward": "zsum",
+    "rl_text_weight": 0.5,
+    "locked_split": null,
+    "tag": "length-128"
+  },
+  "result": {
+    "cache": {
+      "dataset": "cora",
+      "tokenizer_name": "roberta-base",
+      "tokenizer_hash": "619c489172128a50e2c01d625d84f4ea170160f0cce2f94434c606f1255a7dc5",
+      "max_length": 128,
+      "split_seed": 0,
+      "preprocessing_hash": "a9fbc8277ddc6149f38c066ea39c7987c592082287b6d8d26e64e424f3c22966",
+      "raw_data_hash": "38e29c03bd0498e420e0267b4d59166e1453bc733c2e734c06cc71c0b22e0d14",
+      "fingerprint": "97f8bb5b2c9ff6c3c0122011dcb4f30f4911fed6dbb4b43c40c021e73ecb83ff"
+    },
+    "truncation": {
+      "original_tokens": 457620,
+      "removed_tokens": 169901,
+      "truncated_documents": 1820,
+      "token_fraction_removed": 0.3712709234736244,
+      "document_fraction_truncated": 0.672082717872969
+    },
+    "history": [
+      {
+        "step": 1,
+        "Lx": 18.065126419067383,
+        "La": 0.6113330721855164,
+        "grad_norm": 304.3138427734375,
+        "sec": 1.7883620262145996
+      },
+      {
+        "val_ce": 6.5531174820641755,
+        "val_auc": 0.52490234375,
+        "val_bce": 0.8623756170272827,
+        "step": 50,
+        "val_joint": 1.8495102513654817
+      },
+      {
+        "step": 100,
+        "Lx": 4.524343013763428,
+        "La": 0.6174065470695496,
+        "grad_norm": 17.330507278442383,
+        "sec": 8.860806226730347
+      },
+      {
+        "val_ce": 5.403756134466142,
+        "val_auc": 0.693115234375,
+        "val_bce": 0.7412393093109131,
+        "step": 100,
+        "val_joint": 1.5685715636147333
+      },
+      {
+        "val_ce": 5.082212057208641,
+        "val_auc": 0.7587890625,
+        "val_bce": 0.7085663676261902,
+        "step": 150,
+        "val_joint": 1.4917308082275034
+      },
+      {
+        "step": 200,
+        "Lx": 6.528368949890137,
+        "La": 0.7481838464736938,
+        "grad_norm": 6.6430253982543945,
+        "sec": 17.874939680099487
+      },
+      {
+        "val_ce": 4.967545092231804,
+        "val_auc": 0.8017578125,
+        "val_bce": 0.9102056622505188,
+        "step": 200,
+        "val_joint": 1.7720420903178882
+      },
+      {
+        "val_ce": 4.876115606085181,
+        "val_auc": 0.83203125,
+        "val_bce": 0.6440717577934265,
+        "step": 250,
+        "val_joint": 1.3796459343986016
+      },
+      {
+        "step": 300,
+        "Lx": 5.263258457183838,
+        "La": 0.5531250238418579,
+        "grad_norm": 7.2235517501831055,
+        "sec": 27.202171564102173
+      },
+      {
+        "val_ce": 4.829730977185932,
+        "val_auc": 0.856201171875,
+        "val_bce": 0.6619616150856018,
+        "step": 300,
+        "val_joint": 1.4011706140732638
+      },
+      {
+        "checkpoint": "best-edge",
+        "selected_step": 300,
+        "best_scores": {
+          "best-text": [
+            4.829730977185932,
+            300
+          ],
+          "best-edge": [
+            -0.856201171875,
+            300
+          ],
+          "best-joint": [
+            1.3796459343986016,
+            250
+          ]
+        }
+      }
+    ],
+    "checkpoint_validation": {
+      "last": {
+        "val_ce": 4.829730977185932,
+        "val_auc": 0.856201171875,
+        "val_bce": 0.6619616150856018,
+        "step": 300,
+        "val_joint": 1.4011706140732638
+      },
+      "best-text": {
+        "val_ce": 4.829730977185932,
+        "val_auc": 0.856201171875,
+        "val_bce": 0.6619616150856018,
+        "step": 300,
+        "val_joint": 1.4011706140732638
+      },
+      "best-edge": {
+        "val_ce": 4.829730977185932,
+        "val_auc": 0.856201171875,
+        "val_bce": 0.6619616150856018,
+        "step": 300,
+        "val_joint": 1.4011706140732638
+      },
+      "best-joint": {
+        "val_ce": 4.876115606085181,
+        "val_auc": 0.83203125,
+        "val_bce": 0.6440717577934265,
+        "step": 250,
+        "val_joint": 1.3796459343986016
+      }
+    },
+    "mixer_output_norms": {
+      "0.attention_out": 1.0410254001617432,
+      "0.ff_out": 1.7136297225952148,
+      "1.attention_out": 1.2922289371490479,
+      "1.ff_out": 2.055417776107788,
+      "2.attention_out": 1.793554425239563,
+      "2.ff_out": 2.5313973426818848,
+      "3.attention_out": 1.527755618095398,
+      "3.ff_out": 2.213240146636963
+    },
+    "seconds": 29.71270227432251,
+    "peak_cuda_bytes": 3403868672
+  },
+  "seconds": 33.63049700000556,
+  "environment": {
+    "code_sha256": "1b37b9a89ce262388d9f1287e3009500ce91bac588b2f6c9deae05ed049c7a3d",
+    "git_commit": "f20f216031863df0e9207f7f208272913baf81d4",
+    "python": "3.13.5",
+    "torch": "2.7.1+cu128",
+    "cuda": "12.8",
+    "gpu": "NVIDIA GeForce RTX 5070"
+  }
+}

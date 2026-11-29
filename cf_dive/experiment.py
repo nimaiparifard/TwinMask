@@ -17,14 +17,14 @@ class MeanSAGE(nn.Module):
         return self.net(torch.cat((own, neighbor_mean), 1))
 
 
-def fit(view, labels, nodes, classes, seed):
+def fit(view, labels, nodes, classes, seed, *, updates=20, lr=.003):
     x, _, mean = view
     torch.manual_seed(seed)
     model = MeanSAGE(x.shape[1], classes).to(x.device)
-    opt = torch.optim.AdamW(model.parameters(), lr=.003)
+    opt = torch.optim.AdamW(model.parameters(), lr=lr)
     target = labels[nodes].to(x.device)
     own, neighbors = x[nodes], mean[nodes]
-    for _ in range(20):
+    for _ in range(updates):
         opt.zero_grad()
         nn.functional.cross_entropy(model(own, neighbors), target).backward()
         opt.step()
@@ -58,7 +58,7 @@ def entropy(prob):
 
 
 def trial(graph, seed, stage, method, gamma=0., selector="greedy", view_mode="both", bonus=.15,
-          *, splits=None, view_indices=None):
+          *, splits=None, view_indices=None, updates=20, candidate_cap=128, lr=.003):
     views, degree, proposals, groups, labels, classes = graph
     # The raw ablation keeps ensemble size and initialization seeds fixed.
     if view_mode == "raw_ensemble":
@@ -83,7 +83,7 @@ def trial(graph, seed, stage, method, gamma=0., selector="greedy", view_mode="bo
     start = time.perf_counter()
     curve = []
     for step in range(4):
-        fitted = [fit(v, labels, labeled, classes, seed*100 + step*stride + i)
+        fitted = [fit(v, labels, labeled, classes, seed*100 + step*stride + i, updates=updates, lr=lr)
                   for i, v in members]
         models, probs = zip(*fitted)
         stack = torch.stack(probs)
@@ -103,7 +103,7 @@ def trial(graph, seed, stage, method, gamma=0., selector="greedy", view_mode="bo
             d = u - entropy(stack).mean(0)
             base = {"entropy": u, "disagreement": d, "combined": u+d}[method]
             scores = (base[pool] / np.log(classes)).cpu().numpy()
-            order = np.lexsort((pool, -scores))[:128]
+            order = np.lexsort((pool, -scores))[:candidate_cap]
             nodes, scores = pool[order], scores[order]
             if gamma:
                 cf, point["interventions"] = flips(nodes, proposals, degree, views, models, probs)

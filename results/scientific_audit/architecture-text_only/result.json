@@ -1,0 +1,178 @@
+{
+  "arguments": {
+    "stage": "phase1",
+    "dataset": "cora",
+    "variant": "text_only",
+    "length": 64,
+    "split_seed": 0,
+    "seed": 0,
+    "updates": 300,
+    "batch": 4,
+    "subgraph": 8,
+    "lr": 0.0003,
+    "lm_lr": 2e-05,
+    "wd": 0.01,
+    "edge_weight": 1.0,
+    "loss_scale": "raw",
+    "warmup": 0.05,
+    "clip": 1.0,
+    "mask_distribution": "stratified",
+    "checkpoint": "auto",
+    "keep_checkpoints": true,
+    "val_every": 50,
+    "val_cap": 64,
+    "diffusion_steps": [
+      1,
+      2,
+      4,
+      8,
+      16,
+      32
+    ],
+    "vocab": 1024,
+    "width": 48,
+    "depth": 2,
+    "dropout": 0.0,
+    "text_encoder": "cnn",
+    "fusion": 1.0,
+    "modality_dropout": 0.2,
+    "rollout_fraction": 0.0,
+    "scheduler": "constant",
+    "query_batch": 384,
+    "method": "weighted",
+    "topology": "full",
+    "models": "D:\\Python Project\\local_models",
+    "model": null,
+    "backbone_mode": "frozen",
+    "encoder_batch": 16,
+    "cache_mib": 2048,
+    "lora_rank": 8,
+    "lora_alpha": 2,
+    "lora_targets": "q_proj,v_proj",
+    "negative_ratio": 1,
+    "edge_objective": "bce",
+    "embedding_loss": "mse",
+    "consistency_weight": 0.0,
+    "supervised_weight": 0.0,
+    "rl_group": 8,
+    "rl_entropy": 0.01,
+    "rl_reward": "zsum",
+    "rl_text_weight": 0.5,
+    "locked_split": null,
+    "tag": "architecture-text_only"
+  },
+  "result": {
+    "cache": {
+      "dataset": "cora",
+      "tokenizer_name": "roberta-base",
+      "tokenizer_hash": "619c489172128a50e2c01d625d84f4ea170160f0cce2f94434c606f1255a7dc5",
+      "max_length": 64,
+      "split_seed": 0,
+      "preprocessing_hash": "a9fbc8277ddc6149f38c066ea39c7987c592082287b6d8d26e64e424f3c22966",
+      "raw_data_hash": "38e29c03bd0498e420e0267b4d59166e1453bc733c2e734c06cc71c0b22e0d14",
+      "fingerprint": "236b19db3b8954936171e0953c7e15b92464b0e210731af2684264c89354ee8f"
+    },
+    "truncation": {
+      "original_tokens": 457620,
+      "removed_tokens": 306281,
+      "truncated_documents": 2315,
+      "token_fraction_removed": 0.6692911148988243,
+      "document_fraction_truncated": 0.8548744460856721
+    },
+    "history": [
+      {
+        "step": 1,
+        "Lx": 17.0205135345459,
+        "La": 0.0,
+        "grad_norm": 318.7576599121094,
+        "sec": 1.77443265914917
+      },
+      {
+        "val_ce": 5.39773632104846,
+        "step": 50
+      },
+      {
+        "step": 100,
+        "Lx": 6.518137454986572,
+        "La": 0.0,
+        "grad_norm": 5.453024864196777,
+        "sec": 7.329232692718506
+      },
+      {
+        "val_ce": 5.003027679885643,
+        "step": 100
+      },
+      {
+        "val_ce": 4.813447424847147,
+        "step": 150
+      },
+      {
+        "step": 200,
+        "Lx": 5.908344268798828,
+        "La": 0.0,
+        "grad_norm": 7.226571559906006,
+        "sec": 13.571818351745605
+      },
+      {
+        "val_ce": 4.699534045233243,
+        "step": 200
+      },
+      {
+        "val_ce": 4.6601639103543935,
+        "step": 250
+      },
+      {
+        "step": 300,
+        "Lx": 5.07940673828125,
+        "La": 0.0,
+        "grad_norm": 9.329520225524902,
+        "sec": 19.81303572654724
+      },
+      {
+        "val_ce": 4.585393579455389,
+        "step": 300
+      },
+      {
+        "checkpoint": "best-text",
+        "selected_step": 300,
+        "best_scores": {
+          "best-text": [
+            4.585393579455389,
+            300
+          ]
+        }
+      }
+    ],
+    "checkpoint_validation": {
+      "last": {
+        "val_ce": 4.585393579455389,
+        "step": 300
+      },
+      "best-text": {
+        "val_ce": 4.585393579455389,
+        "step": 300
+      }
+    },
+    "mixer_output_norms": {
+      "0.attention_out": 1.030442714691162,
+      "0.ff_out": 1.7131834030151367,
+      "1.attention_out": 1.2108279466629028,
+      "1.ff_out": 1.9499123096466064,
+      "2.attention_out": 1.7378568649291992,
+      "2.ff_out": 2.6680216789245605,
+      "3.attention_out": 0.0,
+      "3.ff_out": 0.0
+    },
+    "seconds": 21.228331804275513,
+    "peak_cuda_bytes": 3320182272
+  },
+  "seconds": 25.119017699966207,
+  "environment": {
+    "code_sha256": "622829f8f0c0994dc9fc2b3a960e4c6b148c662b02e47e3040e4e9a5f60aebde",
+    "git_commit": "f20f216031863df0e9207f7f208272913baf81d4",
+    "python": "3.13.5",
+    "torch": "2.7.1+cu128",
+    "cuda": "12.8",
+    "gpu": "NVIDIA GeForce RTX 5070"
+  }
+}
