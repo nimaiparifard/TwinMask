@@ -104,6 +104,36 @@ joint models under the same development protocol across training budgets, freeze
 and evaluate on a fresh holdout with hard negatives. Run `run_scientific_audit.bat transfer --report`
 to regenerate the paired report from completed runs. [HeaRT evaluation protocol](https://arxiv.org/abs/2306.10453)
 
+#### Edge checkpoint diagnostics
+
+From update 100 to 300, the conditional edge model's training BCE fell while validation
+BCE rose sharply on Cora and CiteSeer. Validation AUROC also fell from 0.721 to 0.621 on
+Cora and from 0.750 to 0.669 on CiteSeer. On PubMed, validation BCE and AUROC both improved.
+The table shows the mean BCE with fusion disabled at inference on the same trained checkpoint.
+
+| Dataset | Conditional BCE at 100 | Conditional BCE at 300 | BCE at 300 with fusion disabled |
+| --- | ---: | ---: | ---: |
+| Cora | 0.6155 | 1.1800 | 0.6523 |
+| CiteSeer | 0.5955 | 1.3777 | 0.6703 |
+| PubMed | 0.3543 | 0.3425 | 0.3421 |
+
+The inference intervention localizes most of the late BCE increase to the text-to-edge
+path on Cora and CiteSeer. Among the logged checkpoints (32, 64, 100, and 300),
+selecting each arm's lowest development BCE changes the full-joint gain over the
+independent edge model to −0.00135 on Cora, −0.00122 on CiteSeer, and +0.00057 on
+PubMed. These are descriptive minima scored on the same development cases used for
+selection. The text objective acting as a regularizer remains a hypothesis. A matched
+shuffled-text auxiliary objective would help distinguish that hypothesis from a contribution
+of meaningful text supervision. [Paired checkpoint diagnostics](results/scientific_audit/transfer_summary.json)
+
+A development pilot compared dropout 0 and 0.2 at matched split 3001 and seed 0.
+Conditional edge validation BCE at update 300 changed from 1.1124 to 1.1052 on Cora,
+from 1.3360 to 1.1447 on CiteSeer, and from 0.33495 to 0.33488 on PubMed. Cora and
+CiteSeer still degraded between updates 100 and 300 with dropout. This pilot uses
+one seed per dataset. [Cora](results/scientific_audit/v7-dropout-pilot-cora/result.json)
+· [CiteSeer](results/scientific_audit/v7-dropout-pilot-citeseer/result.json)
+· [PubMed](results/scientific_audit/v7-dropout-pilot-pubmed/result.json)
+
 ### Audit results through 2026-11-29
 
 | Job group | Results saved | Remaining |

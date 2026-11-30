@@ -85,6 +85,21 @@ The next confirmatory comparison should independently tune the stronger baseline
 development protocol, freeze the training budget and configuration, and evaluate on fresh
 holdout targets with hard negatives.
 
+### Checkpoint sensitivity of edge reconstruction
+
+Between updates 100 and 300, conditional edge training BCE fell from 0.6043 to 0.5280
+on Cora and from 0.5623 to 0.4469 on CiteSeer. Development BCE rose from 0.6155 to
+1.1800 and from 0.5955 to 1.3777, respectively. Development AUROC also fell. Disabling
+the text-to-edge message at inference on the same 300-update checkpoints reduced
+BCE to 0.6523 and 0.6703. PubMed's development BCE fell over this interval, and
+switching fusion off at update 300 changed BCE by only 0.0004 on average.
+
+Selecting the lowest BCE for each run from updates 32, 64, 100, and 300 changed the
+full-joint gain over the independent edge arm to −0.00135, −0.00122, and +0.00057
+on Cora, CiteSeer, and PubMed. These values use the same development cases for
+selection and scoring. The joint text objective may limit overfitting in the edge
+path. The current experiment leaves the mechanism and the dataset difference open.
+
 ## 3. Related work and evaluation scope
 
 MaskGAE reconstructs masked edges from a partially visible graph and provides a structural

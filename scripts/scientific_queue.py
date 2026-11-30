@@ -397,6 +397,7 @@ def paper_summary(files, expected):
 
 def transfer_summary(files, expected):
     panels = {}
+    curves = {}
     for file in files:
         entry = json.loads(file.read_text(encoding="utf-8"))
         args, result = entry["arguments"], entry["result"]
@@ -404,6 +405,7 @@ def transfer_summary(files, expected):
             "split": args["split_seed"], "seed": args["seed"], "contrasts": result["contrasts"],
             "result": str(file.relative_to(AUDIT)),
         })
+        curves.setdefault(args["dataset"], []).append(result["arms"])
 
     comparisons = []
     for dataset, pairs in sorted(panels.items()):
@@ -420,7 +422,41 @@ def transfer_summary(files, expected):
                                         split_means=split_means))
     return dict(evaluation="development", expected_jobs=expected, complete_jobs=len(files),
                 notes="A positive gain favors the treatment under CE or BCE. Split means are descriptive.",
-                comparisons=comparisons, paired_results=panels)
+                comparisons=comparisons, paired_results=panels,
+                edge_checkpoints={dataset: edge_checkpoint_summary(arms)
+                                  for dataset, arms in sorted(curves.items())})
+
+
+def edge_checkpoint_summary(panels):
+    """Summarize matched development trajectories and per-run minimum BCE."""
+    summaries = {}
+    best = {}
+    for arm in ("independent_edge", "conditional_edge", "shared_joint", "full_joint"):
+        curves = [{row["step"]: row for row in panel[arm]["history"]["curve"]} for panel in panels]
+        milestones = sorted(set.intersection(*(set(curve) for curve in curves)))
+        summaries[arm] = []
+        for step in milestones:
+            rows = [curve[step] for curve in curves]
+            summaries[arm].append(dict(
+                step=step, train_edge_loss=mean(row["train"][1] for row in rows),
+                validation_bce=mean(row["dev"]["edge"] for row in rows),
+                validation_auc=mean(row["dev"]["edge_auc"] for row in rows),
+                validation_bce_fusion_off=mean(row["dev"]["edge"] + row["dev"]["conditioning_edge"]
+                                               for row in rows),
+            ))
+        best[arm] = [min((curve[step] for step in milestones), key=lambda row: row["dev"]["edge"])
+                     for curve in curves]
+    gains = [a["dev"]["edge"] - b["dev"]["edge"]
+             for a, b in zip(best["independent_edge"], best["full_joint"])]
+    return dict(
+        notes="Training loss is averaged over each logged interval. Checkpoints are selected and scored on "
+              "the same development cases. Fusion-off is a same-checkpoint inference intervention.",
+        trajectories=summaries,
+        best_validation_bce={arm: mean(row["dev"]["edge"] for row in rows) for arm, rows in best.items()},
+        selected_steps={arm: [row["step"] for row in rows] for arm, rows in best.items()},
+        full_joint_gain_at_per_run_best_bce=mean(gains),
+        positive_pairs_at_per_run_best_bce=sum(gain > 0 for gain in gains),
+    )
 
 
 def main():
