@@ -147,7 +147,7 @@ def phase1(args, folder):
         mask_distribution=args.mask_distribution, checkpoint=args.checkpoint, val_every=args.val_every,
         val_cap=args.val_cap, keep_checkpoints=args.keep_checkpoints, tiny=args.stage == "tiny",
         edge_objective=args.edge_objective, edge_targets=args.edge_targets, holdout_text=args.holdout_text,
-        anchor_clock=args.anchor_clock, target_coverage=coverage,
+        anchor_clock=args.anchor_clock, target_coverage=coverage, failure_dir=folder,
         checkpoint_dir=Path(ROOT, "checkpoints", "scientific_audit") / folder.name)
     mixer = {f"{i}.{name}": float(value.detach().float().norm())
              for i, m in enumerate([*model.mixers, model.final_mixer])
@@ -272,6 +272,11 @@ def parse_arguments(argv=None):
     if a.anchor_clock == "sampled" and (a.stage != "phase1" or a.edge_targets != "anchor"
                                         or a.variant == "text_only"):
         p.error("--anchor-clock sampled requires Phase 1 training with anchor edge targets")
+    if a.variant == "transfer_factorial" and (
+        a.stage != "v6" or a.locked_split is not None or a.split_seed in (3107, 3137)
+        or a.method != "weighted" or a.rollout_fraction or a.fusion <= 0
+    ):
+        p.error("transfer_factorial requires V6 development splits, positive fusion, weighted training and no rollout")
     if Path(a.tag).name != a.tag or a.tag in (".", ".."):
         p.error("--tag must be a single directory name")
     return a, p

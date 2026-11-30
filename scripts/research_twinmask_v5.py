@@ -38,7 +38,7 @@ def as_log_probs(logits, direction):
 
 class IsolatedTwin(nn.Module):
     def __init__(self, vocab, width=48, architecture="sage", *, depth=2, length=16,
-                 dropout=0., fusion=1., structural_stats=False, text_encoder="cnn"):
+                 dropout=0., fusion=1., structural_stats=False, text_encoder="cnn", share_adapter=False):
         super().__init__()
         self.architecture = architecture
         self.vocab = vocab
@@ -59,6 +59,9 @@ class IsolatedTwin(nn.Module):
         self.token = nn.Sequential(nn.LayerNorm(width), nn.Linear(width, vocab))
         self.link = nn.Sequential(nn.Linear(4*width, width), nn.GELU(), nn.Linear(width, 1))
         self.decode_gae = nn.Linear(width, width, bias=False)
+        self.shared_adapter = nn.Linear(width, width, bias=False) if share_adapter else None
+        if self.shared_adapter is not None:
+            nn.init.zeros_(self.shared_adapter.weight)
 
     def encode_text(self, ids):
         local = self.emb(ids) + self.position[:ids.shape[1]]
@@ -86,6 +89,9 @@ class IsolatedTwin(nn.Module):
         for layer in self.layers:
             structure = structure + F.gelu(layer(structure, adjacency))
         local = self.encode_text(ids)
+        if self.shared_adapter is not None:
+            local = local + self.shared_adapter(local)
+            structure = structure + self.shared_adapter(structure)
         visible = (ids != PAD)[..., None]
         semantic = (local*visible).sum(1)/visible.sum(1).clamp_min(1)
         return local, semantic, structure, adjacency, degree

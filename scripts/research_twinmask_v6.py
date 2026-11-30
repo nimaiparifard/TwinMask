@@ -224,7 +224,13 @@ def stage_cases(make, nodes, split, device, side):
 
 def train(shared, split, model_seed, family, config, device, updates, *, method="weighted",
           directions=(1., 1.), fixed_steps=False, trial=None, convergence=False, diagnostic=False,
-          model_factory=None, mask_bank=None, milestones=None, common_prefix=16):
+          model_factory=None, mask_bank=None, milestones=None, common_prefix=16, single_task=None):
+    if single_task is not None and (single_task not in ("text", "edge") or family not in JOINT
+                                    or method != "weighted" or config.rollout):
+        raise ValueError("Single-task controls require a joint architecture, weighted training and no rollout")
+    train_text = single_task != "edge" and (family in JOINT or family == "mlm")
+    train_edge = single_task != "text" and family != "mlm"
+    scoring_family = {"text": "mlm", "edge": "structure"}.get(single_task, family)
     set_seed(model_seed)
     make, ids, vocab, nodes, _ = build_cases(shared, split, config, device)
     model = (IsolatedTwin(vocab, config.width, family, depth=config.depth, length=config.length,
@@ -241,6 +247,7 @@ def train(shared, split, model_seed, family, config, device, updates, *, method=
         "fusion": {"t_fuse", "e_fuse", "gate_logits"},
         "text_decoder": {"token"},
         "edge_decoder": {"link", "decode_gae"},
+        "shared_adapter": {"shared_adapter"},
     }
     diagnostic_groups = {group: [p for name, p in model.named_parameters()
                                  if p.requires_grad and name.split(".")[0] in prefixes]
@@ -301,11 +308,11 @@ def train(shared, split, model_seed, family, config, device, updates, *, method=
                 state, _ = reveal(case, state, scores, case.mask, case.edge_mask, 2, "free", aug_rng)
             x = tuple(i[state[0][x] == MASK] for i in x)
             a = a[state[1][a] == UNKNOWN]
-        if family in JOINT or family == "mlm":
+        if train_text:
             n_tokens += len(x[0])
             if diagnostic:
                 seen_tokens[x] = True
-        if family != "mlm":
+        if train_edge:
             n_edges += len(a)
             if diagnostic:
                 edge_ids = case.pairs[:, a]
@@ -313,9 +320,9 @@ def train(shared, split, model_seed, family, config, device, updates, *, method=
                 seen_edge_ids[index] = True
         x_logit, a_logit = model.predict(case, state, text_query=x, edge_query=a, clocks=clock_at(case, state))
         mode = int(float(torch.rand((), device=device, generator=aug_rng)) < config.modality_dropout)
-        lx = text_loss(x_logit[mode], ids[x]).mean() if family == "mlm" or family in JOINT else None
+        lx = text_loss(x_logit[mode], ids[x]).mean() if train_text else None
         la = (training_edge_loss(a_logit[mode], case.labels[a], config.edge_objective)
-              if family != "mlm" else None)
+              if train_edge else None)
         if config.consistency_weight:
             with torch.no_grad():
                 other_x, other_a = model.predict(case, state, text_query=x, edge_query=a, clocks=clock_at(case, state))
@@ -328,19 +335,24 @@ def train(shared, split, model_seed, family, config, device, updates, *, method=
         accum.append([float(lx.detach()) if lx is not None else None, float(la.detach()) if la is not None else None])
         optimizer.zero_grad()
         report = {}
-        probe = diagnostic and step in checkpoints and family in JOINT
+        probe = diagnostic and step in checkpoints and train_text and train_edge
         if family in JOINT:
             w = (1., config.edge_weight)
             if config.normalize:
                 w = tuple(v*2/sum(w) for v in w)
             if config.loss_scale == "chance":
                 w = w[0]/math.log(vocab), w[1]/math.log(2)
-            if origin is None:
-                origin = torch.stack((lx.detach(), la.detach())).clamp_min(1e-8)
-            if probe or method in ("pcgrad", "cagrad", "gradnorm"):
-                report = gradient_step((lx, la), params, w, method, probe, {**groups, **diagnostic_groups}, origin)
+            if single_task == "text":
+                (w[0]*lx).backward()
+            elif single_task == "edge":
+                (w[1]*la).backward()
             else:
-                (w[0]*lx+w[1]*la).backward()
+                if origin is None:
+                    origin = torch.stack((lx.detach(), la.detach())).clamp_min(1e-8)
+                if probe or method in ("pcgrad", "cagrad", "gradnorm"):
+                    report = gradient_step((lx, la), params, w, method, probe, {**groups, **diagnostic_groups}, origin)
+                else:
+                    (w[0]*lx+w[1]*la).backward()
         else:
             (lx if lx is not None else la).backward()
         torch.nn.utils.clip_grad_norm_(params, config.gradient_clip, error_if_nonfinite=True)
@@ -358,7 +370,7 @@ def train(shared, split, model_seed, family, config, device, updates, *, method=
         if step not in checkpoints:
             continue
         validation = measure(model.eval(), dev, common_prefix=common_prefix)
-        objective = metric_score(validation, vocab, family)
+        objective = metric_score(validation, vocab, scoring_family)
         log.append(dict(step=step, dev=validation, score=objective, gradients=report,
                         tokens_sampled=n_tokens, edges_sampled=n_edges,
                         unique_token_positions=int(seen_tokens.sum()) if diagnostic else None,

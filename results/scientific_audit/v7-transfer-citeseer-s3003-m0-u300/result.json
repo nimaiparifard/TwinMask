@@ -1,0 +1,1584 @@
+{
+  "arguments": {
+    "stage": "v6",
+    "dataset": "citeseer",
+    "variant": "transfer_factorial",
+    "length": 16,
+    "split_seed": 3003,
+    "seed": 0,
+    "updates": 300,
+    "batch": 4,
+    "subgraph": 8,
+    "lr": 0.003,
+    "lm_lr": 2e-05,
+    "wd": 0.01,
+    "edge_weight": 1.0,
+    "loss_scale": "raw",
+    "warmup": 0.05,
+    "clip": 5.0,
+    "mask_distribution": "stratified",
+    "checkpoint": "auto",
+    "keep_checkpoints": false,
+    "gradient_audit": false,
+    "val_every": 64,
+    "val_cap": 64,
+    "diffusion_steps": [
+      1,
+      2,
+      4,
+      8,
+      16,
+      32
+    ],
+    "vocab": 1024,
+    "width": 48,
+    "depth": 2,
+    "dropout": 0.0,
+    "text_encoder": "cnn",
+    "fusion": 1.0,
+    "modality_dropout": 0.2,
+    "rollout_fraction": 0.0,
+    "scheduler": "constant",
+    "query_batch": 384,
+    "method": "weighted",
+    "topology": "full",
+    "models": "D:\\Python Project\\local_models",
+    "model": null,
+    "backbone_mode": "frozen",
+    "encoder_batch": 16,
+    "cache_mib": 2048,
+    "lora_rank": 8,
+    "lora_alpha": 2,
+    "lora_targets": "q_proj,v_proj",
+    "negative_ratio": 1,
+    "holdout_text": false,
+    "edge_targets": "all",
+    "anchor_clock": "aligned",
+    "edge_objective": "bce",
+    "embedding_loss": "mse",
+    "consistency_weight": 0.0,
+    "supervised_weight": 0.0,
+    "rl_group": 8,
+    "rl_entropy": 0.01,
+    "rl_reward": "zsum",
+    "rl_text_weight": 0.5,
+    "locked_split": null,
+    "tag": "v7-transfer-citeseer-s3003-m0-u300"
+  },
+  "result": {
+    "evaluation": "development",
+    "arms": {
+      "independent_text": {
+        "metrics": {
+          "text": 5.17266321182251,
+          "edge": 0.6945084929466248,
+          "token_accuracy": 0.12760416977107525,
+          "edge_auc": 0.48220813137569934,
+          "conditioning_text": 0.0,
+          "conditioning_edge": 0.0,
+          "edge_ap": 0.523377599337635,
+          "edge_brier": 0.2506789416074753
+        },
+        "history": {
+          "curve": [
+            {
+              "step": 32,
+              "dev": {
+                "text": 6.099036812782288,
+                "edge": 0.6968095153570175,
+                "token_accuracy": 0.035156250931322575,
+                "edge_auc": 0.44146444179090744,
+                "conditioning_text": 0.0,
+                "conditioning_edge": 0.0
+              },
+              "score": 0.8795338121170482,
+              "gradients": {},
+              "tokens_sampled": 12288,
+              "edges_sampled": 0,
+              "unique_token_positions": 9517,
+              "unique_edges": 0,
+              "train": [
+                6.470592841506004,
+                null
+              ]
+            },
+            {
+              "step": 64,
+              "dev": {
+                "text": 5.996040225028992,
+                "edge": 0.6954038739204407,
+                "token_accuracy": 0.046875000931322575,
+                "edge_auc": 0.4673300447812521,
+                "conditioning_text": 0.0,
+                "conditioning_edge": 0.0
+              },
+              "score": 0.8646808141368018,
+              "gradients": {},
+              "tokens_sampled": 24576,
+              "edges_sampled": 0,
+              "unique_token_positions": 15174,
+              "unique_edges": 0,
+              "train": [
+                6.06269271671772,
+                null
+              ]
+            },
+            {
+              "step": 100,
+              "dev": {
+                "text": 5.750989317893982,
+                "edge": 0.695048600435257,
+                "token_accuracy": 0.0748697929084301,
+                "edge_auc": 0.4759125065839678,
+                "conditioning_text": 0.0,
+                "conditioning_edge": 0.0
+              },
+              "score": 0.8293423557652291,
+              "gradients": {},
+              "tokens_sampled": 38400,
+              "edges_sampled": 0,
+              "unique_token_positions": 18751,
+              "unique_edges": 0,
+              "train": [
+                5.8686755365795555,
+                null
+              ]
+            },
+            {
+              "step": 300,
+              "dev": {
+                "text": 5.17266321182251,
+                "edge": 0.6945084631443024,
+                "token_accuracy": 0.12760416977107525,
+                "edge_auc": 0.48220813137569934,
+                "conditioning_text": 0.0,
+                "conditioning_edge": 0.0
+              },
+              "score": 0.7459427337701934,
+              "gradients": {},
+              "tokens_sampled": 115200,
+              "edges_sampled": 0,
+              "unique_token_positions": 22976,
+              "unique_edges": 0,
+              "train": [
+                5.299535183906555,
+                null
+              ]
+            }
+          ],
+          "best_step": 300,
+          "initialization_hash": "911954296bddc1f4dcd70408f772e406b1d32797d93aad3bec57915be76e869a",
+          "checkpoint_hash": "a1cf429f1bc67f7fe63b8895710ede3f048203eb5c239f8233967c6794d73799",
+          "learned_gates": null,
+          "seconds": 3.4544270999977016,
+          "peak_cuda_bytes": 113105408
+        }
+      },
+      "independent_edge": {
+        "metrics": {
+          "text": 7.058725595474243,
+          "edge": 0.5836084485054016,
+          "token_accuracy": 0.0032552084303461015,
+          "edge_auc": 0.7728721520290244,
+          "conditioning_text": 0.0,
+          "conditioning_edge": 0.0,
+          "edge_ap": 0.7913604155716824,
+          "edge_brier": 0.1942477598786354
+        },
+        "history": {
+          "curve": [
+            {
+              "step": 32,
+              "dev": {
+                "text": 7.066923379898071,
+                "edge": 0.593427374958992,
+                "token_accuracy": 0.0032552084303461015,
+                "edge_auc": 0.7239009899189339,
+                "conditioning_text": 0.0,
+                "conditioning_edge": 0.0
+              },
+              "score": 0.8561347309810933,
+              "gradients": {},
+              "tokens_sampled": 0,
+              "edges_sampled": 9995,
+              "unique_token_positions": 0,
+              "unique_edges": 638,
+              "train": [
+                null,
+                0.6034588757902384
+              ]
+            },
+            {
+              "step": 64,
+              "dev": {
+                "text": 7.067744016647339,
+                "edge": 0.5881392359733582,
+                "token_accuracy": 0.003906250116415322,
+                "edge_auc": 0.7332605434816082,
+                "conditioning_text": 0.0,
+                "conditioning_edge": 0.0
+              },
+              "score": 0.8485055590909877,
+              "gradients": {},
+              "tokens_sampled": 0,
+              "edges_sampled": 19979,
+              "unique_token_positions": 0,
+              "unique_edges": 638,
+              "train": [
+                null,
+                0.5555325439199805
+              ]
+            },
+            {
+              "step": 100,
+              "dev": {
+                "text": 7.071141242980957,
+                "edge": 0.5871363580226898,
+                "token_accuracy": 0.003906250116415322,
+                "edge_auc": 0.7419529542880371,
+                "conditioning_text": 0.0,
+                "conditioning_edge": 0.0
+              },
+              "score": 0.8470587120449415,
+              "gradients": {},
+              "tokens_sampled": 0,
+              "edges_sampled": 31224,
+              "unique_token_positions": 0,
+              "unique_edges": 638,
+              "train": [
+                null,
+                0.5429742435614268
+              ]
+            },
+            {
+              "step": 300,
+              "dev": {
+                "text": 7.058725595474243,
+                "edge": 0.5836084485054016,
+                "token_accuracy": 0.0032552084303461015,
+                "edge_auc": 0.7728721520290244,
+                "conditioning_text": 0.0,
+                "conditioning_edge": 0.0
+              },
+              "score": 0.8419690144796449,
+              "gradients": {},
+              "tokens_sampled": 0,
+              "edges_sampled": 93502,
+              "unique_token_positions": 0,
+              "unique_edges": 638,
+              "train": [
+                null,
+                0.4964876130223274
+              ]
+            }
+          ],
+          "best_step": 300,
+          "initialization_hash": "911954296bddc1f4dcd70408f772e406b1d32797d93aad3bec57915be76e869a",
+          "checkpoint_hash": "e5cc775e95d65efac8c56b447f8d77992d4f8319f0eec70f70f7ca8927606a0d",
+          "learned_gates": null,
+          "seconds": 2.671769399999903,
+          "peak_cuda_bytes": 117140992
+        }
+      },
+      "conditional_text": {
+        "metrics": {
+          "text": 5.199150204658508,
+          "edge": 0.6919390112161636,
+          "token_accuracy": 0.1236979179084301,
+          "edge_auc": 0.588172109597416,
+          "conditioning_text": 0.009512782096862793,
+          "conditioning_edge": 0.0,
+          "edge_ap": 0.647527017815356,
+          "edge_brier": 0.2493964172899723
+        },
+        "history": {
+          "curve": [
+            {
+              "step": 32,
+              "dev": {
+                "text": 6.115493535995483,
+                "edge": 0.6816747486591339,
+                "token_accuracy": 0.035156250931322575,
+                "edge_auc": 0.5845298017256995,
+                "conditioning_text": -0.010918815270997584,
+                "conditioning_edge": 0.0
+              },
+              "score": 0.8819070138121622,
+              "gradients": {},
+              "tokens_sampled": 12288,
+              "edges_sampled": 0,
+              "unique_token_positions": 9517,
+              "unique_edges": 0,
+              "train": [
+                6.465645685791969,
+                null
+              ]
+            },
+            {
+              "step": 64,
+              "dev": {
+                "text": 6.0415438413619995,
+                "edge": 0.6836434006690979,
+                "token_accuracy": 0.0377604179084301,
+                "edge_auc": 0.5997357313628915,
+                "conditioning_text": -0.009921491262502968,
+                "conditioning_edge": 0.0
+              },
+              "score": 0.8712428288232198,
+              "gradients": {},
+              "tokens_sampled": 24576,
+              "edges_sampled": 0,
+              "unique_token_positions": 15174,
+              "unique_edges": 0,
+              "train": [
+                6.088168308138847,
+                null
+              ]
+            },
+            {
+              "step": 100,
+              "dev": {
+                "text": 5.862812876701355,
+                "edge": 0.6873894929885864,
+                "token_accuracy": 0.0592447929084301,
+                "edge_auc": 0.6025938832575225,
+                "conditioning_text": -0.0005307969404384494,
+                "conditioning_edge": 0.0
+              },
+              "score": 0.8454682792481334,
+              "gradients": {},
+              "tokens_sampled": 38400,
+              "edges_sampled": 0,
+              "unique_token_positions": 18751,
+              "unique_edges": 0,
+              "train": [
+                5.953914509879218,
+                null
+              ]
+            },
+            {
+              "step": 300,
+              "dev": {
+                "text": 5.199150204658508,
+                "edge": 0.6919390112161636,
+                "token_accuracy": 0.1236979179084301,
+                "edge_auc": 0.588172109597416,
+                "conditioning_text": 0.009512778604403138,
+                "conditioning_edge": 0.0
+              },
+              "score": 0.7497623870196604,
+              "gradients": {},
+              "tokens_sampled": 115200,
+              "edges_sampled": 0,
+              "unique_token_positions": 22976,
+              "unique_edges": 0,
+              "train": [
+                5.354151163101196,
+                null
+              ]
+            }
+          ],
+          "best_step": 300,
+          "initialization_hash": "911954296bddc1f4dcd70408f772e406b1d32797d93aad3bec57915be76e869a",
+          "checkpoint_hash": "b10d821d752b41ff89a8a461a91efe27f0b1a3a3bcf3d6abcfe2642866621264",
+          "learned_gates": null,
+          "seconds": 2.3176906000007875,
+          "peak_cuda_bytes": 116450304
+        }
+      },
+      "conditional_edge": {
+        "metrics": {
+          "text": 7.0668652057647705,
+          "edge": 1.4536726474761963,
+          "token_accuracy": 0.0013020833721384406,
+          "edge_auc": 0.6627210323841466,
+          "conditioning_text": 0.0,
+          "conditioning_edge": -0.8748366236686707,
+          "edge_ap": 0.6886705345758253,
+          "edge_brier": 0.3011840432882309
+        },
+        "history": {
+          "curve": [
+            {
+              "step": 32,
+              "dev": {
+                "text": 7.0719228982925415,
+                "edge": 0.5926772803068161,
+                "token_accuracy": 0.0026041667442768812,
+                "edge_auc": 0.720672278301991,
+                "conditioning_text": 0.0,
+                "conditioning_edge": 0.0014157075966068078
+              },
+              "score": 0.8550525731462018,
+              "gradients": {},
+              "tokens_sampled": 0,
+              "edges_sampled": 9995,
+              "unique_token_positions": 0,
+              "unique_edges": 638,
+              "train": [
+                null,
+                0.6086320169270039
+              ]
+            },
+            {
+              "step": 64,
+              "dev": {
+                "text": 7.080240488052368,
+                "edge": 0.5888507217168808,
+                "token_accuracy": 0.0013020833721384406,
+                "edge_auc": 0.72895925383484,
+                "conditioning_text": 0.0,
+                "conditioning_edge": -0.0017152892651211005
+              },
+              "score": 0.849532016044831,
+              "gradients": {},
+              "tokens_sampled": 0,
+              "edges_sampled": 19979,
+              "unique_token_positions": 0,
+              "unique_edges": 638,
+              "train": [
+                null,
+                0.5571608021855354
+              ]
+            },
+            {
+              "step": 100,
+              "dev": {
+                "text": 7.065599799156189,
+                "edge": 0.5962436348199844,
+                "token_accuracy": 0.0026041667442768812,
+                "edge_auc": 0.7374002794510156,
+                "conditioning_text": 0.0,
+                "conditioning_edge": -0.007509436924010515
+              },
+              "score": 0.8601977351164016,
+              "gradients": {},
+              "tokens_sampled": 0,
+              "edges_sampled": 31224,
+              "unique_token_positions": 0,
+              "unique_edges": 638,
+              "train": [
+                null,
+                0.5449042783843147
+              ]
+            },
+            {
+              "step": 300,
+              "dev": {
+                "text": 7.0668652057647705,
+                "edge": 1.4536726474761963,
+                "token_accuracy": 0.0013020833721384406,
+                "edge_auc": 0.6627210323841466,
+                "conditioning_text": 0.0,
+                "conditioning_edge": -0.8748366236686707
+              },
+              "score": 2.097206319589839,
+              "gradients": {},
+              "tokens_sampled": 0,
+              "edges_sampled": 93502,
+              "unique_token_positions": 0,
+              "unique_edges": 638,
+              "train": [
+                null,
+                0.43841920122504235
+              ]
+            }
+          ],
+          "best_step": 64,
+          "initialization_hash": "911954296bddc1f4dcd70408f772e406b1d32797d93aad3bec57915be76e869a",
+          "checkpoint_hash": "0c110ce8ae7c70d9a54899123f68c33e359a9f109c9aec17e8c6828b1723898a",
+          "learned_gates": null,
+          "seconds": 2.5177064999988943,
+          "peak_cuda_bytes": 117140992
+        }
+      },
+      "shared_joint": {
+        "metrics": {
+          "text": 5.168885350227356,
+          "edge": 0.5848126411437988,
+          "token_accuracy": 0.12695313058793545,
+          "edge_auc": 0.7812690922676012,
+          "conditioning_text": 0.0,
+          "conditioning_edge": 0.0,
+          "edge_ap": 0.8014775372191285,
+          "edge_brier": 0.1929001733660698
+        },
+        "history": {
+          "curve": [
+            {
+              "step": 32,
+              "dev": {
+                "text": 6.0999516248703,
+                "edge": 0.5903482586145401,
+                "token_accuracy": 0.035156250931322575,
+                "edge_auc": 0.7262277124747445,
+                "conditioning_text": 0.0,
+                "conditioning_edge": 0.0
+              },
+              "score": 0.8656791205129768,
+              "gradients": {
+                "shared": {
+                  "text_norm": 0.46852269768714905,
+                  "text_zero_fraction": 0.5374900102615356,
+                  "text_nonfinite": 0,
+                  "edge_norm": 0.34285858273506165,
+                  "edge_zero_fraction": 0.8611045479774475,
+                  "edge_nonfinite": 0,
+                  "cosine": 0.002254425548017025
+                },
+                "text": {
+                  "text_norm": 0.10781966149806976,
+                  "text_zero_fraction": 0.825757622718811,
+                  "text_nonfinite": 0,
+                  "edge_norm": 0.0,
+                  "edge_zero_fraction": 1.0,
+                  "edge_nonfinite": 0,
+                  "cosine": 0.0
+                },
+                "structure": {
+                  "text_norm": 0.0,
+                  "text_zero_fraction": 1.0,
+                  "text_nonfinite": 0,
+                  "edge_norm": 0.23685699701309204,
+                  "edge_zero_fraction": 0.0,
+                  "edge_nonfinite": 0,
+                  "cosine": 0.0
+                },
+                "fusion_heads": {
+                  "text_norm": 0.4559478759765625,
+                  "text_zero_fraction": 0.2353222668170929,
+                  "text_nonfinite": 0,
+                  "edge_norm": 0.24789266288280487,
+                  "edge_zero_fraction": 0.8649271726608276,
+                  "edge_nonfinite": 0,
+                  "cosine": 0.006434204056859016
+                },
+                "text_encoder": {
+                  "text_norm": 0.10781966149806976,
+                  "text_zero_fraction": 0.825757622718811,
+                  "text_nonfinite": 0,
+                  "edge_norm": 0.0,
+                  "edge_zero_fraction": 1.0,
+                  "edge_nonfinite": 0,
+                  "cosine": 0.0,
+                  "update_norm": 0.15712557272937486,
+                  "relative_update": 0.0007081678525272919
+                },
+                "graph_encoder": {
+                  "text_norm": 0.0,
+                  "text_zero_fraction": 1.0,
+                  "text_nonfinite": 0,
+                  "edge_norm": 0.23685699701309204,
+                  "edge_zero_fraction": 0.0,
+                  "edge_nonfinite": 0,
+                  "cosine": 0.0,
+                  "update_norm": 0.06467390150953937,
+                  "relative_update": 0.00673816266699129
+                },
+                "fusion": {
+                  "text_norm": 0.0,
+                  "text_zero_fraction": 1.0,
+                  "text_nonfinite": 0,
+                  "edge_norm": 0.0,
+                  "edge_zero_fraction": 1.0,
+                  "edge_nonfinite": 0,
+                  "cosine": null,
+                  "update_norm": 0.00016833595073007356,
+                  "relative_update": 2.998097763829966e-05
+                },
+                "text_decoder": {
+                  "text_norm": 0.4333040714263916,
+                  "text_zero_fraction": 0.0,
+                  "text_nonfinite": 0,
+                  "edge_norm": 0.0,
+                  "edge_zero_fraction": 1.0,
+                  "edge_nonfinite": 0,
+                  "cosine": null,
+                  "update_norm": 0.20010913573557254,
+                  "relative_update": 0.009701559696724605
+                },
+                "edge_decoder": {
+                  "text_norm": 0.0,
+                  "text_zero_fraction": 1.0,
+                  "text_nonfinite": 0,
+                  "edge_norm": 0.21903935074806213,
+                  "edge_zero_fraction": 0.39666005969047546,
+                  "edge_nonfinite": 0,
+                  "cosine": null,
+                  "update_norm": 0.04688153772293416,
+                  "relative_update": 0.00790308875795348
+                },
+                "shared_adapter": {
+                  "text_norm": 0.141901433467865,
+                  "text_zero_fraction": 0.0,
+                  "text_nonfinite": 0,
+                  "edge_norm": 0.11607123911380768,
+                  "edge_zero_fraction": 0.0,
+                  "edge_nonfinite": 0,
+                  "cosine": 0.006434204056859016,
+                  "update_norm": 0.02863608044350168,
+                  "relative_update": 0.0288131376410714
+                }
+              },
+              "tokens_sampled": 12288,
+              "edges_sampled": 9995,
+              "unique_token_positions": 9517,
+              "unique_edges": 638,
+              "train": [
+                6.470575079321861,
+                0.601510132662952
+              ]
+            },
+            {
+              "step": 64,
+              "dev": {
+                "text": 5.995357155799866,
+                "edge": 0.593106672167778,
+                "token_accuracy": 0.044270834885537624,
+                "edge_auc": 0.7300871434472641,
+                "conditioning_text": 0.0,
+                "conditioning_edge": 0.0
+              },
+              "score": 0.8601271821529766,
+              "gradients": {
+                "shared": {
+                  "text_norm": 0.47199979424476624,
+                  "text_zero_fraction": 0.5367814302444458,
+                  "text_nonfinite": 0,
+                  "edge_norm": 0.46801209449768066,
+                  "edge_zero_fraction": 0.8611045479774475,
+                  "edge_nonfinite": 0,
+                  "cosine": -0.019020160660147667
+                },
+                "text": {
+                  "text_norm": 0.2107481062412262,
+                  "text_zero_fraction": 0.8240740895271301,
+                  "text_nonfinite": 0,
+                  "edge_norm": 0.0,
+                  "edge_zero_fraction": 1.0,
+                  "edge_nonfinite": 0,
+                  "cosine": null
+                },
+                "structure": {
+                  "text_norm": 0.0,
+                  "text_zero_fraction": 1.0,
+                  "text_nonfinite": 0,
+                  "edge_norm": 0.26577943563461304,
+                  "edge_zero_fraction": 0.0,
+                  "edge_nonfinite": 0,
+                  "cosine": null
+                },
+                "fusion_heads": {
+                  "text_norm": 0.4223376214504242,
+                  "text_zero_fraction": 0.2353222668170929,
+                  "text_nonfinite": 0,
+                  "edge_norm": 0.38522279262542725,
+                  "edge_zero_fraction": 0.8649271726608276,
+                  "edge_nonfinite": 0,
+                  "cosine": -0.019020160660147667
+                },
+                "text_encoder": {
+                  "text_norm": 0.2107481062412262,
+                  "text_zero_fraction": 0.8240740895271301,
+                  "text_nonfinite": 0,
+                  "edge_norm": 0.0,
+                  "edge_zero_fraction": 1.0,
+                  "edge_nonfinite": 0,
+                  "cosine": null,
+                  "update_norm": 0.19829924196990317,
+                  "relative_update": 0.0008937855723860151
+                },
+                "graph_encoder": {
+                  "text_norm": 0.0,
+                  "text_zero_fraction": 1.0,
+                  "text_nonfinite": 0,
+                  "edge_norm": 0.26577943563461304,
+                  "edge_zero_fraction": 0.0,
+                  "edge_nonfinite": 0,
+                  "cosine": null,
+                  "update_norm": 0.048510085796657776,
+                  "relative_update": 0.004997841031804212
+                },
+                "fusion": {
+                  "text_norm": 0.0,
+                  "text_zero_fraction": 1.0,
+                  "text_nonfinite": 0,
+                  "edge_norm": 0.0,
+                  "edge_zero_fraction": 1.0,
+                  "edge_nonfinite": 0,
+                  "cosine": null,
+                  "update_norm": 0.0001182441045786392,
+                  "relative_update": 2.1077175072700516e-05
+                },
+                "text_decoder": {
+                  "text_norm": 0.3801688551902771,
+                  "text_zero_fraction": 0.0,
+                  "text_nonfinite": 0,
+                  "edge_norm": 0.0,
+                  "edge_zero_fraction": 1.0,
+                  "edge_nonfinite": 0,
+                  "cosine": null,
+                  "update_norm": 0.1623964923866703,
+                  "relative_update": 0.007751794828143506
+                },
+                "edge_decoder": {
+                  "text_norm": 0.0,
+                  "text_zero_fraction": 1.0,
+                  "text_nonfinite": 0,
+                  "edge_norm": 0.3498224914073944,
+                  "edge_zero_fraction": 0.39666005969047546,
+                  "edge_nonfinite": 0,
+                  "cosine": null,
+                  "update_norm": 0.04433191045996719,
+                  "relative_update": 0.007317895216468755
+                },
+                "shared_adapter": {
+                  "text_norm": 0.18395839631557465,
+                  "text_zero_fraction": 0.0,
+                  "text_nonfinite": 0,
+                  "edge_norm": 0.16130979359149933,
+                  "edge_zero_fraction": 0.0,
+                  "edge_nonfinite": 0,
+                  "cosine": -0.019020160660147667,
+                  "update_norm": 0.02990618236820851,
+                  "relative_update": 0.028433575240447227
+                }
+              },
+              "tokens_sampled": 24576,
+              "edges_sampled": 19979,
+              "unique_token_positions": 15174,
+              "unique_edges": 638,
+              "train": [
+                6.062397599220276,
+                0.5549099538475275
+              ]
+            },
+            {
+              "step": 100,
+              "dev": {
+                "text": 5.748626947402954,
+                "edge": 0.5898228883743286,
+                "token_accuracy": 0.07031250186264515,
+                "edge_auc": 0.7376223227976253,
+                "conditioning_text": 0.0,
+                "conditioning_edge": 0.0
+              },
+              "score": 0.8399681187934389,
+              "gradients": {
+                "shared": {
+                  "text_norm": 0.7184130549430847,
+                  "text_zero_fraction": 0.5360727906227112,
+                  "text_nonfinite": 0,
+                  "edge_norm": 0.20146213471889496,
+                  "edge_zero_fraction": 0.8611045479774475,
+                  "edge_nonfinite": 0,
+                  "cosine": -0.009640464559197426
+                },
+                "text": {
+                  "text_norm": 0.4715084433555603,
+                  "text_zero_fraction": 0.822390615940094,
+                  "text_nonfinite": 0,
+                  "edge_norm": 0.0,
+                  "edge_zero_fraction": 1.0,
+                  "edge_nonfinite": 0,
+                  "cosine": 0.0
+                },
+                "structure": {
+                  "text_norm": 0.0,
+                  "text_zero_fraction": 1.0,
+                  "text_nonfinite": 0,
+                  "edge_norm": 0.11282972246408463,
+                  "edge_zero_fraction": 0.0,
+                  "edge_nonfinite": 0,
+                  "cosine": 0.0
+                },
+                "fusion_heads": {
+                  "text_norm": 0.5420304536819458,
+                  "text_zero_fraction": 0.2353222668170929,
+                  "text_nonfinite": 0,
+                  "edge_norm": 0.16690251231193542,
+                  "edge_zero_fraction": 0.8649271726608276,
+                  "edge_nonfinite": 0,
+                  "cosine": -0.03396064043045044
+                },
+                "text_encoder": {
+                  "text_norm": 0.4715084433555603,
+                  "text_zero_fraction": 0.822390615940094,
+                  "text_nonfinite": 0,
+                  "edge_norm": 0.0,
+                  "edge_zero_fraction": 1.0,
+                  "edge_nonfinite": 0,
+                  "cosine": 0.0,
+                  "update_norm": 0.26857558521328223,
+                  "relative_update": 0.001209994246984231
+                },
+                "graph_encoder": {
+                  "text_norm": 0.0,
+                  "text_zero_fraction": 1.0,
+                  "text_nonfinite": 0,
+                  "edge_norm": 0.11282972246408463,
+                  "edge_zero_fraction": 0.0,
+                  "edge_nonfinite": 0,
+                  "cosine": 0.0,
+                  "update_norm": 0.049600003583066064,
+                  "relative_update": 0.005029103369067333
+                },
+                "fusion": {
+                  "text_norm": 0.0,
+                  "text_zero_fraction": 1.0,
+                  "text_nonfinite": 0,
+                  "edge_norm": 0.0,
+                  "edge_zero_fraction": 1.0,
+                  "edge_nonfinite": 0,
+                  "cosine": null,
+                  "update_norm": 0.00016803372632491286,
+                  "relative_update": 2.9981406900345615e-05
+                },
+                "text_decoder": {
+                  "text_norm": 0.42077475786209106,
+                  "text_zero_fraction": 0.0,
+                  "text_nonfinite": 0,
+                  "edge_norm": 0.0,
+                  "edge_zero_fraction": 1.0,
+                  "edge_nonfinite": 0,
+                  "cosine": null,
+                  "update_norm": 0.18590161449750056,
+                  "relative_update": 0.008602886651518284
+                },
+                "edge_decoder": {
+                  "text_norm": 0.0,
+                  "text_zero_fraction": 1.0,
+                  "text_nonfinite": 0,
+                  "edge_norm": 0.15481163561344147,
+                  "edge_zero_fraction": 0.39666005969047546,
+                  "edge_nonfinite": 0,
+                  "cosine": null,
+                  "update_norm": 0.057318495563399526,
+                  "relative_update": 0.009108192362928867
+                },
+                "shared_adapter": {
+                  "text_norm": 0.3416805863380432,
+                  "text_zero_fraction": 0.0,
+                  "text_nonfinite": 0,
+                  "edge_norm": 0.062368325889110565,
+                  "edge_zero_fraction": 0.0,
+                  "edge_nonfinite": 0,
+                  "cosine": -0.03396064043045044,
+                  "update_norm": 0.040488106335723556,
+                  "relative_update": 0.030407962277537195
+                }
+              },
+              "tokens_sampled": 38400,
+              "edges_sampled": 31224,
+              "unique_token_positions": 18751,
+              "unique_edges": 638,
+              "train": [
+                5.869878305329217,
+                0.5463752051194509
+              ]
+            },
+            {
+              "step": 300,
+              "dev": {
+                "text": 5.168885350227356,
+                "edge": 0.5848126411437988,
+                "token_accuracy": 0.12695313058793545,
+                "edge_auc": 0.7812690922676012,
+                "conditioning_text": 0.0,
+                "conditioning_edge": 0.0
+              },
+              "score": 0.7945521153549031,
+              "gradients": {
+                "shared": {
+                  "text_norm": 1.1229069232940674,
+                  "text_zero_fraction": 0.5357185006141663,
+                  "text_nonfinite": 0,
+                  "edge_norm": 0.30714383721351624,
+                  "edge_zero_fraction": 0.8611045479774475,
+                  "edge_nonfinite": 0,
+                  "cosine": 0.02473982609808445
+                },
+                "text": {
+                  "text_norm": 0.8171772956848145,
+                  "text_zero_fraction": 0.8215488791465759,
+                  "text_nonfinite": 0,
+                  "edge_norm": 0.0,
+                  "edge_zero_fraction": 1.0,
+                  "edge_nonfinite": 0,
+                  "cosine": null
+                },
+                "structure": {
+                  "text_norm": 0.0,
+                  "text_zero_fraction": 1.0,
+                  "text_nonfinite": 0,
+                  "edge_norm": 0.148210808634758,
+                  "edge_zero_fraction": 0.0,
+                  "edge_nonfinite": 0,
+                  "cosine": null
+                },
+                "fusion_heads": {
+                  "text_norm": 0.7701566219329834,
+                  "text_zero_fraction": 0.2353222668170929,
+                  "text_nonfinite": 0,
+                  "edge_norm": 0.26901838183403015,
+                  "edge_zero_fraction": 0.8649271726608276,
+                  "edge_nonfinite": 0,
+                  "cosine": 0.02473982609808445
+                },
+                "text_encoder": {
+                  "text_norm": 0.8171772956848145,
+                  "text_zero_fraction": 0.8215488791465759,
+                  "text_nonfinite": 0,
+                  "edge_norm": 0.0,
+                  "edge_zero_fraction": 1.0,
+                  "edge_nonfinite": 0,
+                  "cosine": null,
+                  "update_norm": 0.22902995990501743,
+                  "relative_update": 0.0010313611553953196
+                },
+                "graph_encoder": {
+                  "text_norm": 0.0,
+                  "text_zero_fraction": 1.0,
+                  "text_nonfinite": 0,
+                  "edge_norm": 0.148210808634758,
+                  "edge_zero_fraction": 0.0,
+                  "edge_nonfinite": 0,
+                  "cosine": null,
+                  "update_norm": 0.055601299518267776,
+                  "relative_update": 0.0049992154460682565
+                },
+                "fusion": {
+                  "text_norm": 0.0,
+                  "text_zero_fraction": 1.0,
+                  "text_nonfinite": 0,
+                  "edge_norm": 0.0,
+                  "edge_zero_fraction": 1.0,
+                  "edge_nonfinite": 0,
+                  "cosine": null,
+                  "update_norm": 0.00011740934971026541,
+                  "relative_update": 2.1062918543737487e-05
+                },
+                "text_decoder": {
+                  "text_norm": 0.4715370833873749,
+                  "text_zero_fraction": 0.0,
+                  "text_nonfinite": 0,
+                  "edge_norm": 0.0,
+                  "edge_zero_fraction": 1.0,
+                  "edge_nonfinite": 0,
+                  "cosine": null,
+                  "update_norm": 0.1708486464570356,
+                  "relative_update": 0.006290237890202996
+                },
+                "edge_decoder": {
+                  "text_norm": 0.0,
+                  "text_zero_fraction": 1.0,
+                  "text_nonfinite": 0,
+                  "edge_norm": 0.2356751263141632,
+                  "edge_zero_fraction": 0.39666005969047546,
+                  "edge_nonfinite": 0,
+                  "cosine": null,
+                  "update_norm": 0.051450044559392456,
+                  "relative_update": 0.0064421196026652715
+                },
+                "shared_adapter": {
+                  "text_norm": 0.6089286208152771,
+                  "text_zero_fraction": 0.0,
+                  "text_nonfinite": 0,
+                  "edge_norm": 0.12972328066825867,
+                  "edge_zero_fraction": 0.0,
+                  "edge_nonfinite": 0,
+                  "cosine": 0.02473982609808445,
+                  "update_norm": 0.03480438472046681,
+                  "relative_update": 0.016397834976377368
+                }
+              },
+              "tokens_sampled": 115200,
+              "edges_sampled": 93502,
+              "unique_token_positions": 22976,
+              "unique_edges": 638,
+              "train": [
+                5.295734040737152,
+                0.4982831634581089
+              ]
+            }
+          ],
+          "best_step": 300,
+          "initialization_hash": "911954296bddc1f4dcd70408f772e406b1d32797d93aad3bec57915be76e869a",
+          "checkpoint_hash": "51b01a214ae9228059f486489c8e13f465f5ce8e9ae8e7632c05038ddc88c4de",
+          "learned_gates": null,
+          "seconds": 2.9212697000002663,
+          "peak_cuda_bytes": 138799616
+        }
+      },
+      "full_joint": {
+        "metrics": {
+          "text": 5.203922390937805,
+          "edge": 0.5982378423213959,
+          "token_accuracy": 0.12304687686264515,
+          "edge_auc": 0.7566644431700706,
+          "conditioning_text": -0.0035577391972765326,
+          "conditioning_edge": -0.01933385757729411,
+          "edge_ap": 0.7813091294860953,
+          "edge_brier": 0.20370488613843918
+        },
+        "history": {
+          "curve": [
+            {
+              "step": 32,
+              "dev": {
+                "text": 6.112935304641724,
+                "edge": 0.5962357968091965,
+                "token_accuracy": 0.037109375931322575,
+                "edge_auc": 0.718714130056515,
+                "conditioning_text": -0.008684764965437353,
+                "conditioning_edge": 0.006099873571656644
+              },
+              "score": 0.8708622610007839,
+              "gradients": {
+                "shared": {
+                  "text_norm": 0.45702752470970154,
+                  "text_zero_fraction": 0.4503306746482849,
+                  "text_nonfinite": 0,
+                  "edge_norm": 0.40699630975723267,
+                  "edge_zero_fraction": 0.6272624135017395,
+                  "edge_nonfinite": 0,
+                  "cosine": 0.015284014865756035
+                },
+                "text": {
+                  "text_norm": 0.07490268349647522,
+                  "text_zero_fraction": 0.825757622718811,
+                  "text_nonfinite": 0,
+                  "edge_norm": 0.030512360855937004,
+                  "edge_zero_fraction": 0.5252525210380554,
+                  "edge_nonfinite": 0,
+                  "cosine": -0.2365267127752304
+                },
+                "structure": {
+                  "text_norm": 0.04999331757426262,
+                  "text_zero_fraction": 0.0,
+                  "text_nonfinite": 0,
+                  "edge_norm": 0.24398013949394226,
+                  "edge_zero_fraction": 0.0,
+                  "edge_nonfinite": 0,
+                  "cosine": 0.22033265233039856
+                },
+                "fusion_heads": {
+                  "text_norm": 0.44806742668151855,
+                  "text_zero_fraction": 0.20190578699111938,
+                  "text_nonfinite": 0,
+                  "edge_norm": 0.3243280351161957,
+                  "edge_zero_fraction": 0.7980942130088806,
+                  "edge_nonfinite": 0,
+                  "cosine": -0.09720440208911896
+                },
+                "text_encoder": {
+                  "text_norm": 0.07490268349647522,
+                  "text_zero_fraction": 0.825757622718811,
+                  "text_nonfinite": 0,
+                  "edge_norm": 0.030512360855937004,
+                  "edge_zero_fraction": 0.5252525210380554,
+                  "edge_nonfinite": 0,
+                  "cosine": -0.2365267127752304,
+                  "update_norm": 0.16737182489943747,
+                  "relative_update": 0.0007542999647533467
+                },
+                "graph_encoder": {
+                  "text_norm": 0.04999331757426262,
+                  "text_zero_fraction": 0.0,
+                  "text_nonfinite": 0,
+                  "edge_norm": 0.24398013949394226,
+                  "edge_zero_fraction": 0.0,
+                  "edge_nonfinite": 0,
+                  "cosine": 0.22033265233039856,
+                  "update_norm": 0.061506472036678035,
+                  "relative_update": 0.006439473116807597
+                },
+                "fusion": {
+                  "text_norm": 0.08400671184062958,
+                  "text_zero_fraction": 0.5,
+                  "text_nonfinite": 0,
+                  "edge_norm": 0.07011140137910843,
+                  "edge_zero_fraction": 0.5,
+                  "edge_nonfinite": 0,
+                  "cosine": null,
+                  "update_norm": 0.037817774731210285,
+                  "relative_update": 0.006639681963810615
+                },
+                "text_decoder": {
+                  "text_norm": 0.42538920044898987,
+                  "text_zero_fraction": 0.0,
+                  "text_nonfinite": 0,
+                  "edge_norm": 0.0,
+                  "edge_zero_fraction": 1.0,
+                  "edge_nonfinite": 0,
+                  "cosine": null,
+                  "update_norm": 0.19376244977845827,
+                  "relative_update": 0.009417692007974815
+                },
+                "edge_decoder": {
+                  "text_norm": 0.0,
+                  "text_zero_fraction": 1.0,
+                  "text_nonfinite": 0,
+                  "edge_norm": 0.28461548686027527,
+                  "edge_zero_fraction": 0.19833002984523773,
+                  "edge_nonfinite": 0,
+                  "cosine": null,
+                  "update_norm": 0.04748098312859434,
+                  "relative_update": 0.00788361917061032
+                },
+                "shared_adapter": {
+                  "text_norm": 0.11292173713445663,
+                  "text_zero_fraction": 0.0,
+                  "text_nonfinite": 0,
+                  "edge_norm": 0.13880595564842224,
+                  "edge_zero_fraction": 0.0,
+                  "edge_nonfinite": 0,
+                  "cosine": -0.09720440208911896,
+                  "update_norm": 0.025085401651007852,
+                  "relative_update": 0.025516327335820595
+                }
+              },
+              "tokens_sampled": 12288,
+              "edges_sampled": 9995,
+              "unique_token_positions": 9517,
+              "unique_edges": 638,
+              "train": [
+                6.464985862374306,
+                0.6112807765603065
+              ]
+            },
+            {
+              "step": 64,
+              "dev": {
+                "text": 6.038880109786987,
+                "edge": 0.5852806717157364,
+                "token_accuracy": 0.041015625931322575,
+                "edge_auc": 0.7358123120026859,
+                "conditioning_text": -0.013167856726795435,
+                "conditioning_edge": -0.001115553139243275
+              },
+              "score": 0.8576201091622035,
+              "gradients": {
+                "shared": {
+                  "text_norm": 0.4256289601325989,
+                  "text_zero_fraction": 0.5367814302444458,
+                  "text_nonfinite": 0,
+                  "edge_norm": 0.04690435901284218,
+                  "edge_zero_fraction": 0.8611045479774475,
+                  "edge_nonfinite": 0,
+                  "cosine": -0.04431625455617905
+                },
+                "text": {
+                  "text_norm": 0.13941381871700287,
+                  "text_zero_fraction": 0.8240740895271301,
+                  "text_nonfinite": 0,
+                  "edge_norm": 0.0,
+                  "edge_zero_fraction": 1.0,
+                  "edge_nonfinite": 0,
+                  "cosine": null
+                },
+                "structure": {
+                  "text_norm": 0.0,
+                  "text_zero_fraction": 1.0,
+                  "text_nonfinite": 0,
+                  "edge_norm": 0.02239230088889599,
+                  "edge_zero_fraction": 0.0,
+                  "edge_nonfinite": 0,
+                  "cosine": null
+                },
+                "fusion_heads": {
+                  "text_norm": 0.4021489918231964,
+                  "text_zero_fraction": 0.2353222668170929,
+                  "text_nonfinite": 0,
+                  "edge_norm": 0.041214119642972946,
+                  "edge_zero_fraction": 0.8649271726608276,
+                  "edge_nonfinite": 0,
+                  "cosine": -0.04431625455617905
+                },
+                "text_encoder": {
+                  "text_norm": 0.13941381871700287,
+                  "text_zero_fraction": 0.8240740895271301,
+                  "text_nonfinite": 0,
+                  "edge_norm": 0.0,
+                  "edge_zero_fraction": 1.0,
+                  "edge_nonfinite": 0,
+                  "cosine": null,
+                  "update_norm": 0.19253521574745872,
+                  "relative_update": 0.0008678124226158067
+                },
+                "graph_encoder": {
+                  "text_norm": 0.0,
+                  "text_zero_fraction": 1.0,
+                  "text_nonfinite": 0,
+                  "edge_norm": 0.02239230088889599,
+                  "edge_zero_fraction": 0.0,
+                  "edge_nonfinite": 0,
+                  "cosine": null,
+                  "update_norm": 0.034888903381068856,
+                  "relative_update": 0.0036131341183507338
+                },
+                "fusion": {
+                  "text_norm": 0.0,
+                  "text_zero_fraction": 1.0,
+                  "text_nonfinite": 0,
+                  "edge_norm": 0.0,
+                  "edge_zero_fraction": 1.0,
+                  "edge_nonfinite": 0,
+                  "cosine": null,
+                  "update_norm": 0.022616509769593094,
+                  "relative_update": 0.003961498997455443
+                },
+                "text_decoder": {
+                  "text_norm": 0.37172412872314453,
+                  "text_zero_fraction": 0.0,
+                  "text_nonfinite": 0,
+                  "edge_norm": 0.0,
+                  "edge_zero_fraction": 1.0,
+                  "edge_nonfinite": 0,
+                  "cosine": null,
+                  "update_norm": 0.14401554805394948,
+                  "relative_update": 0.006924926512135938
+                },
+                "edge_decoder": {
+                  "text_norm": 0.0,
+                  "text_zero_fraction": 1.0,
+                  "text_nonfinite": 0,
+                  "edge_norm": 0.0370774082839489,
+                  "edge_zero_fraction": 0.39666005969047546,
+                  "edge_nonfinite": 0,
+                  "cosine": null,
+                  "update_norm": 0.03696638230678774,
+                  "relative_update": 0.0059942121808359995
+                },
+                "shared_adapter": {
+                  "text_norm": 0.15344378352165222,
+                  "text_zero_fraction": 0.0,
+                  "text_nonfinite": 0,
+                  "edge_norm": 0.017996376380324364,
+                  "edge_zero_fraction": 0.0,
+                  "edge_nonfinite": 0,
+                  "cosine": -0.04431625455617905,
+                  "update_norm": 0.02529091697825054,
+                  "relative_update": 0.023010125659870147
+                }
+              },
+              "tokens_sampled": 24576,
+              "edges_sampled": 19979,
+              "unique_token_positions": 15174,
+              "unique_edges": 638,
+              "train": [
+                6.083831757307053,
+                0.5588647667318583
+              ]
+            },
+            {
+              "step": 100,
+              "dev": {
+                "text": 5.8682615756988525,
+                "edge": 0.5869794636964798,
+                "token_accuracy": 0.0618489608168602,
+                "edge_auc": 0.7411982722544684,
+                "conditioning_text": -0.009033052017912269,
+                "conditioning_edge": -0.0037379055174824316
+              },
+              "score": 0.8465431950530428,
+              "gradients": {
+                "shared": {
+                  "text_norm": 0.5508085489273071,
+                  "text_zero_fraction": 0.44891345500946045,
+                  "text_nonfinite": 0,
+                  "edge_norm": 0.16924072802066803,
+                  "edge_zero_fraction": 0.6137987375259399,
+                  "edge_nonfinite": 0,
+                  "cosine": 0.08248019218444824
+                },
+                "text": {
+                  "text_norm": 0.22916613519191742,
+                  "text_zero_fraction": 0.822390615940094,
+                  "text_nonfinite": 0,
+                  "edge_norm": 0.009767129085958004,
+                  "edge_zero_fraction": 0.4932660162448883,
+                  "edge_nonfinite": 0,
+                  "cosine": -0.16927841305732727
+                },
+                "structure": {
+                  "text_norm": 0.13689079880714417,
+                  "text_zero_fraction": 0.0,
+                  "text_nonfinite": 0,
+                  "edge_norm": 0.1243232861161232,
+                  "edge_zero_fraction": 0.0,
+                  "edge_nonfinite": 0,
+                  "cosine": 0.3625902235507965
+                },
+                "fusion_heads": {
+                  "text_norm": 0.481802761554718,
+                  "text_zero_fraction": 0.20190578699111938,
+                  "text_nonfinite": 0,
+                  "edge_norm": 0.11441480368375778,
+                  "edge_zero_fraction": 0.7980942130088806,
+                  "edge_nonfinite": 0,
+                  "cosine": -0.11990039050579071
+                },
+                "text_encoder": {
+                  "text_norm": 0.22916613519191742,
+                  "text_zero_fraction": 0.822390615940094,
+                  "text_nonfinite": 0,
+                  "edge_norm": 0.009767129085958004,
+                  "edge_zero_fraction": 0.4932660162448883,
+                  "edge_nonfinite": 0,
+                  "cosine": -0.16927841305732727,
+                  "update_norm": 0.26642720502310685,
+                  "relative_update": 0.0012001120683224956
+                },
+                "graph_encoder": {
+                  "text_norm": 0.13689079880714417,
+                  "text_zero_fraction": 0.0,
+                  "text_nonfinite": 0,
+                  "edge_norm": 0.1243232861161232,
+                  "edge_zero_fraction": 0.0,
+                  "edge_nonfinite": 0,
+                  "cosine": 0.3625902235507965,
+                  "update_norm": 0.058164492457068846,
+                  "relative_update": 0.0059606139380850715
+                },
+                "fusion": {
+                  "text_norm": 0.15902842581272125,
+                  "text_zero_fraction": 0.5,
+                  "text_nonfinite": 0,
+                  "edge_norm": 0.015116238966584206,
+                  "edge_zero_fraction": 0.5,
+                  "edge_nonfinite": 0,
+                  "cosine": null,
+                  "update_norm": 0.039672673665161355,
+                  "relative_update": 0.00699058879294361
+                },
+                "text_decoder": {
+                  "text_norm": 0.3833266794681549,
+                  "text_zero_fraction": 0.0,
+                  "text_nonfinite": 0,
+                  "edge_norm": 0.0,
+                  "edge_zero_fraction": 1.0,
+                  "edge_nonfinite": 0,
+                  "cosine": null,
+                  "update_norm": 0.17577134653346765,
+                  "relative_update": 0.008262978962573157
+                },
+                "edge_decoder": {
+                  "text_norm": 0.0,
+                  "text_zero_fraction": 1.0,
+                  "text_nonfinite": 0,
+                  "edge_norm": 0.09771967679262161,
+                  "edge_zero_fraction": 0.19833002984523773,
+                  "edge_nonfinite": 0,
+                  "cosine": null,
+                  "update_norm": 0.055470154875490445,
+                  "relative_update": 0.0086620248206924
+                },
+                "shared_adapter": {
+                  "text_norm": 0.24475398659706116,
+                  "text_zero_fraction": 0.0,
+                  "text_nonfinite": 0,
+                  "edge_norm": 0.05755963549017906,
+                  "edge_zero_fraction": 0.0,
+                  "edge_nonfinite": 0,
+                  "cosine": -0.11990039050579071,
+                  "update_norm": 0.03736133431278983,
+                  "relative_update": 0.02872429934602388
+                }
+              },
+              "tokens_sampled": 38400,
+              "edges_sampled": 31224,
+              "unique_token_positions": 18751,
+              "unique_edges": 638,
+              "train": [
+                5.949365099271138,
+                0.5476676209105386
+              ]
+            },
+            {
+              "step": 300,
+              "dev": {
+                "text": 5.203922390937805,
+                "edge": 0.5982378423213959,
+                "token_accuracy": 0.12304687686264515,
+                "edge_auc": 0.7566644431700706,
+                "conditioning_text": -0.003557737567462027,
+                "conditioning_edge": -0.019333858275786042
+              },
+              "score": 0.8067626729541517,
+              "gradients": {
+                "shared": {
+                  "text_norm": 1.2156758308410645,
+                  "text_zero_fraction": 0.5357185006141663,
+                  "text_nonfinite": 0,
+                  "edge_norm": 0.3247433304786682,
+                  "edge_zero_fraction": 0.8611045479774475,
+                  "edge_nonfinite": 0,
+                  "cosine": 0.06990247219800949
+                },
+                "text": {
+                  "text_norm": 0.9145146608352661,
+                  "text_zero_fraction": 0.8215488791465759,
+                  "text_nonfinite": 0,
+                  "edge_norm": 0.0,
+                  "edge_zero_fraction": 1.0,
+                  "edge_nonfinite": 0,
+                  "cosine": null
+                },
+                "structure": {
+                  "text_norm": 0.0,
+                  "text_zero_fraction": 1.0,
+                  "text_nonfinite": 0,
+                  "edge_norm": 0.23583662509918213,
+                  "edge_zero_fraction": 0.0,
+                  "edge_nonfinite": 0,
+                  "cosine": null
+                },
+                "fusion_heads": {
+                  "text_norm": 0.8009560108184814,
+                  "text_zero_fraction": 0.2353222668170929,
+                  "text_nonfinite": 0,
+                  "edge_norm": 0.2232472151517868,
+                  "edge_zero_fraction": 0.8649271726608276,
+                  "edge_nonfinite": 0,
+                  "cosine": 0.06990247219800949
+                },
+                "text_encoder": {
+                  "text_norm": 0.9145146608352661,
+                  "text_zero_fraction": 0.8215488791465759,
+                  "text_nonfinite": 0,
+                  "edge_norm": 0.0,
+                  "edge_zero_fraction": 1.0,
+                  "edge_nonfinite": 0,
+                  "cosine": null,
+                  "update_norm": 0.2361019052458838,
+                  "relative_update": 0.0010592652981705997
+                },
+                "graph_encoder": {
+                  "text_norm": 0.0,
+                  "text_zero_fraction": 1.0,
+                  "text_nonfinite": 0,
+                  "edge_norm": 0.23583662509918213,
+                  "edge_zero_fraction": 0.0,
+                  "edge_nonfinite": 0,
+                  "cosine": null,
+                  "update_norm": 0.055712746211534686,
+                  "relative_update": 0.005367938185091965
+                },
+                "fusion": {
+                  "text_norm": 0.0,
+                  "text_zero_fraction": 1.0,
+                  "text_nonfinite": 0,
+                  "edge_norm": 0.0,
+                  "edge_zero_fraction": 1.0,
+                  "edge_nonfinite": 0,
+                  "cosine": null,
+                  "update_norm": 0.01677867088686537,
+                  "relative_update": 0.002797843576514868
+                },
+                "text_decoder": {
+                  "text_norm": 0.4886418581008911,
+                  "text_zero_fraction": 0.0,
+                  "text_nonfinite": 0,
+                  "edge_norm": 0.0,
+                  "edge_zero_fraction": 1.0,
+                  "edge_nonfinite": 0,
+                  "cosine": null,
+                  "update_norm": 0.17474137073362886,
+                  "relative_update": 0.006484257078514458
+                },
+                "edge_decoder": {
+                  "text_norm": 0.0,
+                  "text_zero_fraction": 1.0,
+                  "text_nonfinite": 0,
+                  "edge_norm": 0.17553655803203583,
+                  "edge_zero_fraction": 0.39666005969047546,
+                  "edge_nonfinite": 0,
+                  "cosine": null,
+                  "update_norm": 0.050003288084607016,
+                  "relative_update": 0.005453827907796041
+                },
+                "shared_adapter": {
+                  "text_norm": 0.634633481502533,
+                  "text_zero_fraction": 0.0,
+                  "text_nonfinite": 0,
+                  "edge_norm": 0.13793562352657318,
+                  "edge_zero_fraction": 0.0,
+                  "edge_nonfinite": 0,
+                  "cosine": 0.06990247219800949,
+                  "update_norm": 0.03642396161696574,
+                  "relative_update": 0.016278491004412816
+                }
+              },
+              "tokens_sampled": 115200,
+              "edges_sampled": 93502,
+              "unique_token_positions": 22976,
+              "unique_edges": 638,
+              "train": [
+                5.3510795545578,
+                0.5043216878175736
+              ]
+            }
+          ],
+          "best_step": 300,
+          "initialization_hash": "911954296bddc1f4dcd70408f772e406b1d32797d93aad3bec57915be76e869a",
+          "checkpoint_hash": "1e2a4ecc208fd3c4e690d7d587af102407f24a6b11e06c94e3cb445dba29533b",
+          "learned_gates": null,
+          "seconds": 2.8573528999986593,
+          "peak_cuda_bytes": 138799616
+        }
+      }
+    },
+    "contrasts": {
+      "text": {
+        "conditioning_gain": -0.026486992835998535,
+        "shared_training_gain": 0.0037778615951538086,
+        "total_gain": -0.03125917911529541,
+        "interaction_gain": -0.008550047874450684
+      },
+      "edge": {
+        "conditioning_gain": -0.8700641989707947,
+        "shared_training_gain": -0.0012041926383972168,
+        "total_gain": -0.014629393815994263,
+        "interaction_gain": 0.8566389977931976
+      }
+    },
+    "split_audit": {
+      "reference_edges": 4225,
+      "warm_nodes": 3027,
+      "split_hash": "6499e37d9cf42f82b0050e7a0a73e573e8e60c2fcc7b9f95a1e7f690bbd368ce",
+      "base_edges": 2238,
+      "positive_counts": [
+        319,
+        319,
+        319
+      ],
+      "omitted_positive_edges": 14,
+      "legacy_false_negatives": {
+        "val_neg": 0,
+        "test_neg": 0,
+        "cold_neg": 0
+      },
+      "legacy_duplicates": {
+        "val_neg": 0,
+        "test_neg": 0,
+        "cold_neg": 1
+      },
+      "legacy_validation_test_overlap": 0
+    }
+  },
+  "seconds": 21.28126490000068,
+  "environment": {
+    "code_sha256": "1a91bd470878e76d58027657771f2d44a98821c372f704ed52389fb2cb773e2b",
+    "git_commit": "5bbb51027368e2c549615ff91a2c292b3c95d76c",
+    "python": "3.13.5",
+    "torch": "2.7.1+cu128",
+    "cuda": "12.8",
+    "gpu": "NVIDIA GeForce RTX 5070"
+  },
+  "inputs": {
+    "protocol_revision": 1,
+    "raw_data_hash": "bce7cc76def4a43dd8a3abc03a10791c782ffe498bfb4f66b7f0dfe59af0f672",
+    "processed_data_hash": "673a76ac732ef4ec21afc216112e6e49bd7f2bba1448efd42ceb7e2e1475b310"
+  }
+}

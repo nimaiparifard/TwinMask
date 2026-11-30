@@ -17,6 +17,7 @@ from twinmask.data import ROOT
 DEFAULT_MODELS = Path(r"D:\Python Project\local_models")
 AUDIT = Path(ROOT, "results", "scientific_audit")
 PAPER_DATASETS = ("cora", "citeseer", "pubmed")
+FULL_DATASETS = (*PAPER_DATASETS, "wikics")
 
 
 def jobs(group, models, datasets=PAPER_DATASETS, pilot=False):
@@ -67,6 +68,15 @@ def jobs(group, models, datasets=PAPER_DATASETS, pilot=False):
                     for scale in ("raw", "chance"):
                         yield v6(f"paper-{dataset}-s{split}-m{seed}-v6-{scale}", "--dataset", dataset,
                                  "--split-seed", split, "--seed", seed, "--loss-scale", scale)
+    elif group == "transfer":
+        for dataset in datasets:
+            for split in ((3001,) if pilot else (3001, 3003)):
+                for seed in ((0,) if pilot else (0, 1, 2)):
+                    tag = f"v7-transfer-{dataset}-s{split}-m{seed}-u300"
+                    if split == 3003:
+                        tag += "-development-pool"
+                    yield v6(tag, "--variant", "transfer_factorial", "--dataset", dataset,
+                             "--split-seed", split, "--seed", seed)
     elif group == "baseline":
         yield job("baseline-correctness", "correctness")
         yield job("baseline-truncation", "cache")
@@ -148,7 +158,7 @@ def jobs(group, models, datasets=PAPER_DATASETS, pilot=False):
             yield phase1(f"long-phase1-{variant}", "--variant", variant, "--updates", 3000, "--val-every", 100)
     elif group == "diagnostics":
         yield job("clock-and-gold-feedback", "rollout", "--batch", 4, "--val-cap", 16)
-        for dataset in ("cora", "citeseer", "pubmed"):
+        for dataset in datasets:
             for seed in (0, 1, 2):
                 for topology in ("train", "full"):
                     yield job(f"cf-{dataset}-{seed}-{topology}", "cf", "--dataset", dataset,
@@ -165,7 +175,7 @@ def jobs(group, models, datasets=PAPER_DATASETS, pilot=False):
                           "--rl-reward", reward, "--rl-text-weight", weight,
                           "--updates", 100, "--diffusion-steps", 8, "--lr", .003, "--val-cap", 32)
     elif group == "components":
-        for dataset in ("cora", "citeseer", "pubmed"):
+        for dataset in datasets:
             yield job(f"tsmi-{dataset}", "component", "--variant", "phase2", "--dataset", dataset)
             for arm in ("v1", "v2", "v3", "v4", "v41", "v5"):
                 yield job(f"{arm}-{dataset}", "component", "--variant", arm, "--dataset", dataset,
@@ -226,6 +236,19 @@ def jobs(group, models, datasets=PAPER_DATASETS, pilot=False):
                     for mode in ("random", "full"):
                         yield job(f"{mode}-{tag}", "local", *common, "--backbone-mode", mode, "--length", 16,
                                   "--updates", 64, "--encoder-batch", 8)
+
+
+def full_jobs(group, models, datasets):
+    for tag, arguments in jobs(group, models, datasets):
+        if "--dataset" in arguments:
+            if arguments[arguments.index("--dataset") + 1] in datasets:
+                yield tag, arguments
+        elif "synthetic" in arguments or tag == "local-inventory":
+            yield tag, arguments
+        else:
+            for dataset in datasets:
+                dataset_tag = tag if dataset == "cora" else f"{dataset}-{tag}"
+                yield dataset_tag, [*arguments, "--dataset", dataset]
 
 
 def summarize(path):
@@ -371,21 +394,54 @@ def paper_summary(files, expected):
                       "Historical files may lack AP, Brier score, or target coverage.",
                 results=[str(file.relative_to(AUDIT)) for file in files], comparisons=rows)
 
+
+def transfer_summary(files, expected):
+    panels = {}
+    for file in files:
+        entry = json.loads(file.read_text(encoding="utf-8"))
+        args, result = entry["arguments"], entry["result"]
+        panels.setdefault(args["dataset"], []).append({
+            "split": args["split_seed"], "seed": args["seed"], "contrasts": result["contrasts"],
+            "result": str(file.relative_to(AUDIT)),
+        })
+
+    comparisons = []
+    for dataset, pairs in sorted(panels.items()):
+        splits = sorted({pair["split"] for pair in pairs})
+        for task, contrasts in pairs[0]["contrasts"].items():
+            for contrast in contrasts:
+                values = [pair["contrasts"][task][contrast] for pair in pairs]
+                split_means = {
+                    split: mean(pair["contrasts"][task][contrast] for pair in pairs if pair["split"] == split)
+                    for split in splits
+                }
+                comparisons.append(dict(dataset=dataset, task=task, contrast=contrast, mean=mean(values),
+                                        positive_pairs=sum(value > 0 for value in values), total_pairs=len(values),
+                                        split_means=split_means))
+    return dict(evaluation="development", expected_jobs=expected, complete_jobs=len(files),
+                notes="A positive gain favors the treatment under CE or BCE. Split means are descriptive.",
+                comparisons=comparisons, paired_results=panels)
+
+
 def main():
     groups = ("baseline", "optimization", "convergence", "diagnostics", "components", "local", "adapters")
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("group", choices=("paper", *groups, "full", "summary"), nargs="?", default="paper")
-    parser.add_argument("--dataset", action="append", choices=PAPER_DATASETS,
-                        help="Paper queue dataset (repeatable; default: all three)")
-    parser.add_argument("--pilot", action="store_true", help="One split and one seed per paper comparison")
+    parser.add_argument("group", choices=("paper", "transfer", *groups, "full", "summary"), nargs="?", default="full")
+    parser.add_argument("--dataset", action="append", choices=FULL_DATASETS,
+                        help="Dataset for full, paper or transfer (repeatable)")
+    parser.add_argument("--pilot", action="store_true", help="One split and one seed per dataset")
     parser.add_argument("--models", type=Path, default=DEFAULT_MODELS)
     view = parser.add_mutually_exclusive_group()
     view.add_argument("--list", action="store_true")
     view.add_argument("--status", action="store_true")
     view.add_argument("--report", action="store_true", help="Print paired development results without training")
     args = parser.parse_args()
-    if (args.dataset or args.pilot or args.report) and args.group != "paper":
-        parser.error("--dataset, --pilot and --report apply to the paper queue")
+    if args.dataset and args.group not in ("full", "paper", "transfer"):
+        parser.error("--dataset applies to full, paper and transfer")
+    if args.pilot and args.group not in ("paper", "transfer"):
+        parser.error("--pilot applies to paper and transfer")
+    if args.report and args.group not in ("paper", "transfer"):
+        parser.error("--report applies to paper and transfer")
     if args.group == "summary" and (args.list or args.status):
         parser.error("summary regenerates reports; choose an experiment group to list its status")
     if args.group == "summary":
@@ -394,12 +450,16 @@ def main():
         plot_validation()
         return 0
     selected = groups[:-1] if args.group == "full" else (args.group,)
+    default_datasets = FULL_DATASETS if args.group == "full" else PAPER_DATASETS
+    datasets = tuple(dict.fromkeys(args.dataset or default_datasets))
     failures = []
     env = dict(os.environ, PYTHONUTF8="1", TOKENIZERS_PARALLELISM="false", HF_HUB_OFFLINE="1")
     totals = {}
     complete = []
     for group in selected:
-        for tag, arguments in jobs(group, args.models, tuple(dict.fromkeys(args.dataset or PAPER_DATASETS)), args.pilot):
+        schedule = (full_jobs(group, args.models, datasets) if args.group == "full"
+                    else jobs(group, args.models, datasets, args.pilot))
+        for tag, arguments in schedule:
             cmd = [sys.executable, "-m", "scripts.scientific_audit", *arguments, "--tag", tag]
             if args.list:
                 print(subprocess.list2cmdline(cmd))
@@ -444,7 +504,8 @@ def main():
             else:
                 complete.append(folder / "result.json")
     if args.report:
-        print(json.dumps(paper_summary(complete, sum(totals.values())), indent=2, allow_nan=False))
+        summary = transfer_summary if args.group == "transfer" else paper_summary
+        print(json.dumps(summary(complete, sum(totals.values())), indent=2, allow_nan=False))
         return 0
     if totals:
         print("Preflight: " + ", ".join(f"{status}={count}" for status, count in sorted(totals.items())))
@@ -455,6 +516,13 @@ def main():
         if args.group == "paper":
             report = AUDIT / "paper_summary.json"
             write_result(report, paper_summary(complete, sum(totals.values())))
+            print(f"Paired development results: {report}")
+            return int(bool(failures))
+        if args.group == "transfer":
+            report = AUDIT / ("transfer_pilot_summary.json" if args.pilot else "transfer_summary.json")
+            if args.dataset:
+                report = report.with_stem(report.stem + "-" + "-".join(sorted(datasets)))
+            write_result(report, transfer_summary(complete, sum(totals.values())))
             print(f"Paired development results: {report}")
             return int(bool(failures))
         summarize(AUDIT / "validation_summary.json")

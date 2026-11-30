@@ -9,8 +9,8 @@
 
 ## Scientific audit · Windows
 
-Run the audit from this checkout with its existing CUDA environment. Running the BAT without
-arguments selects the `paper` queue for Cora, CiteSeer, and PubMed. It runs Phase 1 comparisons
+Run the audit from this checkout with its existing CUDA environment. The `paper` queue
+uses Cora, CiteSeer, and PubMed. It runs Phase 1 comparisons
 first, then the V6 raw/chance-normalized loss comparison. The default matrix uses three model
 seeds and two development splits per dataset and method. The Phase 1 clock control keeps the
 anchor batch and forced mask fixed and varies the edge clock passed to the model.
@@ -23,11 +23,16 @@ restart from the beginning. Existing result files and logs remain available unde
 `results/scientific_audit/<tag>/`.
 
 ```bat
-run_scientific_audit.bat
-run_scientific_audit.bat --status
+run_scientific_audit.bat paper
+run_scientific_audit.bat full --list
+run_scientific_audit.bat full --status
+run_scientific_audit.bat full --dataset wikics
 run_scientific_audit.bat paper --report
 run_scientific_audit.bat paper --pilot
 run_scientific_audit.bat paper --dataset pubmed --pilot --list
+run_scientific_audit.bat transfer --pilot
+run_scientific_audit.bat transfer
+run_scientific_audit.bat transfer --report
 run_scientific_audit.bat baseline
 run_scientific_audit.bat optimization --list
 run_scientific_audit.bat convergence
@@ -40,6 +45,7 @@ run_scientific_audit.bat summary
 
 | Group | Measurements |
 | --- | --- |
+| `transfer` | Development factorial with independent, conditional, shared joint, and full joint training in both directions. Single-task arms share the architecture and use one objective. A tied residual adapter receives both objectives in the shared joint arm with direct fusion off. |
 | `baseline` | Cache and split audit, token-removal rate, fixed-batch overfit, 64/128/256/512-token Phase 1 training, checkpoint comparison, both topology controls, and four synthetic controls |
 | `optimization` | Grouped capacity, optimization, and loss sweeps. Each trial varies one factor or one named interaction. Phase 0 covers negative-to-positive ratios. Phase 1 covers subgraph size, batch size, learning rate, and masking distribution |
 | `convergence` | V5 and V6 learning curves at 32/64/100/300/1000/3000/10000 updates, paired model seeds and link splits, sampled and unique targets, gradient statistics, elapsed time, and peak allocated CUDA memory |
@@ -48,11 +54,55 @@ run_scientific_audit.bat summary
 | `local` | Model inventory, frozen Phase 0 feature encoding, and contextual encoders with paired MLM and TwinMask arms |
 | `adapters` | Opt-in LoRA/QLoRA comparisons over rank, alpha, target modules, and learning rate. Random and full training controls are queued for RoBERTa-compatible models |
 
-`full` queues the groups through `local`. The much more expensive `adapters` group is run separately.
+The transfer queue pairs initialization, training masks, validation targets and 300 updates across arms.
+Its primary outcomes are token CE and edge BCE. Each reported difference is oriented so that positive
+values favor the intervention. The default panel uses three model seeds per partition.
+Partition 3003 reshuffles only the fit, validation and observed pools from split 3001,
+including only the development nodes and keeping the test reserve fixed.
+`--pilot` uses one split and one seed per dataset.
+Phase 1 runs that stop on non-finite loss or gradients save `failure_report.json` and
+`failure_batch.pt` alongside the attempt log.
+
+The launcher defaults to `full`, which queues the groups from `baseline` through `local`
+for Cora, CiteSeer, PubMed, and WikiCS. Repeat `--dataset` to select a subset.
+Synthetic controls and model inventory each run once. ArXiv Phase 3 and Computers capacity
+are available in the standalone `components` group. Run `paper` and `adapters` separately.
 Use `--list` to print a group's command lines. The local groups inspect the checkpoint indexes and
 shards at startup. Rerun those groups after any model finishes copying. The launcher uses offline
 Hugging Face loading. Base tokenizers and encoder weights used by the historical code must
 already exist in the local cache.
+
+### V7 development results on directional transfer
+
+The four-arm comparison tests independent training, single-task training with direct fusion,
+joint training through a shared adapter with fusion off, and full joint training. The text and
+edge single-task arms are trained separately, for six fits per dataset, partition, and seed.
+The table summarizes 18 paired comparisons across two development partitions and three model
+seeds per dataset. Changes are full joint minus independent. Lower CE and BCE are better.
+
+| Dataset | Mean change in text CE | Mean change in edge BCE | Pairs with lower edge BCE |
+| --- | ---: | ---: | ---: |
+| Cora | +0.03166 | −0.03476 | 6 / 6 |
+| CiteSeer | +0.04130 | −0.02950 | 4 / 6 |
+| PubMed | +0.01919 | −0.00058 | 3 / 6 |
+
+Adding structure-to-text fusion to single-task training raised text CE in all 18 pairs.
+Joint training through the shared adapter with direct fusion off slightly lowered text CE
+in 16 of 18 pairs. This points to the direct fusion path as a source of text degradation
+in the tested architecture. Full joint training improved mean edge AUROC by 1.33 percentage
+points on Cora, 0.15 on CiteSeer, and 0.05 on PubMed. In earlier V6 comparisons, independently
+tuned structure-only models achieved lower edge BCE than TwinMask on all three datasets.
+
+An initial development partition overlapped the reserved evaluation targets. Its results
+were excluded and the affected comparisons were rerun. The replacement partition had zero
+overlap with the reserved positive, negative, and node targets. The reported results use
+one configuration, 16-token inputs, a restricted vocabulary, and 300 updates per fit.
+
+The results support pursuing a paper on how baseline tuning and evaluation protocol affect
+measured cross-modal transfer. For a Q1 submission, the next test is to tune single-task and
+joint models under the same development protocol across training budgets, freeze the settings,
+and evaluate on a fresh holdout with hard negatives. Run `run_scientific_audit.bat transfer --report`
+to regenerate the paired report from completed runs. [HeaRT evaluation protocol](https://arxiv.org/abs/2306.10453)
 
 ### Audit results through 2026-11-29
 

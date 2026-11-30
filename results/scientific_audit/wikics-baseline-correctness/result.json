@@ -1,0 +1,192 @@
+{
+  "arguments": {
+    "stage": "correctness",
+    "dataset": "wikics",
+    "variant": "joint",
+    "length": 64,
+    "split_seed": 0,
+    "seed": 0,
+    "updates": 64,
+    "batch": 4,
+    "subgraph": 8,
+    "lr": 0.0003,
+    "lm_lr": 2e-05,
+    "wd": 0.01,
+    "edge_weight": 1.0,
+    "loss_scale": "raw",
+    "warmup": 0.05,
+    "clip": 1.0,
+    "mask_distribution": "stratified",
+    "checkpoint": "auto",
+    "keep_checkpoints": false,
+    "gradient_audit": false,
+    "val_every": 64,
+    "val_cap": 64,
+    "diffusion_steps": [
+      1,
+      2,
+      4,
+      8,
+      16,
+      32
+    ],
+    "vocab": 1024,
+    "width": 48,
+    "depth": 2,
+    "dropout": 0.0,
+    "text_encoder": "cnn",
+    "fusion": 1.0,
+    "modality_dropout": 0.2,
+    "rollout_fraction": 0.0,
+    "scheduler": "constant",
+    "query_batch": 384,
+    "method": "weighted",
+    "topology": "full",
+    "models": "D:\\Python Project\\local_models",
+    "model": null,
+    "backbone_mode": "frozen",
+    "encoder_batch": 16,
+    "cache_mib": 2048,
+    "lora_rank": 8,
+    "lora_alpha": 2,
+    "lora_targets": "q_proj,v_proj",
+    "negative_ratio": 1,
+    "holdout_text": false,
+    "edge_targets": "all",
+    "anchor_clock": "aligned",
+    "edge_objective": "bce",
+    "embedding_loss": "mse",
+    "consistency_weight": 0.0,
+    "supervised_weight": 0.0,
+    "rl_group": 8,
+    "rl_entropy": 0.01,
+    "rl_reward": "zsum",
+    "rl_text_weight": 0.5,
+    "locked_split": null,
+    "tag": "wikics-baseline-correctness"
+  },
+  "result": {
+    "legacy_cache": {
+      "path": "D:\\Python Project\\tagsgnndiffusionlanguagemodel\\data\\processed\\wikics.pt",
+      "length": 64,
+      "metadata": null
+    },
+    "masks": [
+      {
+        "text_nominal": 0,
+        "edge_nominal": 0.5,
+        "text_masked": 0,
+        "text_eligible": 15698,
+        "edge_masked": 453,
+        "edge_eligible": 896,
+        "excluded_masked_edges": 45
+      },
+      {
+        "text_nominal": 0.1,
+        "edge_nominal": 0.1,
+        "text_masked": 1575,
+        "text_eligible": 15698,
+        "edge_masked": 86,
+        "edge_eligible": 896,
+        "excluded_masked_edges": 13
+      },
+      {
+        "text_nominal": 0.25,
+        "edge_nominal": 0.75,
+        "text_masked": 4013,
+        "text_eligible": 15698,
+        "edge_masked": 680,
+        "edge_eligible": 896,
+        "excluded_masked_edges": 63
+      },
+      {
+        "text_nominal": 0.5,
+        "edge_nominal": 0.5,
+        "text_masked": 7872,
+        "text_eligible": 15698,
+        "edge_masked": 453,
+        "edge_eligible": 896,
+        "excluded_masked_edges": 45
+      },
+      {
+        "text_nominal": 0.75,
+        "edge_nominal": 0.25,
+        "text_masked": 11794,
+        "text_eligible": 15698,
+        "edge_masked": 216,
+        "edge_eligible": 896,
+        "excluded_masked_edges": 25
+      },
+      {
+        "text_nominal": 0.9,
+        "edge_nominal": 0.9,
+        "text_masked": 14137,
+        "text_eligible": 15698,
+        "edge_masked": 819,
+        "edge_eligible": 896,
+        "excluded_masked_edges": 75
+      },
+      {
+        "text_nominal": 1,
+        "edge_nominal": 0.5,
+        "text_masked": 15698,
+        "text_eligible": 15698,
+        "edge_masked": 453,
+        "edge_eligible": 896,
+        "excluded_masked_edges": 45
+      },
+      {
+        "text_nominal": 0.5,
+        "edge_nominal": 1,
+        "text_masked": 7872,
+        "text_eligible": 15698,
+        "edge_masked": 896,
+        "edge_eligible": 896,
+        "excluded_masked_edges": 82
+      },
+      {
+        "text_nominal": 1,
+        "edge_nominal": 1,
+        "text_masked": 15698,
+        "text_eligible": 15698,
+        "edge_masked": 896,
+        "edge_eligible": 896,
+        "excluded_masked_edges": 82
+      }
+    ],
+    "split": {
+      "omitted_positive_edges": 624,
+      "legacy_false_negatives": {
+        "val_neg": 0,
+        "test_neg": 0,
+        "cold_neg": 0
+      },
+      "legacy_duplicates": {
+        "val_neg": 0,
+        "test_neg": 0,
+        "cold_neg": 140
+      },
+      "legacy_validation_test_overlap": 0,
+      "legacy_training_draw_simulation": {
+        "draws": 2000000,
+        "self_loops": 154,
+        "true_edges": 6394,
+        "undirected_duplicates": 303
+      }
+    }
+  },
+  "seconds": 4.595390800000132,
+  "environment": {
+    "code_sha256": "d02ef2990e9aedec09b5a604819aaeb0ab6fbe70df3c18d76265d9be7b36730a",
+    "git_commit": "5bbb51027368e2c549615ff91a2c292b3c95d76c",
+    "python": "3.13.5",
+    "torch": "2.7.1+cu128",
+    "cuda": "12.8",
+    "gpu": "NVIDIA GeForce RTX 5070"
+  },
+  "inputs": {
+    "protocol_revision": 1,
+    "raw_data_hash": "43e8769282111d5dbf08be01f4e18e44f4a843676fcef4c5272ffa098a62dfe5",
+    "processed_data_hash": "8fdc1fa9277e3eebb6407aa35a8bcc502077ae752213e4443a4ae31fb32c77fe"
+  }
+}

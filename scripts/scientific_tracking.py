@@ -37,6 +37,8 @@ def phase1_tokenizer_hash():
 def inputs_for(args):
     name = args.dataset
     inputs = {"protocol_revision": PROTOCOL_REVISION}
+    if args.variant == "transfer_factorial" and args.split_seed != 3001:
+        inputs["transfer_development_pool"] = 3001
     if args.variant != "synthetic" and not (args.stage == "local" and args.model is None):
         raw = Path(DIVERGE_DIR) / f"{name}.pt"
         inputs["raw_data_hash"] = fingerprint(raw)
@@ -74,6 +76,15 @@ def has_metrics(args, value):
         return any(row.get("step") == args.updates and all(finite(row.get(key)) for key in metrics)
                    for row in history)
     if args.stage == "v6":
+        if args.variant == "transfer_factorial":
+            arms = value.get("arms", {})
+            contrasts = value.get("contrasts", {})
+            return value.get("evaluation") == "development" and all(
+                all(finite(arms.get(arm, {}).get("metrics", {}).get(task))
+                    for arm in (f"independent_{task}", f"conditional_{task}", "shared_joint", "full_joint"))
+                and all(finite(contrasts.get(task, {}).get(name)) for name in
+                        ("conditioning_gain", "shared_training_gain", "total_gain", "interaction_gain"))
+                for task in ("text", "edge"))
         if args.variant == "synthetic":
             return all(value.get(key) for key in ("positive", "misleading", "independent", "complementary"))
         arms = value["arms"]

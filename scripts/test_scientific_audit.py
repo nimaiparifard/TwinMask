@@ -1,4 +1,8 @@
+import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 
 import numpy as np
 import torch
@@ -8,10 +12,33 @@ from scripts.scientific_v6 import degree_shuffle
 from twinmask.data import sample_negatives
 from twinmask.model import ABSENT
 from twinmask.sampler import SubgraphSampler
+from twinmask import tm
 from twinmask.tm import corrupt
 
 
 class ScientificAuditTests(unittest.TestCase):
+    def test_phase1_records_nonfinite_gradient_and_batch(self):
+        from types import SimpleNamespace
+
+        model = torch.nn.Linear(1, 1, bias=False)
+        model.lm = SimpleNamespace(config=SimpleNamespace(vocab_size=10))
+        model.weight.register_hook(lambda grad: torch.full_like(grad, float("inf")))
+        data = dict(num_nodes=4, train_pos=torch.tensor([[0], [1]]),
+                    val_pos=torch.tensor([[0], [2]]), val_neg=torch.tensor([[0], [3]]),
+                    val_mask=torch.zeros(4, dtype=torch.bool), cold_nodes=torch.empty(0, dtype=torch.long),
+                    tokens=torch.tensor([[0, 24, 2, 1]]*4))
+        losses = model.weight.sum(), torch.zeros(())
+        with TemporaryDirectory() as folder, patch.object(tm, "DEV", "cpu"), \
+                patch.object(tm, "TwinMask", return_value=model), \
+                patch.object(tm, "forward_losses", return_value=losses):
+            with self.assertRaisesRegex(FloatingPointError, "at update 1"):
+                tm.train("toy", steps=1, bs=1, k=2, data=data, tiny=True,
+                         checkpoint_dir=folder, failure_dir=folder)
+            report = json.loads((Path(folder) / "failure_report.json").read_text())
+            self.assertEqual(report["first_nonfinite_gradient_parameter"], "weight")
+            snapshot = torch.load(Path(folder) / "failure_batch.pt", weights_only=True)
+            self.assertEqual(tuple(snapshot["batch"]["ids"].shape), (1, 2, 4))
+
     def test_training_negatives_exclude_all_reserved_pairs(self):
         allowed = np.arange(5)
         forbidden = {1, 2, 3, 4, 7, 8, 9}

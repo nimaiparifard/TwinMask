@@ -114,7 +114,7 @@ def train(name, variant="joint", steps=3000, bs=16, k=16, lam=1.0, seed=0, log_e
           *, data=None, lr=3e-4, weight_decay=.01, warmup_ratio=None, clip=1., mask_distribution="stratified",
           loss_scale="raw", checkpoint="auto", checkpoint_dir=CKPT, val_every=250, val_cap=300,
           keep_checkpoints=False, tiny=False, edge_objective="bce", edge_targets="all", holdout_text=False,
-          anchor_clock="aligned", target_coverage=None):
+          anchor_clock="aligned", target_coverage=None, failure_dir=None):
     set_seed(seed)
     d = load(name) if data is None else data
     topology_free = variant == "notopo_full"
@@ -184,10 +184,10 @@ def train(name, variant="joint", steps=3000, bs=16, k=16, lam=1.0, seed=0, log_e
             t_a = torch.zeros_like(t_a)
         should_log = step == 1 or step % log_every == 0 or step == steps
         stats = {} if should_log else None
-        prepared = None if target_coverage is None else corrupt(batch, t_x, t_a, gen)
+        prepared = None if target_coverage is None and failure_dir is None else corrupt(batch, t_x, t_a, gen)
         Lx, La = forward_losses(model, batch, t_x, t_a, gen=gen, edge_objective=edge_objective,
                                 stats=stats, edge_model_time=clock, prepared=prepared)
-        if prepared is not None:
+        if target_coverage is not None:
             graph, row, col = (prepared[3] & batch["edge_supervised"]).nonzero(as_tuple=True)
             u, v = batch["node_ids"][graph, row], batch["node_ids"][graph, col]
             observed.update((torch.minimum(u, v) * S.n + torch.maximum(u, v)).tolist())
@@ -197,7 +197,29 @@ def train(name, variant="joint", steps=3000, bs=16, k=16, lam=1.0, seed=0, log_e
             continue
         opt.zero_grad(set_to_none=True)
         loss.backward()
-        grad = torch.nn.utils.clip_grad_norm_(model.parameters(), clip, error_if_nonfinite=True)
+        try:
+            if not torch.stack((Lx.detach(), La.detach(), loss.detach())).isfinite().all():
+                raise FloatingPointError("Non-finite training loss")
+            grad = torch.nn.utils.clip_grad_norm_(model.parameters(), clip, error_if_nonfinite=True)
+        except (RuntimeError, FloatingPointError) as error:
+            if isinstance(error, RuntimeError) and "non-finite" not in str(error):
+                raise
+            if failure_dir is not None:
+                first_bad = next((name for name, p in model.named_parameters()
+                                  if p.grad is not None and not p.grad.isfinite().all()), None)
+                torch.save(dict(batch={key: value.detach().cpu() for key, value in batch.items()},
+                                corruption=tuple(value.detach().cpu() for value in prepared),
+                                text_time=t_x.cpu(), edge_time=t_a.cpu(),
+                                edge_model_time=clock.cpu() if clock is not None else None),
+                           os.path.join(failure_dir, "failure_batch.pt"))
+                values = {"text_loss": Lx.item(), "edge_loss": La.item(), "loss": loss.item()}
+                save_json(dict(step=step, first_nonfinite_gradient_parameter=first_bad,
+                               error=str(error),
+                               lr=[group["lr"] for group in opt.param_groups],
+                               **{key: value if math.isfinite(value) else str(value)
+                                  for key, value in values.items()}),
+                          os.path.join(failure_dir, "failure_report.json"))
+            raise FloatingPointError(f"Non-finite training loss or gradient norm at update {step}") from error
         opt.step()
         sched.step()
         if should_log:

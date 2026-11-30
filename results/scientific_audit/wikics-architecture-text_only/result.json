@@ -1,0 +1,207 @@
+{
+  "arguments": {
+    "stage": "phase1",
+    "dataset": "wikics",
+    "variant": "text_only",
+    "length": 64,
+    "split_seed": 0,
+    "seed": 0,
+    "updates": 300,
+    "batch": 4,
+    "subgraph": 8,
+    "lr": 0.0003,
+    "lm_lr": 2e-05,
+    "wd": 0.01,
+    "edge_weight": 1.0,
+    "loss_scale": "raw",
+    "warmup": 0.05,
+    "clip": 1.0,
+    "mask_distribution": "stratified",
+    "checkpoint": "auto",
+    "keep_checkpoints": true,
+    "gradient_audit": false,
+    "val_every": 50,
+    "val_cap": 64,
+    "diffusion_steps": [
+      1,
+      2,
+      4,
+      8,
+      16,
+      32
+    ],
+    "vocab": 1024,
+    "width": 48,
+    "depth": 2,
+    "dropout": 0.0,
+    "text_encoder": "cnn",
+    "fusion": 1.0,
+    "modality_dropout": 0.2,
+    "rollout_fraction": 0.0,
+    "scheduler": "constant",
+    "query_batch": 384,
+    "method": "weighted",
+    "topology": "full",
+    "models": "D:\\Python Project\\local_models",
+    "model": null,
+    "backbone_mode": "frozen",
+    "encoder_batch": 16,
+    "cache_mib": 2048,
+    "lora_rank": 8,
+    "lora_alpha": 2,
+    "lora_targets": "q_proj,v_proj",
+    "negative_ratio": 1,
+    "holdout_text": false,
+    "edge_targets": "all",
+    "anchor_clock": "aligned",
+    "edge_objective": "bce",
+    "embedding_loss": "mse",
+    "consistency_weight": 0.0,
+    "supervised_weight": 0.0,
+    "rl_group": 8,
+    "rl_entropy": 0.01,
+    "rl_reward": "zsum",
+    "rl_text_weight": 0.5,
+    "locked_split": null,
+    "tag": "wikics-architecture-text_only"
+  },
+  "result": {
+    "cache": {
+      "dataset": "wikics",
+      "tokenizer_name": "roberta-base",
+      "tokenizer_hash": "619c489172128a50e2c01d625d84f4ea170160f0cce2f94434c606f1255a7dc5",
+      "max_length": 64,
+      "split_seed": 0,
+      "preprocessing_hash": "a9fbc8277ddc6149f38c066ea39c7987c592082287b6d8d26e64e424f3c22966",
+      "raw_data_hash": "43e8769282111d5dbf08be01f4e18e44f4a843676fcef4c5272ffa098a62dfe5",
+      "fingerprint": "4596958b9a3f96e7eca34cb8448cdb586b507dfd893309d16d1f51b26a7c4ae8"
+    },
+    "truncation": {
+      "original_tokens": 6352450,
+      "removed_tokens": 5638702,
+      "truncated_documents": 11046,
+      "token_fraction_removed": 0.8876420908468386,
+      "document_fraction_truncated": 0.9440218784719254
+    },
+    "history": [
+      {
+        "step": 1,
+        "Lx": 15.85265827178955,
+        "La": 0.0,
+        "grad_norm": 303.0581970214844,
+        "sec": 1.9067223072052002,
+        "masked_tokens": 1169,
+        "masked_edges": 0,
+        "masked_positive_edges": 0
+      },
+      {
+        "val_ce": 6.673489884554011,
+        "step": 50
+      },
+      {
+        "step": 100,
+        "Lx": 7.2377448081970215,
+        "La": 0.0,
+        "grad_norm": 6.599681377410889,
+        "sec": 9.197158336639404,
+        "masked_tokens": 1128,
+        "masked_edges": 0,
+        "masked_positive_edges": 0
+      },
+      {
+        "val_ce": 6.2370862075861035,
+        "step": 100
+      },
+      {
+        "val_ce": 6.057879331755848,
+        "step": 150
+      },
+      {
+        "step": 200,
+        "Lx": 6.40419340133667,
+        "La": 0.0,
+        "grad_norm": 7.7044501304626465,
+        "sec": 16.807152271270752,
+        "masked_tokens": 939,
+        "masked_edges": 0,
+        "masked_positive_edges": 0
+      },
+      {
+        "val_ce": 5.849012723915808,
+        "step": 200
+      },
+      {
+        "val_ce": 5.810655751087432,
+        "step": 250
+      },
+      {
+        "step": 300,
+        "Lx": 5.926990985870361,
+        "La": 0.0,
+        "grad_norm": 7.846435070037842,
+        "sec": 23.282856464385986,
+        "masked_tokens": 719,
+        "masked_edges": 0,
+        "masked_positive_edges": 0
+      },
+      {
+        "val_ce": 5.735578269029046,
+        "step": 300
+      },
+      {
+        "checkpoint": "best-text",
+        "selected_step": 300,
+        "best_scores": {
+          "best-text": [
+            5.735578269029046,
+            300
+          ]
+        }
+      }
+    ],
+    "checkpoint_validation": {
+      "last": {
+        "val_ce": 5.735578269029046,
+        "step": 300
+      },
+      "best-text": {
+        "val_ce": 5.735578269029046,
+        "step": 300
+      }
+    },
+    "gradient_audit": null,
+    "mixer_output_norms": {
+      "0.attention_out": 1.0808448791503906,
+      "0.ff_out": 1.7822206020355225,
+      "1.attention_out": 1.2125509977340698,
+      "1.ff_out": 1.9664620161056519,
+      "2.attention_out": 1.7216206789016724,
+      "2.ff_out": 2.8329904079437256,
+      "3.attention_out": 0.0,
+      "3.ff_out": 0.0
+    },
+    "edge_target_coverage": {
+      "sampled_edge_targets": 0,
+      "unique_edge_pairs": 0
+    },
+    "parameters": 107041114,
+    "seconds": 24.659332990646362,
+    "peak_cuda_bytes": 3342495744
+  },
+  "seconds": 25.61941879999995,
+  "environment": {
+    "code_sha256": "d02ef2990e9aedec09b5a604819aaeb0ab6fbe70df3c18d76265d9be7b36730a",
+    "git_commit": "5bbb51027368e2c549615ff91a2c292b3c95d76c",
+    "python": "3.13.5",
+    "torch": "2.7.1+cu128",
+    "cuda": "12.8",
+    "gpu": "NVIDIA GeForce RTX 5070"
+  },
+  "inputs": {
+    "protocol_revision": 1,
+    "raw_data_hash": "43e8769282111d5dbf08be01f4e18e44f4a843676fcef4c5272ffa098a62dfe5",
+    "preprocessing_hash": "a9fbc8277ddc6149f38c066ea39c7987c592082287b6d8d26e64e424f3c22966",
+    "tokenizer_name": "roberta-base",
+    "tokenizer_hash": "619c489172128a50e2c01d625d84f4ea170160f0cce2f94434c606f1255a7dc5"
+  }
+}

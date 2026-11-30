@@ -1,14 +1,37 @@
+from argparse import Namespace
 import unittest
+from unittest.mock import patch
 
 import torch
 
 from scripts.research_twinmask_v6 import Config, LOCKED, combine_gradients, locked_protocol
 from scripts.research_twinmask_v5 import IsolatedTwin, as_log_probs, subset_predictions
+from scripts.scientific_v6 import transfer_development_split
 from scripts.test_research_twinmask_v5 import fixture
 from twinmask.audit_protocol import keys
 
 
 class TuningProtocolTests(unittest.TestCase):
+    def test_transfer_repartition_excludes_reserved_targets(self):
+        n = 40
+        pairs = torch.combinations(torch.arange(n), r=2).T
+        base, *targets = pairs[:, :56].split([20, 6, 6, 6, 6, 6, 6], 1)
+        data = {"tokens": torch.ones(n, 17)}
+        args = Namespace(split_seed=3003)
+        with patch("scripts.scientific_v6.shared_data",
+                   return_value=(data, base, targets[:3], targets[3:], {})) as search:
+            _, graph, pos, neg, _, (fit, dev, reserve) = transfer_development_split(args)
+        self.assertEqual(search.call_args.args[0].split_seed, 3001)
+        self.assertEqual(args.split_seed, 3003)
+        self.assertEqual(keys(torch.cat((graph, *pos[:2]), 1), n),
+                         keys(torch.cat((base, *targets[:2]), 1), n))
+        self.assertEqual(keys(torch.cat(neg[:2], 1), n), keys(torch.cat(targets[3:5], 1), n))
+        torch.testing.assert_close(pos[2], targets[2])
+        torch.testing.assert_close(neg[2], targets[5])
+        order = torch.randperm(n, generator=torch.Generator().manual_seed(3018))
+        torch.testing.assert_close(reserve, order[32:])
+        torch.testing.assert_close(torch.cat((fit, dev)).sort().values, order[:32].sort().values)
+
     def test_locked_targets_are_disjoint_from_search_and_each_other(self):
         n = 40
         graph = torch.combinations(torch.arange(n), r=2).T
@@ -29,6 +52,20 @@ class TuningProtocolTests(unittest.TestCase):
         torch.testing.assert_close(combine_gradients(x, y, "pcgrad"), torch.tensor([.5, 1.5]))
         torch.testing.assert_close(combine_gradients(x, x, "pcgrad"), 2*x)
         self.assertTrue(torch.isfinite(combine_gradients(x, -x, "cagrad")).all())
+
+    def test_shared_adapter_couples_objectives_with_fusion_off(self):
+        case, _ = fixture()
+        model = IsolatedTwin(10, share_adapter=True).eval()
+        model.directions = (0., 0.)
+        (text, text_off), (edge, edge_off) = model.predict(case)
+        torch.testing.assert_close(text, text_off)
+        torch.testing.assert_close(edge, edge_off)
+        adapter = model.shared_adapter.weight
+        text_grad, = torch.autograd.grad(text.square().mean(), adapter, retain_graph=True)
+        edge_grad, = torch.autograd.grad(edge.square().mean(), adapter)
+        for grad in (text_grad, edge_grad):
+            self.assertTrue(torch.isfinite(grad).all())
+            self.assertGreater(grad.norm().item(), 0.)
 
     @torch.no_grad()
     def test_learned_fusion_has_full_subset_equivalence(self):

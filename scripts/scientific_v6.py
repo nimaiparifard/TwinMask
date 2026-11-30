@@ -208,5 +208,84 @@ def synthetic(args):
 
 
 def run(args):
+    if args.variant == "transfer_factorial":
+        return transfer_factorial(args)
     return synthetic(args) if args.variant == "synthetic" else fit_panel(args, shared_data(args))
+
+
+def transfer_factorial(args):
+    from scripts.research_twinmask_v5 import IsolatedTwin
+    from scripts.research_twinmask_v6 import SEARCH_SPLIT, measure
+
+    shared = shared_data(args) if args.split_seed == SEARCH_SPLIT else transfer_development_split(args)
+    config = config_for(args)
+    device = torch.device("cuda")
+
+    def factory(make, vocab, cfg, family):
+        return IsolatedTwin(vocab, cfg.width, family, depth=cfg.depth, length=cfg.length,
+                            dropout=cfg.dropout, fusion=cfg.fusion, text_encoder=cfg.text_encoder,
+                            structural_stats=cfg.structural_stats, share_adapter=True).to(device)
+
+    arms = {}
+    for label, task, directions in (
+        ("independent_text", "text", (0., 0.)),
+        ("independent_edge", "edge", (0., 0.)),
+        ("conditional_text", "text", (1., 0.)),
+        ("conditional_edge", "edge", (0., 1.)),
+        ("shared_joint", None, (0., 0.)),
+        ("full_joint", None, (1., 1.)),
+    ):
+        model, (make, nodes, _), trace = train(
+            shared, args.split_seed, args.seed, "twinmask", config, device, args.updates,
+            model_factory=factory, directions=directions, single_task=task, fixed_steps=True,
+            diagnostic=True, milestones=MILESTONES, common_prefix=args.length)
+        cases = stage_cases(make, nodes, args.split_seed, device, 1)
+        metrics = measure(model, cases, common_prefix=args.length, calibration=True)
+        arms[label] = dict(metrics=metrics, history=trace)
+        del model
+
+    contrasts = {}
+    if len({arm["history"]["initialization_hash"] for arm in arms.values()}) != 1:
+        raise RuntimeError("Transfer arms did not start from the same parameters")
+    for task in ("text", "edge"):
+        paired = [arms[label] for label in
+                  (f"independent_{task}", f"conditional_{task}", "shared_joint", "full_joint")]
+        count_key = "tokens_sampled" if task == "text" else "edges_sampled"
+        exposures = {tuple(row[count_key] for row in arm["history"]["curve"]) for arm in paired}
+        if len(exposures) != 1:
+            raise RuntimeError(f"Transfer arms have different {task} target exposures")
+        a, b, c, d = (arm["metrics"][task] for arm in paired)
+        contrasts[task] = dict(conditioning_gain=a-b, shared_training_gain=a-c, total_gain=a-d,
+                               interaction_gain=b+c-a-d)
+    return dict(evaluation="development", arms=arms, contrasts=contrasts, split_audit=shared[4])
+
+
+def transfer_development_split(args):
+    from hashlib import sha256
+    from scripts.research_twinmask_v6 import SEARCH_SPLIT
+
+    search_args = copy(args)
+    search_args.split_seed = SEARCH_SPLIT
+    data, base, positives, negatives, audit = shared_data(search_args)
+    rng = torch.Generator().manual_seed(args.split_seed)
+    edge_pool = torch.cat((base, *positives[:2]), 1)
+    counts = [pairs.shape[1] for pairs in positives[:2]]
+    fit, dev, observed = torch.randperm(edge_pool.shape[1], generator=rng).split(
+        [*counts, base.shape[1]])
+    negative_pool = torch.cat(negatives[:2], 1)
+    neg_fit, neg_dev = torch.randperm(negative_pool.shape[1], generator=rng).split(counts)
+    n = len(data["tokens"])
+    node_order = torch.randperm(n, generator=torch.Generator().manual_seed(SEARCH_SPLIT+17))
+    nfit, ndev = int(n*.6), n//5
+    eligible, reserve = node_order.split([nfit+ndev, n-nfit-ndev])
+    fit_nodes, dev_nodes = eligible[torch.randperm(len(eligible), generator=rng)].split([nfit, ndev])
+    base = edge_pool[:, observed]
+    positives = (edge_pool[:, fit], edge_pool[:, dev], positives[2])
+    negatives = (negative_pool[:, neg_fit], negative_pool[:, neg_dev], negatives[2])
+    signature = sha256()
+    for tensor in (base, *positives, *negatives, fit_nodes, dev_nodes, reserve):
+        signature.update(tensor.contiguous().numpy().tobytes())
+    return (data, base, positives, negatives, dict(audit, split_hash=signature.hexdigest(),
+                                                  development_pool_seed=SEARCH_SPLIT),
+            (fit_nodes, dev_nodes, reserve))
 
