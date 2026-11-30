@@ -214,6 +214,7 @@ def run(args):
 
 
 def transfer_factorial(args):
+    from hashlib import sha256
     from scripts.research_twinmask_v5 import IsolatedTwin
     from scripts.research_twinmask_v6 import SEARCH_SPLIT, measure
 
@@ -222,17 +223,21 @@ def transfer_factorial(args):
     device = torch.device("cuda")
 
     pool = None
+    pool_seed = args.split_seed if args.edge_pool_seed is None else args.edge_pool_seed
     budget = args.edge_target_budget
+    fit_pairs = (shared[2][0], shared[3][0])
+    sampled = fit_pairs
     if budget is not None:
-        fit_pairs = (shared[2][0], shared[3][0])
         if any(budget // 2 > pairs.shape[1] for pairs in fit_pairs):
             raise ValueError("Edge target budget exceeds the available balanced training pool")
-        rng = torch.Generator().manual_seed(args.split_seed)
-        n = len(shared[0]["tokens"])
+        rng = torch.Generator().manual_seed(pool_seed)
         sampled = [pairs[:, torch.randperm(pairs.shape[1], generator=rng)[:budget//2]]
                    for pairs in fit_pairs]
-        u, v = torch.cat(sampled, dim=1)
-        pool = (u*n + v).to(device)
+    u, v = torch.cat(sampled, dim=1)
+    keys_ = (u*len(shared[0]["tokens"]) + v).sort().values
+    pool_hash = sha256(keys_.numpy().tobytes()).hexdigest()
+    if budget is not None:
+        pool = keys_.to(device)
 
     def factory(make, vocab, cfg, family):
         return IsolatedTwin(vocab, cfg.width, family, depth=cfg.depth, length=cfg.length,
@@ -248,10 +253,13 @@ def transfer_factorial(args):
         ("shared_joint", None, (0., 0.)),
         ("full_joint", None, (1., 1.)),
     ):
+        if args.edge_exposure_study and task != "edge":
+            continue
         model, (make, nodes, _), trace = train(
             shared, args.split_seed, args.seed, "twinmask", config, device, args.updates,
-            model_factory=factory, directions=directions, single_task=task, fixed_steps=True,
-            diagnostic=True, milestones=MILESTONES, common_prefix=args.length, edge_target_pool=pool)
+            model_factory=factory, directions=directions, single_task=task, fixed_steps=True, method=args.method,
+            diagnostic=True, milestones=(32, 64, 100, 200, 300, 600) if args.edge_exposure_study else MILESTONES,
+            common_prefix=args.length, edge_target_pool=pool, track_edge_repeats=args.edge_exposure_study)
         cases = stage_cases(make, nodes, args.split_seed, device, 1)
         metrics = measure(model, cases, common_prefix=args.length, calibration=True)
         arms[label] = dict(metrics=metrics, history=trace)
@@ -260,7 +268,15 @@ def transfer_factorial(args):
     contrasts = {}
     if len({arm["history"]["initialization_hash"] for arm in arms.values()}) != 1:
         raise RuntimeError("Transfer arms did not start from the same parameters")
-    for task in ("text", "edge"):
+    if args.edge_exposure_study:
+        baseline, conditional = (arms[label]["history"]["curve"] for label in
+                                 ("independent_edge", "conditional_edge"))
+        if any(a["edges_sampled"] != b["edges_sampled"] or a["unique_edges"] != b["unique_edges"]
+               for a, b in zip(baseline, conditional, strict=True)):
+            raise RuntimeError("Edge exposure differed across arms")
+        contrasts["edge"] = {"conditioning_gain": arms["independent_edge"]["metrics"]["edge"]
+                             - arms["conditional_edge"]["metrics"]["edge"]}
+    for task in (() if args.edge_exposure_study else ("text", "edge")):
         paired = [arms[label] for label in
                   (f"independent_{task}", f"conditional_{task}", "shared_joint", "full_joint")]
         count_key = "tokens_sampled" if task == "text" else "edges_sampled"
@@ -271,7 +287,8 @@ def transfer_factorial(args):
         contrasts[task] = dict(conditioning_gain=a-b, shared_training_gain=a-c, total_gain=a-d,
                                interaction_gain=b+c-a-d)
     return dict(evaluation="development", arms=arms, contrasts=contrasts,
-                split_audit=shared[4], edge_target_budget=budget)
+                split_audit=shared[4], edge_target_budget=budget, edge_pool_hash=pool_hash,
+                edge_pool_seed=pool_seed if budget is not None else None)
 
 
 def transfer_development_split(args):

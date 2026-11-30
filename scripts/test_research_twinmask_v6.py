@@ -78,6 +78,23 @@ class TuningProtocolTests(unittest.TestCase):
             self.assertTrue(torch.isfinite(grad).all())
             self.assertGreater(grad.norm().item(), 0.)
 
+    def test_edge_stop_gradient_preserves_messages_and_trains_the_projection(self):
+        case, _ = fixture()
+        model = IsolatedTwin(10, share_adapter=True).eval()
+        model.directions = (0., 1.)
+        edge = model.predict(case)[1][0]
+        model.detach_cross = True
+        detached = model.predict(case)[1][0]
+        torch.testing.assert_close(edge, detached)
+        embedding, fusion, adapter = torch.autograd.grad(
+            detached.square().mean(),
+            (model.emb.weight, model.e_fuse.weight, model.shared_adapter.weight),
+            allow_unused=True,
+        )
+        self.assertIsNone(embedding)
+        self.assertGreater(fusion.norm().item(), 0.)
+        self.assertGreater(adapter.norm().item(), 0.)
+
     @torch.no_grad()
     def test_learned_fusion_has_full_subset_equivalence(self):
         case, _ = fixture()

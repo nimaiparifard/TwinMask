@@ -240,6 +240,8 @@ def parse_arguments(argv=None):
     p.add_argument("--scheduler", choices=("constant", "cosine"), default="constant")
     p.add_argument("--query-batch", type=int, default=384)
     p.add_argument("--edge-target-budget", type=int, help="Max unique supervised edge pairs in a transfer factorial")
+    p.add_argument("--edge-pool-seed", type=int, help="Seed for selecting a restricted supervision pool")
+    p.add_argument("--edge-exposure-study", action="store_true", help="Run the two edge-only arms to study exposure")
     p.add_argument("--method", choices=("weighted", "stop_gradient", "pcgrad", "cagrad", "gradnorm"), default="weighted")
     p.add_argument("--topology", choices=("full", "train"), default="full")
     p.add_argument("--models", type=Path, default=Path(r"D:\Python Project\local_models"))
@@ -275,13 +277,19 @@ def parse_arguments(argv=None):
         p.error("--anchor-clock sampled requires Phase 1 training with anchor edge targets")
     if a.variant == "transfer_factorial" and (
         a.stage != "v6" or a.locked_split is not None or a.split_seed in (3107, 3137)
-        or a.method != "weighted" or a.rollout_fraction or a.fusion <= 0
+        or (a.method != "weighted" and not (a.edge_exposure_study and a.method == "stop_gradient"))
+        or a.rollout_fraction or a.fusion <= 0
     ):
-        p.error("transfer_factorial requires V6 development splits, positive fusion, weighted training and no rollout")
+        p.error("transfer_factorial requires V6 development splits, positive fusion and no rollout. "
+                "Stop-gradient is available for the two-arm exposure study.")
     if a.edge_target_budget is not None and (
         a.variant != "transfer_factorial" or a.edge_target_budget < 2 or a.edge_target_budget % 2
     ):
         p.error("--edge-target-budget requires transfer_factorial and a positive even budget")
+    if a.edge_pool_seed is not None and a.edge_target_budget is None:
+        p.error("--edge-pool-seed requires --edge-target-budget")
+    if a.edge_exposure_study and a.variant != "transfer_factorial":
+        p.error("--edge-exposure-study requires transfer_factorial")
     if Path(a.tag).name != a.tag or a.tag in (".", ".."):
         p.error("--tag must be a single directory name")
     return a, p

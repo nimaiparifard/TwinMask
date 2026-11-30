@@ -123,6 +123,31 @@ all three runs, with a mean change from 0.3650 to 0.8685. In the matched full-po
 runs it fell from 0.3502 to 0.3355. Disabling fusion at update 300 lowered mean BCE
 to 0.4180 in the restricted runs.
 
+### Exposure and supervision-pool controls
+
+Extending the paired edge-only comparison through 600 updates made late degradation visible
+at every supervision budget. At 3,000 pairs, conditional validation BCE rose from 0.3285
+at update 300 to 0.4894 at update 600 without any within-update repeated draws.
+Three separately sampled 638-pair pools produced final conditional BCE between 1.4730
+and 2.5084 on the same split and model seed.
+
+At update 600, reducing the 638-pair pool to 36 queries per update gave 33.86 mean draws
+per pair and validation BCE of 0.5429. The full pool with 384 queries per update gave
+33.89 mean draws per pair and BCE of 0.3654. Both runs had zero within-update repeats.
+These results show that mean exposure and within-update repeats alone do not account
+for the observed gap. The exposure-matched comparison changes query batch size, and mean
+draws per pair do not capture the distribution of exposures. All comparisons use one
+development split and one model seed. At a fixed query batch of 36, final BCE was
+0.5429 for 638 pairs and 0.3430 for the full pool.
+
+Stopping gradients from the edge objective through the text message reduced final
+conditional BCE from 2.5084 to 0.9602 at 638 pairs and from 0.3654 to 0.3295 with
+the full pool, using 384 queries per update. The forward pass still used the message,
+and the shared adapter continued receiving gradients through the structural stream.
+This suggests that updating the text encoder from edge supervision contributes to
+the degradation. The restricted arm continued to degrade after update 100, and the
+experiment leaves node identity memorization as an open hypothesis.
+
 ## 3. Related work and evaluation scope
 
 MaskGAE reconstructs masked edges from a partially visible graph and provides a structural

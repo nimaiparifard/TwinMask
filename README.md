@@ -168,6 +168,48 @@ python -m scripts.scientific_audit v6 --variant transfer_factorial --dataset pub
 
 [638](results/scientific_audit/v7-pubmed-target-budget-638/result.json) · [808](results/scientific_audit/v7-pubmed-target-budget-808/result.json) · [1,500](results/scientific_audit/v7-pubmed-target-budget-1500/result.json) · [3,000](results/scientific_audit/v7-pubmed-target-budget-3000/result.json) · [Full pool](results/scientific_audit/v7-transfer-pubmed-s3001-m0-u300/result.json)
 
+#### Edge exposure through 600 updates
+
+The two-arm exposure study trains the independent and text-conditioned edge models and
+records development BCE, AUROC, within-update repeats, and cumulative query draws at
+32, 64, 100, 200, 300, and 600 updates. Use `--edge-pool-seed` to vary the restricted
+supervision set independently of the data split. Each result records the seed and a hash
+of the selected pairs. Use `--query-batch` to vary draws per update at a fixed pool size.
+
+```bat
+python -m scripts.scientific_audit v6 --variant transfer_factorial --edge-exposure-study --dataset pubmed --length 16 --lr .003 --updates 600 --clip 5 --split-seed 3001 --seed 0 --edge-target-budget 638 --query-batch 36 --tag v7-exposure-638-q36
+```
+
+On PubMed split 3001, model seed 0, with 384 edge queries per update, the conditional
+model's BCE trajectories were as follows.
+
+| Unique edge targets | 32 | 64 | 100 | 200 | 300 | 600 | Within-update repeated draws by 600 |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 638 | 0.3881 | 0.3603 | 0.3573 | 0.5330 | 1.0592 | 2.5084 | 43,421 |
+| 808 | 0.4409 | 0.3583 | 0.3524 | 0.4124 | 0.7854 | 1.5739 | 27,780 |
+| 1,500 | 0.3942 | 0.3542 | 0.3551 | 0.3493 | 0.3966 | 0.8802 | 2,608 |
+| 3,000 | 0.4009 | 0.3599 | 0.3511 | 0.3494 | 0.3285 | 0.4894 | 0 |
+| 6,798 | 0.4316 | 0.3593 | 0.3458 | 0.3372 | 0.3338 | 0.3654 | 0 |
+
+The two additionally sampled 638-pair pools reached BCE of 1.6485 and 1.4730 at
+update 600, compared with 2.5084 for the original pool. All three used the same split and
+model seed. Reducing the original 638-pair pool to 36 queries per update eliminated
+within-update repeats and reduced final BCE from 2.5084 to 0.5429. This run averaged
+33.86 draws per pair, close to 33.89 for the full-pool run with 384 queries per update,
+whose final BCE was 0.3654. Matching mean exposure did not close the BCE gap. This
+comparison also changes query batch size and does not match individual pairs' exposures.
+At the same batch size of 36, final BCE was 0.5429 for the restricted pool and 0.3430
+for the full pool (33.86 and 3.41 mean draws per observed pair, respectively).
+
+Stop-gradient kept the text message in the forward pass and blocked the edge objective's
+gradient into the text encoder through that message. The shared adapter still learned
+from the structural stream. At 384 queries per update, it reduced final conditional BCE
+from 2.5084 to 0.9602 on the 638-pair pool, and from 0.3654 to 0.3295 on the full pool.
+The restricted model with stop-gradient still degraded after update 100. These one-seed
+results support a role for training through the message path. [Restricted stop-gradient](results/scientific_audit/v7-exposure-638-q384-stopgrad/result.json) · [Full-pool stop-gradient](results/scientific_audit/v7-exposure-6798-q384-stopgrad/result.json)
+
+[Budget sweep and controls](results/scientific_audit/) · [638 pairs, 36 queries](results/scientific_audit/v7-exposure-638-q36/result.json) · [Pool seed 4011](results/scientific_audit/v7-exposure-638-q384-p4011/result.json) · [Pool seed 4013](results/scientific_audit/v7-exposure-638-q384-p4013/result.json)
+
 ### Audit results through 2026-11-29
 
 | Job group | Results saved | Remaining |

@@ -77,6 +77,10 @@ def has_metrics(args, value):
                    for row in history)
     if args.stage == "v6":
         if args.variant == "transfer_factorial":
+            if args.edge_exposure_study:
+                return value.get("evaluation") == "development" and all(
+                    finite(value["arms"][arm]["metrics"]["edge"])
+                    for arm in ("independent_edge", "conditional_edge"))
             arms = value.get("arms", {})
             contrasts = value.get("contrasts", {})
             return value.get("evaluation") == "development" and all(

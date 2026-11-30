@@ -247,10 +247,10 @@ def stage_cases(make, nodes, split, device, side):
 def train(shared, split, model_seed, family, config, device, updates, *, method="weighted",
           directions=(1., 1.), fixed_steps=False, trial=None, convergence=False, diagnostic=False,
           model_factory=None, mask_bank=None, milestones=None, common_prefix=16, single_task=None,
-          edge_target_pool=None):
+          edge_target_pool=None, track_edge_repeats=False):
     if single_task is not None and (single_task not in ("text", "edge") or family not in JOINT
-                                    or method != "weighted" or config.rollout):
-        raise ValueError("Single-task controls require a joint architecture, weighted training and no rollout")
+                                    or method not in ("weighted", "stop_gradient") or config.rollout):
+        raise ValueError("Single-task controls require a joint architecture, a single-objective method and no rollout")
     train_text = single_task != "edge" and (family in JOINT or family == "mlm")
     train_edge = single_task != "text" and family != "mlm"
     scoring_family = {"text": "mlm", "edge": "structure"}.get(single_task, family)
@@ -311,6 +311,7 @@ def train(shared, split, model_seed, family, config, device, updates, *, method=
     if device.type == "cuda":
         torch.cuda.reset_peak_memory_stats(device)
     n_tokens = n_edges = 0
+    within_batch_repeats = 0
     seen_tokens = torch.zeros_like(ids, dtype=torch.bool) if diagnostic else None
     if diagnostic:
         edge_reference = torch.cat((shared[2][0], shared[3][0]), 1).to(device)
@@ -327,6 +328,8 @@ def train(shared, split, model_seed, family, config, device, updates, *, method=
         x, a = sample_queries(case, mask_rng, config.query_batch)
         if edge_target_pool is not None and train_edge:
             a = restrict_edge_queries(case, a, edge_target_pool, mask_rng)
+        if track_edge_repeats and train_edge:
+            within_batch_repeats += len(a) - len(a.unique())
         if family == "twinmask" and config.rollout and float(torch.rand((), device=device, generator=aug_rng)) < config.rollout:
             with torch.no_grad():
                 scores = model.predict(case, state)
@@ -402,6 +405,8 @@ def train(shared, split, model_seed, family, config, device, updates, *, method=
                         unique_edges=int(seen_edge_ids.sum()) if diagnostic else None,
                         train=[float(np.mean([v[i] for v in accum if v[i] is not None])) if accum[-1][i] is not None
                                else None for i in range(2)]))
+        if track_edge_repeats:
+            log[-1]["within_batch_edge_repeats"] = within_batch_repeats
         accum = []
         if objective < best:
             best, best_step, stale = objective, step, 0
