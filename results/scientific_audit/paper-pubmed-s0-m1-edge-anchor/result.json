@@ -1,0 +1,231 @@
+{
+  "arguments": {
+    "stage": "phase1",
+    "dataset": "pubmed",
+    "variant": "edge_only",
+    "length": 64,
+    "split_seed": 0,
+    "seed": 1,
+    "updates": 300,
+    "batch": 4,
+    "subgraph": 8,
+    "lr": 0.0003,
+    "lm_lr": 2e-05,
+    "wd": 0.01,
+    "edge_weight": 1.0,
+    "loss_scale": "raw",
+    "warmup": 0.05,
+    "clip": 1.0,
+    "mask_distribution": "stratified",
+    "checkpoint": "auto",
+    "keep_checkpoints": true,
+    "gradient_audit": false,
+    "val_every": 50,
+    "val_cap": 64,
+    "diffusion_steps": [
+      1,
+      2,
+      4,
+      8,
+      16,
+      32
+    ],
+    "vocab": 1024,
+    "width": 48,
+    "depth": 2,
+    "dropout": 0.0,
+    "text_encoder": "cnn",
+    "fusion": 1.0,
+    "modality_dropout": 0.2,
+    "rollout_fraction": 0.0,
+    "scheduler": "constant",
+    "query_batch": 384,
+    "method": "weighted",
+    "topology": "full",
+    "models": "D:\\Python Project\\local_models",
+    "model": null,
+    "backbone_mode": "frozen",
+    "encoder_batch": 16,
+    "cache_mib": 2048,
+    "lora_rank": 8,
+    "lora_alpha": 2,
+    "lora_targets": "q_proj,v_proj",
+    "negative_ratio": 1,
+    "holdout_text": false,
+    "edge_targets": "anchor",
+    "anchor_clock": "aligned",
+    "edge_objective": "bce",
+    "embedding_loss": "mse",
+    "consistency_weight": 0.0,
+    "supervised_weight": 0.0,
+    "rl_group": 8,
+    "rl_entropy": 0.01,
+    "rl_reward": "zsum",
+    "rl_text_weight": 0.5,
+    "locked_split": null,
+    "tag": "paper-pubmed-s0-m1-edge-anchor"
+  },
+  "result": {
+    "cache": {
+      "dataset": "pubmed",
+      "tokenizer_name": "roberta-base",
+      "tokenizer_hash": "619c489172128a50e2c01d625d84f4ea170160f0cce2f94434c606f1255a7dc5",
+      "max_length": 64,
+      "split_seed": 0,
+      "preprocessing_hash": "a9fbc8277ddc6149f38c066ea39c7987c592082287b6d8d26e64e424f3c22966",
+      "raw_data_hash": "80794003c735974e9c2ed4fe8dd984d6f25f5f653da5a59ec087a81ec478529b",
+      "fingerprint": "bbe336e6a4f61ce5a8d2d20a0ff26bd3c9358ca0e961340abbd7503c27552313"
+    },
+    "truncation": {
+      "original_tokens": 7290399,
+      "removed_tokens": 6068137,
+      "truncated_documents": 19707,
+      "token_fraction_removed": 0.8323463503163544,
+      "document_fraction_truncated": 0.9994928234518435
+    },
+    "history": [
+      {
+        "step": 1,
+        "Lx": 0.0,
+        "La": 0.6406569480895996,
+        "grad_norm": 12.055760383605957,
+        "sec": 1.6459310054779053,
+        "masked_tokens": 0,
+        "masked_edges": 4,
+        "masked_positive_edges": 2
+      },
+      {
+        "val_auc": 0.6907958984375,
+        "val_ap": 0.7651047804041399,
+        "val_brier": 0.23149794340133667,
+        "val_bce": 0.6553927659988403,
+        "step": 50
+      },
+      {
+        "step": 100,
+        "Lx": 0.0,
+        "La": 0.4219317138195038,
+        "grad_norm": 1.8015085458755493,
+        "sec": 6.2540504932403564,
+        "masked_tokens": 0,
+        "masked_edges": 4,
+        "masked_positive_edges": 2
+      },
+      {
+        "val_auc": 0.7901611328125,
+        "val_ap": 0.8254559928237336,
+        "val_brier": 0.21623733639717102,
+        "val_bce": 0.6186158657073975,
+        "step": 100
+      },
+      {
+        "val_auc": 0.7672119140625,
+        "val_ap": 0.8140101328907058,
+        "val_brier": 0.25009065866470337,
+        "val_bce": 0.6910635232925415,
+        "step": 150
+      },
+      {
+        "step": 200,
+        "Lx": 0.0,
+        "La": 0.632108211517334,
+        "grad_norm": 5.9799885749816895,
+        "sec": 11.165736436843872,
+        "masked_tokens": 0,
+        "masked_edges": 4,
+        "masked_positive_edges": 2
+      },
+      {
+        "val_auc": 0.7171630859375,
+        "val_ap": 0.7852201233901339,
+        "val_brier": 0.20996952056884766,
+        "val_bce": 0.599755048751831,
+        "step": 200
+      },
+      {
+        "val_auc": 0.798095703125,
+        "val_ap": 0.8224429568941592,
+        "val_brier": 0.19524729251861572,
+        "val_bce": 0.565777063369751,
+        "step": 250
+      },
+      {
+        "step": 300,
+        "Lx": 0.0,
+        "La": 0.5348318815231323,
+        "grad_norm": 4.732412338256836,
+        "sec": 16.04852843284607,
+        "masked_tokens": 0,
+        "masked_edges": 4,
+        "masked_positive_edges": 2
+      },
+      {
+        "val_auc": 0.9376220703125,
+        "val_ap": 0.9275688176613207,
+        "val_brier": 0.1215314120054245,
+        "val_bce": 0.39790964126586914,
+        "step": 300
+      },
+      {
+        "checkpoint": "best-edge",
+        "selected_step": 300,
+        "best_scores": {
+          "best-edge": [
+            -0.9376220703125,
+            300
+          ]
+        }
+      }
+    ],
+    "checkpoint_validation": {
+      "last": {
+        "val_auc": 0.9376220703125,
+        "val_ap": 0.9275688176613207,
+        "val_brier": 0.1215314120054245,
+        "val_bce": 0.39790964126586914,
+        "step": 300
+      },
+      "best-edge": {
+        "val_auc": 0.9376220703125,
+        "val_ap": 0.9275688176613207,
+        "val_brier": 0.1215314120054245,
+        "val_bce": 0.39790964126586914,
+        "step": 300
+      }
+    },
+    "gradient_audit": null,
+    "mixer_output_norms": {
+      "0.attention_out": 1.467090368270874,
+      "0.ff_out": 1.5724087953567505,
+      "1.attention_out": 1.2427905797958374,
+      "1.ff_out": 1.6253702640533447,
+      "2.attention_out": 1.3104965686798096,
+      "2.ff_out": 2.1718268394470215,
+      "3.attention_out": 1.4101767539978027,
+      "3.ff_out": 1.8619030714035034
+    },
+    "edge_target_coverage": {
+      "sampled_edge_targets": 1200,
+      "unique_edge_pairs": 1196
+    },
+    "parameters": 107041114,
+    "seconds": 17.52812933921814,
+    "peak_cuda_bytes": 2342704128
+  },
+  "seconds": 18.380354899913073,
+  "environment": {
+    "code_sha256": "60fb12c71b313cbf1b62a17c1ff3e1d95972db339c00f04d6e4a4451703ec5ac",
+    "git_commit": "917d267db3540528f6cef968b025995663520b37",
+    "python": "3.13.5",
+    "torch": "2.7.1+cu128",
+    "cuda": "12.8",
+    "gpu": "NVIDIA GeForce RTX 5070"
+  },
+  "inputs": {
+    "protocol_revision": 1,
+    "raw_data_hash": "80794003c735974e9c2ed4fe8dd984d6f25f5f653da5a59ec087a81ec478529b",
+    "preprocessing_hash": "a9fbc8277ddc6149f38c066ea39c7987c592082287b6d8d26e64e424f3c22966",
+    "tokenizer_name": "roberta-base",
+    "tokenizer_hash": "619c489172128a50e2c01d625d84f4ea170160f0cce2f94434c606f1255a7dc5"
+  }
+}

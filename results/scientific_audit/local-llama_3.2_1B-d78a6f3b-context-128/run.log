@@ -1,1 +1,41 @@
 C:\Users\Nima\AppData\Local\Programs\Python\Python313\python.exe -m scripts.scientific_audit local --model "D:\Python Project\local_models\llama_3.2_1B" --updates 300 --split-seed 3001 --lr 0.003 --clip 5 --encoder-batch 16 --query-batch 128 --length 128 --tag local-llama_3.2_1B-d78a6f3b-context-128
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "D:\Python Project\tagsgnndiffusionlanguagemodel\scripts\scientific_audit.py", line 321, in <module>
+    main()
+    ~~~~^^
+  File "D:\Python Project\tagsgnndiffusionlanguagemodel\scripts\scientific_audit.py", line 314, in main
+    value = run(a)
+  File "D:\Python Project\tagsgnndiffusionlanguagemodel\scripts\scientific_local.py", line 293, in run
+  File "D:\Python Project\tagsgnndiffusionlanguagemodel\scripts\scientific_v6.py", line 137, in fit_panel
+    model, (make, nodes, vocab), trace = train(
+                                         ~~~~~^
+        shared, split, args.seed, family, config, device, args.updates, method=args.method,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        diagnostic=True, fixed_steps=True, convergence=True, milestones=MILESTONES,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        model_factory=model_factory, mask_bank=mask_bank, common_prefix=args.length)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Python Project\tagsgnndiffusionlanguagemodel\scripts\research_twinmask_v6.py", line 308, in train
+    x_logit, a_logit = model.predict(case, state, text_query=x, edge_query=a, clocks=clock_at(case, state))
+                       ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Python Project\tagsgnndiffusionlanguagemodel\scripts\research_twinmask_v5.py", line 102, in predict
+    local, semantic, structure, adjacency, degree = self.streams(
+                                                    ~~~~~~~~~~~~^
+        ids, case.pairs, edges, case.base, case.clocks(state) if clocks is None else clocks)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Python Project\tagsgnndiffusionlanguagemodel\scripts\research_twinmask_v5.py", line 88, in streams
+    local = self.encode_text(ids)
+  File "D:\Python Project\tagsgnndiffusionlanguagemodel\scripts\scientific_local.py", line 186, in encode_text
+    return self.pretrained_projection(self.local_encoder(ids).float())
+                                      ~~~~~~~~~~~~~~~~~~^^^^^
+  File "C:\Users\Nima\AppData\Local\Programs\Python\Python313\Lib\site-packages\torch\nn\modules\module.py", line 1751, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "C:\Users\Nima\AppData\Local\Programs\Python\Python313\Lib\site-packages\torch\nn\modules\module.py", line 1762, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "D:\Python Project\tagsgnndiffusionlanguagemodel\scripts\scientific_local.py", line 162, in forward
+    out = torch.cat([self.both_directions(block).cpu() for block in ids.split(self.chunk)])
+                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+KeyboardInterrupt

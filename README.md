@@ -9,13 +9,25 @@
 
 ## Scientific audit · Windows
 
-Run the audit from this checkout with its existing CUDA environment. The launcher runs one
-job at a time on the GPU. It saves configurations, metrics, and logs under
-`results/scientific_audit/<tag>/`. Completed tags are skipped on repeat runs. Training checkpoints
-from the audit usually live under `checkpoints/scientific_audit/`. V4 uses its existing checkpoint
-directory with an audit-specific suffix.
+Run the audit from this checkout with its existing CUDA environment. Running the BAT without
+arguments selects the `paper` queue for Cora, CiteSeer, and PubMed. It runs Phase 1 comparisons
+first, then the V6 raw/chance-normalized loss comparison. The default matrix uses three model
+seeds and two development splits per dataset and method. The Phase 1 clock control keeps the
+anchor batch and forced mask fixed and varies the edge clock passed to the model.
+
+The launcher skips validated results before spawning Python for the job and preserves each
+new attempt's log. Use `--status` to inspect completion and failures without training.
+New runs include input fingerprints and a protocol revision. Historical runs are labeled in
+the status output and should be reviewed before paper aggregation. Failed or interrupted jobs
+restart from the beginning. Existing result files and logs remain available under
+`results/scientific_audit/<tag>/`.
 
 ```bat
+run_scientific_audit.bat
+run_scientific_audit.bat --status
+run_scientific_audit.bat paper --report
+run_scientific_audit.bat paper --pilot
+run_scientific_audit.bat paper --dataset pubmed --pilot --list
 run_scientific_audit.bat baseline
 run_scientific_audit.bat optimization --list
 run_scientific_audit.bat convergence
@@ -62,6 +74,12 @@ Ensemble and Bridge jobs hit a missing padding token. See the
 [audit results and per-run logs](results/scientific_audit/). Gemma 2 and TinyLlama checkpoints on
 disk were incomplete. Additional complete checkpoints will expand the local and adapter queues.
 The final evaluations on locked splits 3107 and 3137 are also pending.
+
+The Computers split now carries the sampled raw texts alongside token IDs so the capacity job can
+retokenize those same nodes at longer lengths. The frozen feature extractor now uses EOS for
+padding when the tokenizer has no pad token and excludes padding through the attention mask.
+Computers preprocessing and LLaMA batch tokenization were verified. The affected training jobs
+still require a rerun.
 
 #### Phase 1 and ArXiv
 

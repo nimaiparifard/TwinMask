@@ -190,10 +190,12 @@ def metric_score(values, vocab, family):
 
 
 @torch.no_grad()
-def measure(model, cases, cap=384, *, common_prefix=16):
-    from sklearn.metrics import roc_auc_score
+def measure(model, cases, cap=384, *, common_prefix=16, calibration=False):
+    from sklearn.metrics import average_precision_score, roc_auc_score
 
     sums = {k: [] for k in ("text", "edge", "token_accuracy", "edge_auc", "conditioning_text", "conditioning_edge")}
+    if calibration:
+        sums.update(edge_ap=[], edge_brier=[])
     for j, case in enumerate(cases):
         rng = torch.Generator(device=case.ids.device).manual_seed(80+j)
         x, a = sample_queries(case, rng, cap)
@@ -204,8 +206,12 @@ def measure(model, cases, cap=384, *, common_prefix=16):
         sums["text"].append(float(lx.mean()))
         sums["edge"].append(float(la.mean()))
         sums["token_accuracy"].append(float((tx[0][:, 3:].argmax(-1)+3 == case.ids[x]).float().mean()))
+        if calibration:
+            sums["edge_brier"].append(float((ta[0].sigmoid()-case.labels[a]).square().mean()))
         if case.labels[a].unique().numel() > 1:
             sums["edge_auc"].append(roc_auc_score(case.labels[a].cpu(), ta[0].cpu()))
+            if calibration:
+                sums["edge_ap"].append(average_precision_score(case.labels[a].cpu(), ta[0].cpu()))
         sums["conditioning_text"].append(float((text_loss(tx[1], case.ids[x])-lx).mean()))
         sums["conditioning_edge"].append(float((edge_loss(ta[1], case.labels[a])-la).mean()))
     return {key: float(np.mean(v)) if v else None for key, v in sums.items()}

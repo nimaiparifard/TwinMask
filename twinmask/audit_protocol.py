@@ -134,7 +134,8 @@ def induced_raw_split(name, seed, size=6000):
     assert all(not keys(base, n) & keys(p, n) for p in positives)
     tokenizer = AutoTokenizer.from_pretrained(Path(ROOT)/"hf_models"/"all-distilroberta-v1",
                                                local_files_only=True)
-    tokens = tokenizer([graph.raw_texts[i] for i in sampled.tolist()], max_length=17, truncation=True,
+    texts = [graph.raw_texts[i] for i in sampled.tolist()]
+    tokens = tokenizer(texts, max_length=17, truncation=True,
                        padding="max_length", return_tensors="pt")["input_ids"]
     signature = sha256()
     for block in (sampled, base, *positives, *negatives):
@@ -142,4 +143,4 @@ def induced_raw_split(name, seed, size=6000):
     audit = dict(reference_edges=int(original.shape[1]), induced_edges=int(edges.shape[1]),
                  reference_nodes=graph.num_nodes, induced_nodes=n, split_hash=signature.hexdigest(),
                  base_edges=base.shape[1], positive_counts=[p.shape[1] for p in positives])
-    return {"tokens": tokens}, base, positives, negatives, audit
+    return {"tokens": tokens, "texts": texts}, base, positives, negatives, audit

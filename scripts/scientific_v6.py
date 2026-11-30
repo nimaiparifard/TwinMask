@@ -141,21 +141,29 @@ def fit_panel(args, shared, model_factory=None, *, mask_bank=None):
         cases = stage_cases(make, nodes, split, device, side)
         from scripts.research_twinmask_v6 import measure
 
-        metrics = measure(model, cases, common_prefix=args.length)
+        metrics = measure(model, cases, common_prefix=args.length, calibration=True)
         common = measure(model, cases, common_prefix=min(args.length, 16))
         metrics["chance_normalized"] = metric_score(metrics, vocab, family)
-        arms[family] = dict(metrics=metrics, common_prefix_metrics=common, history=trace, vocabulary=vocab,
+        arms[family] = dict(metrics=metrics, common_prefix_metrics=common, history=trace, vocabulary=vocab, parameters=sum(p.numel() for p in model.parameters()),
                             perturbations=perturb(model, cases, args.seed, args.query_batch)
                             if family == "twinmask" and model_factory is None else None)
         del model
     text_gain = arms["mlm"]["metrics"]["text"] - arms["twinmask"]["metrics"]["text"]
     edge_gain = (arms["structure"]["metrics"]["edge"] - arms["twinmask"]["metrics"]["edge"]
                  if "structure" in arms else None)
+    joint = arms["twinmask"]["metrics"]
+    transfer = {}
+    for task, gain in (("text", text_gain), ("edge", edge_gain)):
+        if gain is not None:
+            utility = joint[f"conditioning_{task}"]
+            transfer[task] = dict(directional_utility=utility, total_harm=-gain,
+                                  conditioning_harm=-utility, training_residual=utility-gain)
     data = shared[0]
     return dict(evaluation="locked" if side == 2 else "validation", config=vars(config), arms=arms,
                 gradient_method={"gradnorm": "inverse-norm proxy", "cagrad": "two-task grid"}
                 .get(args.method, args.method), text_transfer=text_gain, edge_transfer=edge_gain,
                 text_transfer_normalized=text_gain/math.log(arms["mlm"]["vocabulary"]),
+                transfer_decomposition=transfer,
                 split_audit=shared[4], text_cache=data.get("text_cache"), truncation=data.get("truncation"))
 
 

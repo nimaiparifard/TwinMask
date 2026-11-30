@@ -113,7 +113,8 @@ def topo_of(variant):
 def train(name, variant="joint", steps=3000, bs=16, k=16, lam=1.0, seed=0, log_every=100, lm_lr=2e-5,
           *, data=None, lr=3e-4, weight_decay=.01, warmup_ratio=None, clip=1., mask_distribution="stratified",
           loss_scale="raw", checkpoint="auto", checkpoint_dir=CKPT, val_every=250, val_cap=300,
-          keep_checkpoints=False, tiny=False, edge_objective="bce", edge_targets="all", holdout_text=False):
+          keep_checkpoints=False, tiny=False, edge_objective="bce", edge_targets="all", holdout_text=False,
+          anchor_clock="aligned", target_coverage=None):
     set_seed(seed)
     d = load(name) if data is None else data
     topology_free = variant == "notopo_full"
@@ -163,6 +164,8 @@ def train(name, variant="joint", steps=3000, bs=16, k=16, lam=1.0, seed=0, log_e
             groups.append(nodes)
         fixed_batch = to_dev(S.build(groups))
         hist.append(dict(fixed_warm_nodes=len(used), fixed_mask_seed=17, dropout=0., weight_decay=0.))
+    observed = set()
+    exposures = 0
     for step in range(1, steps + 1):
         if tiny:
             batch = fixed_batch
@@ -177,11 +180,18 @@ def train(name, variant="joint", steps=3000, bs=16, k=16, lam=1.0, seed=0, log_e
         clock = None
         if anchored:
             n = batch["valid"].sum(1).float()
-            clock = 2/(n*(n-1)).clamp_min(2)
+            clock = t_a if anchor_clock == "sampled" else 2/(n*(n-1)).clamp_min(2)
             t_a = torch.zeros_like(t_a)
         should_log = step == 1 or step % log_every == 0 or step == steps
         stats = {} if should_log else None
-        Lx, La = forward_losses(model, batch, t_x, t_a, gen=gen, edge_objective=edge_objective, stats=stats, edge_model_time=clock)
+        prepared = None if target_coverage is None else corrupt(batch, t_x, t_a, gen)
+        Lx, La = forward_losses(model, batch, t_x, t_a, gen=gen, edge_objective=edge_objective,
+                                stats=stats, edge_model_time=clock, prepared=prepared)
+        if prepared is not None:
+            graph, row, col = (prepared[3] & batch["edge_supervised"]).nonzero(as_tuple=True)
+            u, v = batch["node_ids"][graph, row], batch["node_ids"][graph, col]
+            observed.update((torch.minimum(u, v) * S.n + torch.maximum(u, v)).tolist())
+            exposures += len(graph)
         loss = Lx / vocab_log + lam * La / math.log(2) if loss_scale == "chance" else Lx + lam * La
         if not loss.requires_grad:
             continue
@@ -215,6 +225,8 @@ def train(name, variant="joint", steps=3000, bs=16, k=16, lam=1.0, seed=0, log_e
                     score_best[key] = (score, step)
                     torch.save(model.state_dict(), f"{stem}_{key}.pt")
             model.train()
+    if target_coverage is not None:
+        target_coverage.update(sampled_edge_targets=exposures, unique_edge_pairs=len(observed))
     if keep_checkpoints:
         torch.save(model.state_dict(), f"{stem}_last.pt")
     if selected != "last" and not tiny:
@@ -258,7 +270,9 @@ def validation_losses(model, text_batches, edge_batches):
         metrics["val_ce"] = nll / count
     if edge_batches and all(edge_batches):
         pos, neg = [score_pair_batches(model, batches) for batches in edge_batches]
-        metrics["val_auc"] = lp_metrics(pos, neg)["auc"]
+        link = lp_metrics(pos, neg)
+        metrics.update(val_auc=link["auc"], val_ap=link["ap"],
+                       val_brier=.5 * ((1-pos).square().mean() + neg.square().mean()).item())
         metrics["val_bce"] = .5 * (-pos.clamp_min(1e-8).log().mean() -
                                    (1-neg).clamp_min(1e-8).log().mean()).item()
     return metrics

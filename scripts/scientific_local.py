@@ -194,6 +194,10 @@ def features(path, args):
     if args.backbone_mode != "frozen":
         raise ValueError("The feature comparison uses frozen backbones")
     model, tokenizer = load_backbone(path, args)
+    if tokenizer.pad_token_id is None:
+        if tokenizer.eos_token is None:
+            raise ValueError(f"Tokenizer for {path} needs a padding or end-of-sequence token")
+        tokenizer.pad_token = tokenizer.eos_token
     d = load(args.dataset)
     matrices = []
     for i in range(0, d["num_nodes"], args.encoder_batch):

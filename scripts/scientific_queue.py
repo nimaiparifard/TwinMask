@@ -5,15 +5,21 @@ import json
 import os
 from pathlib import Path
 import subprocess
+from statistics import mean, stdev
 import sys
+import tempfile
+
+from scripts.scientific_audit import parse_arguments, write_result
+from scripts.scientific_tracking import claim, finite, inspect_run, inputs_for
 
 from twinmask.data import ROOT
 
 DEFAULT_MODELS = Path(r"D:\Python Project\local_models")
 AUDIT = Path(ROOT, "results", "scientific_audit")
+PAPER_DATASETS = ("cora", "citeseer", "pubmed")
 
 
-def jobs(group, models):
+def jobs(group, models, datasets=PAPER_DATASETS, pilot=False):
     def job(tag, stage, *args):
         return tag, [stage, *map(str, args)]
 
@@ -24,7 +30,44 @@ def jobs(group, models):
         return job(tag, "v6", "--length", 16, "--lr", .003, "--updates", 300, "--clip", 5,
                    "--split-seed", 3001, *args)
 
-    if group == "baseline":
+    if group == "paper":
+        historical = {
+            "edge-all": "matched-edge-all",
+            "edge-balanced": "matched-edge-balanced-bce",
+            "edge-anchor": "phase1-anchored-edge_only",
+            "joint-anchor": "phase1-anchored-joint",
+            "text-only": "architecture-text_only",
+        }
+        arms = (
+            ("edge-all", "edge_only", "all", "bce", ()),
+            ("edge-balanced", "edge_only", "all", "balanced_bce", ()),
+            ("edge-anchor", "edge_only", "anchor", "bce", ("--keep-checkpoints",)),
+            ("edge-anchor-sampled-clock", "edge_only", "anchor", "bce",
+             ("--anchor-clock", "sampled")),
+            ("joint-anchor", "joint", "anchor", "bce", ("--keep-checkpoints",)),
+            ("text-only", "text_only", "all", "bce", ("--keep-checkpoints",)),
+        )
+        splits = (0,) if pilot else (0, 1)
+        seeds = (0,) if pilot else (0, 1, 2)
+        for split in splits:
+            for seed in seeds:
+                for dataset in datasets:
+                    prefix = f"paper-{dataset}-s{split}-m{seed}"
+                    for arm, variant, target, objective, flags in arms:
+                        tag = f"{prefix}-{arm}"
+                        if dataset == "cora" and split == seed == 0:
+                            tag = historical.get(arm, tag)
+                        yield job(tag, "phase1", "--dataset", dataset, "--seed", seed,
+                                  "--split-seed", split, "--updates", 300, "--val-every", 50,
+                                  "--variant", variant, "--edge-targets", target,
+                                  "--edge-objective", objective, *flags)
+        for split in ((3001,) if pilot else (3001, 3003)):
+            for seed in seeds:
+                for dataset in datasets:
+                    for scale in ("raw", "chance"):
+                        yield v6(f"paper-{dataset}-s{split}-m{seed}-v6-{scale}", "--dataset", dataset,
+                                 "--split-seed", split, "--seed", seed, "--loss-scale", scale)
+    elif group == "baseline":
         yield job("baseline-correctness", "correctness")
         yield job("baseline-truncation", "cache")
         yield job("baseline-tiny32", "tiny", "--updates", 200, "--batch", 2, "--subgraph", 16, "--wd", 0)
@@ -188,8 +231,12 @@ def jobs(group, models):
 def summarize(path):
     rows = []
     for file in sorted(AUDIT.glob("*/result.json")):
-        entry = json.loads(file.read_text(encoding="utf-8"))
-        args, result = entry["arguments"], entry["result"]
+        try:
+            entry = json.loads(file.read_text(encoding="utf-8"))
+            args, result = entry["arguments"], entry["result"]
+        except (OSError, ValueError, KeyError, TypeError) as error:
+            print(f"Skipping invalid result {file}: {error}", file=sys.stderr)
+            continue
         if args["stage"] == "local" and isinstance(result, dict):
             result = result.get("metrics", {})
         if (not isinstance(result, dict) or result.get("evaluation") != "validation"
@@ -255,40 +302,161 @@ def plot_validation():
         plt.close(fig)
 
 
+
+def paper_summary(files, expected):
+    """Pair only scheduled and validated runs on dataset, split, and seed."""
+    from scipy.stats import t
+
+    phase1 = {}
+    v6 = {}
+    for path in files:
+        entry = json.loads(path.read_text(encoding="utf-8"))
+        args, result = entry["arguments"], entry["result"]
+        key = args["dataset"], args["split_seed"], args["seed"]
+        if args["stage"] == "phase1":
+            arm = (args["variant"], args.get("edge_targets", "all"), args.get("edge_objective", "bce"),
+                   args.get("anchor_clock", "aligned"))
+            phase1.setdefault(key, {})[arm] = next(
+                row for row in reversed(result["history"])
+                if row.get("step") == args["updates"] and ("val_auc" in row or "val_ce" in row))
+        else:
+            joint = result["arms"]["twinmask"]["metrics"]
+            transfer = {f"{task}_{metric}": value for task, metrics in result.get("transfer_decomposition", {}).items()
+                        for metric, value in metrics.items()}
+            v6.setdefault(key, {})[args["loss_scale"]] = {**joint, **transfer}
+
+    all_edges = ("edge_only", "all", "bce", "aligned")
+    balanced = ("edge_only", "all", "balanced_bce", "aligned")
+    anchor = ("edge_only", "anchor", "bce", "aligned")
+    sampled_clock = ("edge_only", "anchor", "bce", "sampled")
+    joint = ("joint", "anchor", "bce", "aligned")
+    text = ("text_only", "all", "bce", "aligned")
+    edge_metrics = ("val_auc", "val_ap", "val_bce", "val_brier")
+    v6_metrics = ("text", "edge", "edge_auc", "edge_ap", "edge_brier",
+                  "text_total_harm", "edge_total_harm", "text_conditioning_harm",
+                  "edge_conditioning_harm", "text_training_residual", "edge_training_residual")
+    comparisons = (
+        ("balanced_minus_all", phase1, balanced, all_edges, edge_metrics),
+        ("anchor_minus_all", phase1, anchor, all_edges, edge_metrics),
+        ("aligned_minus_sampled_clock", phase1, anchor, sampled_clock, edge_metrics),
+        ("joint_minus_edge_only", phase1, joint, anchor, edge_metrics),
+        ("joint_minus_text_only", phase1, joint, text, ("val_ce",)),
+        ("v6_chance_minus_raw", v6, "chance", "raw", v6_metrics),
+    )
+    rows = []
+    for label, panels, treatment, baseline, metrics in comparisons:
+        for dataset in sorted({key[0] for key in panels}):
+            for metric in metrics:
+                differences = []
+                by_split = {}
+                for (name, split, seed), arms in sorted(panels.items()):
+                    a, b = arms.get(treatment, {}).get(metric), arms.get(baseline, {}).get(metric)
+                    if name == dataset and finite(a) and finite(b):
+                        delta = a - b
+                        differences.append(dict(split=split, seed=seed, difference=delta))
+                        by_split.setdefault(split, []).append(delta)
+                if not differences:
+                    continue
+                deltas = [row["difference"] for row in differences]
+                split_means = [mean(values) for values in by_split.values()]
+                interval = None
+                if len(split_means) > 1:
+                    margin = float(t.ppf(.975, len(split_means)-1)) * stdev(split_means) / len(split_means)**.5
+                    interval = [mean(split_means)-margin, mean(split_means)+margin]
+                rows.append(dict(dataset=dataset, comparison=label, metric=metric, mean=mean(deltas),
+                                 sd=stdev(deltas) if len(deltas) > 1 else None,
+                                 split_mean_ci95=interval, n_splits=len(split_means), pairs=differences))
+    return dict(evaluation="development", expected_jobs=expected, complete_jobs=len(files),
+                notes="Differences are treatment minus baseline. Intervals use split means and are exploratory. "
+                      "Historical files may lack AP, Brier score, or target coverage.",
+                results=[str(file.relative_to(AUDIT)) for file in files], comparisons=rows)
+
 def main():
     groups = ("baseline", "optimization", "convergence", "diagnostics", "components", "local", "adapters")
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("group", choices=(*groups, "full", "summary"), nargs="?", default="baseline")
+    parser.add_argument("group", choices=("paper", *groups, "full", "summary"), nargs="?", default="paper")
+    parser.add_argument("--dataset", action="append", choices=PAPER_DATASETS,
+                        help="Paper queue dataset (repeatable; default: all three)")
+    parser.add_argument("--pilot", action="store_true", help="One split and one seed per paper comparison")
     parser.add_argument("--models", type=Path, default=DEFAULT_MODELS)
-    parser.add_argument("--list", action="store_true")
+    view = parser.add_mutually_exclusive_group()
+    view.add_argument("--list", action="store_true")
+    view.add_argument("--status", action="store_true")
+    view.add_argument("--report", action="store_true", help="Print paired development results without training")
     args = parser.parse_args()
-    AUDIT.mkdir(parents=True, exist_ok=True)
+    if (args.dataset or args.pilot or args.report) and args.group != "paper":
+        parser.error("--dataset, --pilot and --report apply to the paper queue")
+    if args.group == "summary" and (args.list or args.status):
+        parser.error("summary regenerates reports; choose an experiment group to list its status")
     if args.group == "summary":
+        AUDIT.mkdir(parents=True, exist_ok=True)
         print(f"{summarize(AUDIT / 'validation_summary.json')} validation rows")
         plot_validation()
         return 0
     selected = groups[:-1] if args.group == "full" else (args.group,)
     failures = []
     env = dict(os.environ, PYTHONUTF8="1", TOKENIZERS_PARALLELISM="false", HF_HUB_OFFLINE="1")
+    totals = {}
+    complete = []
     for group in selected:
-        for tag, arguments in jobs(group, args.models):
+        for tag, arguments in jobs(group, args.models, tuple(dict.fromkeys(args.dataset or PAPER_DATASETS)), args.pilot):
             cmd = [sys.executable, "-m", "scripts.scientific_audit", *arguments, "--tag", tag]
             if args.list:
                 print(subprocess.list2cmdline(cmd))
                 continue
-            log = AUDIT / tag / "run.log"
-            log.parent.mkdir(parents=True, exist_ok=True)
-            print(f"{group} | {tag} | {log}", flush=True)
-            with log.open("a", encoding="utf-8") as stream:
+            folder = AUDIT / tag
+            options, audit_parser = parse_arguments([*arguments, "--tag", tag])
+            try:
+                inputs = inputs_for(options)
+                with claim(folder, create=False) as idle:
+                    status, reason = (inspect_run(folder, options, audit_parser, inputs)
+                                      if idle else ("running", ""))
+                if (group == "paper" and status == "needs review" and not tag.startswith("paper-")):
+                    # Keep incompatible historical Cora results and use the same configuration under a new tag.
+                    tag = f"paper-cora-s0-m0-{tag}"
+                    folder = AUDIT / tag
+                    options.tag = cmd[-1] = tag
+                    with claim(folder, create=False) as idle:
+                        status, reason = (inspect_run(folder, options, audit_parser, inputs)
+                                          if idle else ("running", ""))
+            except (OSError, ValueError, RuntimeError) as error:
+                status, reason = "blocked", str(error)
+            totals[status] = totals.get(status, 0) + 1
+            if not args.report:
+                print(f"{group} | {status} | {tag}" + (f" | {reason}" if reason else ""), flush=True)
+            if status == "complete":
+                complete.append(folder / "result.json")
+            if args.report or args.status or status in ("complete", "running"):
+                continue
+            if status in ("needs review", "blocked"):
+                failures.append(tag)
+                continue
+            folder.mkdir(parents=True, exist_ok=True)
+            with tempfile.NamedTemporaryFile(mode="w", prefix="attempt-", suffix=".log",
+                                             dir=folder, encoding="utf-8", delete=False) as stream:
+                print(f"  {stream.name}", flush=True)
                 stream.write(subprocess.list2cmdline(cmd) + "\n")
                 stream.flush()
                 status = subprocess.call(cmd, cwd=ROOT, env=env, stdout=stream, stderr=subprocess.STDOUT)
             if status:
-                failures.append((tag, status))
+                failures.append(tag)
                 print(f"Failed with exit code {status}: {tag}", file=sys.stderr, flush=True)
+            else:
+                complete.append(folder / "result.json")
+    if args.report:
+        print(json.dumps(paper_summary(complete, sum(totals.values())), indent=2, allow_nan=False))
+        return 0
+    if totals:
+        print("Preflight: " + ", ".join(f"{status}={count}" for status, count in sorted(totals.items())))
     if failures:
-        print(f"Failed jobs: {failures}", file=sys.stderr)
-    if not args.list:
+        print(f"Jobs requiring attention: {', '.join(failures)}", file=sys.stderr)
+    if not (args.list or args.status):
+        AUDIT.mkdir(parents=True, exist_ok=True)
+        if args.group == "paper":
+            report = AUDIT / "paper_summary.json"
+            write_result(report, paper_summary(complete, sum(totals.values())))
+            print(f"Paired development results: {report}")
+            return int(bool(failures))
         summarize(AUDIT / "validation_summary.json")
         plot_validation()
     return int(bool(failures))

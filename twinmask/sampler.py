@@ -64,12 +64,14 @@ class SubgraphSampler:
         unknown_nodes[b]: local indices whose every edge is [M] (cold-start)."""
         B, k = len(node_lists), max(len(x) for x in node_lists)
         L = self.tokens.shape[1]
+        node_ids = torch.full((B, k), -1, dtype=torch.long)
         ids = torch.full((B, k, L), self.tokenizer_ids["pad"], dtype=torch.int32)
         valid = torch.zeros(B, k, dtype=torch.bool)
         adj = torch.zeros(B, k, k, dtype=torch.long)
         supervised = torch.ones(B, k, k, dtype=torch.bool)
         for b, nodes in enumerate(node_lists):
             m = len(nodes)
+            node_ids[b, :m] = torch.as_tensor(nodes)
             ids[b, :m] = self.tokens[nodes]
             if self.hidden_text is not None:
                 ids[b, :m][self.hidden_text[nodes]] = self.tokenizer_ids["pad"]
@@ -90,7 +92,7 @@ class SubgraphSampler:
         maskable = attn & valid[:, :, None]
         for token in self.tokenizer_ids["special"]:
             maskable &= ids != token
-        return dict(ids=ids, attn=attn, valid=valid, adj=adj, state=state, forced=forced,
+        return dict(ids=ids, node_ids=node_ids, attn=attn, valid=valid, adj=adj, state=state, forced=forced,
                     edge_supervised=supervised, maskable=maskable,
                     mask_id=torch.full((B, 1, 1), self.tokenizer_ids["mask"], dtype=ids.dtype))
 

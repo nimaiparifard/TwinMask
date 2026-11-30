@@ -2,12 +2,14 @@
 import argparse
 import json
 import os
+import tempfile
 import time
 from pathlib import Path
 
 import numpy as np
 import torch
 
+from scripts.scientific_tracking import claim, has_metrics, inspect_run, inputs_for
 from twinmask.data import PROC, ROOT, load, prepare
 
 OUTPUT = Path(ROOT, "results", "scientific_audit")
@@ -15,9 +17,16 @@ OUTPUT = Path(ROOT, "results", "scientific_audit")
 
 def write_result(path, result):
     path.parent.mkdir(parents=True, exist_ok=True)
-    temporary = path.with_suffix(".tmp")
-    temporary.write_text(json.dumps(result, indent=2, allow_nan=False), encoding="utf-8")
-    os.replace(temporary, path)
+    data = json.dumps(result, indent=2, allow_nan=False)
+    with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=path.parent,
+                                     suffix=".tmp", delete=False) as stream:
+        temporary = Path(stream.name)
+        try:
+            stream.write(data)
+            stream.close()
+            os.replace(temporary, path)
+        finally:
+            temporary.unlink(missing_ok=True)
 
 
 def correctness(name):
@@ -130,6 +139,7 @@ def phase1(args, folder):
     if d["tokenizer_ids"]["mask"] != 50264:
         raise ValueError("Phase 1 requires a RoBERTa-compatible cache")
     torch.cuda.reset_peak_memory_stats()
+    coverage = {}
     model, history, sec = train(
         args.dataset, args.variant, args.updates, args.batch, args.subgraph, lam=args.edge_weight,
         seed=args.seed, data=d, lr=args.lr, lm_lr=args.lm_lr, loss_scale=args.loss_scale,
@@ -137,6 +147,7 @@ def phase1(args, folder):
         mask_distribution=args.mask_distribution, checkpoint=args.checkpoint, val_every=args.val_every,
         val_cap=args.val_cap, keep_checkpoints=args.keep_checkpoints, tiny=args.stage == "tiny",
         edge_objective=args.edge_objective, edge_targets=args.edge_targets, holdout_text=args.holdout_text,
+        anchor_clock=args.anchor_clock, target_coverage=coverage,
         checkpoint_dir=Path(ROOT, "checkpoints", "scientific_audit") / folder.name)
     mixer = {f"{i}.{name}": float(value.detach().float().norm())
              for i, m in enumerate([*model.mixers, model.final_mixer])
@@ -153,7 +164,8 @@ def phase1(args, folder):
     return dict(cache=d["cache_metadata"], truncation=d["truncation"], history=history,
                 checkpoint_validation=policies,
                 gradient_audit=phase1_gradients(model, d, args) if args.gradient_audit else None,
-                mixer_output_norms=mixer, seconds=sec, peak_cuda_bytes=torch.cuda.max_memory_allocated())
+                mixer_output_norms=mixer, edge_target_coverage=coverage,
+                parameters=sum(p.numel() for p in model.parameters()), seconds=sec, peak_cuda_bytes=torch.cuda.max_memory_allocated())
 
 
 def rollout(args):
@@ -192,7 +204,7 @@ def rollout(args):
     return results
 
 
-def main():
+def parse_arguments(argv=None):
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("stage", choices=("correctness", "cache", "tiny", "phase1", "rollout", "v6", "cf", "local", "representation", "component"))
     p.add_argument("--dataset", default="cora")
@@ -240,6 +252,7 @@ def main():
     p.add_argument("--negative-ratio", type=int, default=1)
     p.add_argument("--holdout-text", action="store_true")
     p.add_argument("--edge-targets", choices=("all", "anchor"), default="all")
+    p.add_argument("--anchor-clock", choices=("aligned", "sampled"), default="aligned")
     p.add_argument("--edge-objective", choices=("bce", "balanced_bce", "focal", "bpr"), default="bce")
     p.add_argument("--embedding-loss", choices=("mse", "cosine", "contrastive"), default="mse")
     p.add_argument("--consistency-weight", type=float, default=0.)
@@ -250,27 +263,46 @@ def main():
     p.add_argument("--rl-text-weight", type=float, default=.5)
     p.add_argument("--locked-split", type=int, choices=(3107, 3137))
     p.add_argument("--tag", required=True)
-    a = p.parse_args()
+    a = p.parse_args(argv)
     if min(a.updates, a.batch, a.subgraph, a.val_every, a.val_cap, a.query_batch, a.encoder_batch,
            a.negative_ratio, *a.diffusion_steps) < 1:
         p.error("budgets and batch sizes must be positive")
     if a.stage in ("phase1", "tiny") and not 2 <= a.length <= 512:
         p.error("Phase 1 supports sequence lengths between 2 and 512")
+    if a.anchor_clock == "sampled" and (a.stage != "phase1" or a.edge_targets != "anchor"
+                                        or a.variant == "text_only"):
+        p.error("--anchor-clock sampled requires Phase 1 training with anchor edge targets")
     if Path(a.tag).name != a.tag or a.tag in (".", ".."):
         p.error("--tag must be a single directory name")
-    folder = OUTPUT / a.tag
+    return a, p
+
+
+def main():
+    args, parser = parse_arguments()
+    folder = OUTPUT / args.tag
+    with claim(folder) as acquired:
+        if not acquired:
+            parser.error(f"experiment already running: {args.tag}")
+        inputs = inputs_for(args)
+        status, reason = inspect_run(folder, args, parser, inputs)
+        if status == "complete":
+            print(f"Already complete: {folder / 'result.json'}")
+            return
+        if status == "needs review":
+            parser.error(f"{args.tag}: {reason}")
+        attempt = folder / "attempt.json"
+        write_result(attempt, {"status": "running"})
+        try:
+            execute(args, folder, inputs)
+        except BaseException as error:
+            status = "interrupted" if isinstance(error, KeyboardInterrupt) else "failed"
+            write_result(attempt, {"status": status, "error": str(error)})
+            raise
+        write_result(attempt, {"status": "complete"})
+
+
+def execute(a, folder, inputs):
     result = folder / "result.json"
-    if result.exists() and not (a.stage == "local" and a.model is None):
-        old = json.loads(result.read_text(encoding="utf-8"))
-        current = json.loads(json.dumps(vars(a), default=str))
-        saved = old.get("arguments", {})
-        matches = saved and all(current.get(k) == v for k, v in saved.items())
-        new_defaults = all(current[k] == json.loads(json.dumps(p.get_default(k), default=str))
-                           for k in current.keys() - saved.keys())
-        if not matches or not new_defaults:
-            p.error("this tag has results for different arguments")
-        print(f"Already complete: {result}")
-        return
     from hashlib import sha256
     import subprocess
     import sys
@@ -312,8 +344,10 @@ def main():
     else:
         from scripts.scientific_local import run
         value = run(a)
+    if not has_metrics(a, value):
+        raise ValueError("Experiment finished without the required final metrics")
     write_result(result, dict(arguments=json.loads(json.dumps(vars(a), default=str)), result=value,
-                              seconds=time.perf_counter()-started, environment=environment))
+                              seconds=time.perf_counter()-started, environment=environment, inputs=inputs))
     print(result, flush=True)
 
 
