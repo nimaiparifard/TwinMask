@@ -240,6 +240,28 @@ def parse_arguments(argv=None):
     p.add_argument("--scheduler", choices=("constant", "cosine"), default="constant")
     p.add_argument("--query-batch", type=int, default=384)
     p.add_argument("--edge-target-budget", type=int, help="Max unique supervised edge pairs in a transfer factorial")
+    p.add_argument("--positive-budget", type=int)
+    p.add_argument("--negative-budget", type=int)
+    p.add_argument("--augmentation-data", type=Path)
+    p.add_argument("--text-views", type=Path, help="JSON mapping real node IDs to lists of paraphrases")
+    p.add_argument("--augmentation-arms", nargs="+", choices=("baseline", "independent", "edge_baseline",
+                   "edge_conditional", "delete", "replace",
+                   "shuffle", "sentence_shuffle", "paraphrase", "consistency", "mlm", "edge", "graph",
+                   "joint", "noise", "mixup", "edge_mixup", "dynamic", "hard", "diffusion"),
+                   default=None)
+    p.add_argument("--augmentation-weight", type=float, default=.25)
+    p.add_argument("--view-probability", type=float, default=.25)
+    p.add_argument("--synthetic-count", type=int, default=256)
+    p.add_argument("--synthetic-degree", type=int, default=1)
+    p.add_argument("--synthetic-threshold", type=float, default=.25)
+    p.add_argument("--negative-bank-size", type=int, default=12000)
+    p.add_argument("--augmentation-warmup", type=int, default=0)
+    p.add_argument("--representation-noise", type=float, default=.1)
+    p.add_argument("--mixup-coefficient", type=float, default=.25)
+    p.add_argument("--diffusion-timestep", type=int, default=12)
+    p.add_argument("--augmentation-edge-only", action="store_true")
+    p.add_argument("--augmentation-holdout", action="store_true")
+    p.add_argument("--augmentation-source", nargs="+", help="Keep external document records from these sources")
     p.add_argument("--edge-pool-seed", type=int, help="Seed for selecting a restricted supervision pool")
     p.add_argument("--edge-exposure-study", action="store_true", help="Run the two edge-only arms to study exposure")
     p.add_argument("--method", choices=("weighted", "stop_gradient", "pcgrad", "cagrad", "gradnorm"), default="weighted")
@@ -286,8 +308,24 @@ def parse_arguments(argv=None):
         a.variant != "transfer_factorial" or a.edge_target_budget < 2 or a.edge_target_budget % 2
     ):
         p.error("--edge-target-budget requires transfer_factorial and a positive even budget")
-    if a.edge_pool_seed is not None and a.edge_target_budget is None:
-        p.error("--edge-pool-seed requires --edge-target-budget")
+    independent = (a.positive_budget, a.negative_budget)
+    if any(b is not None for b in independent) and (
+        a.stage != "v6" or a.variant not in ("augmentation", "transfer_factorial")
+        or a.edge_target_budget is not None or any(b is not None and b < 1 for b in independent)
+    ):
+        p.error("Independent budgets require V6 augmentation or transfer_factorial and positive counts")
+    if a.edge_pool_seed is not None and all(b is None for b in (*independent, a.edge_target_budget)):
+        p.error("--edge-pool-seed requires a restricted edge pool")
+    if a.variant == "augmentation":
+        if (a.stage != "v6" or a.locked_split is not None or a.split_seed in (3107, 3137)
+                or a.method != "weighted" or a.rollout_fraction or not 2 <= a.length <= 128):
+            p.error("augmentation requires V6 development training, weighted loss, no rollout and length 2–128")
+        if (not 0 <= a.view_probability <= 1 or not 0 <= a.synthetic_threshold <= 1
+                or not 0 < a.augmentation_weight <= 1
+                or min(a.synthetic_count, a.synthetic_degree, a.negative_bank_size) < 1
+                or not 0 <= a.augmentation_warmup < a.updates or a.representation_noise <= 0
+                or not 0 < a.mixup_coefficient <= .5 or not 1 <= a.diffusion_timestep <= 100):
+            p.error("Invalid augmentation settings")
     if a.edge_exposure_study and a.variant != "transfer_factorial":
         p.error("--edge-exposure-study requires transfer_factorial")
     if Path(a.tag).name != a.tag or a.tag in (".", ".."):

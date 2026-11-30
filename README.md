@@ -134,6 +134,68 @@ one seed per dataset. [Cora](results/scientific_audit/v7-dropout-pilot-cora/resu
 · [CiteSeer](results/scientific_audit/v7-dropout-pilot-citeseer/result.json)
 · [PubMed](results/scientific_audit/v7-dropout-pilot-pubmed/result.json)
 
+#### Stage-specific augmentation experiments
+
+The V6 augmentation runner trains paired arms from the same initialization and real target
+sampling schedule. It reports development token CE and edge BCE, AUC and AP, checkpoint
+curves, and accuracy and macro-F1 of a frozen linear node probe on the dataset masks.
+The probe reads original texts and the original observed graph. Use
+`--augmentation-holdout` to score the final checkpoint and the best development-edge
+checkpoint on the reserved V6 reconstruction split.
+
+```powershell
+python -m scripts.scientific_audit v6 --variant augmentation --dataset pubmed --split-seed 3001 --length 64 --updates 300 --positive-budget 319 --negative-budget 319 --augmentation-arms independent baseline delete replace shuffle noise mixup diffusion mlm edge graph joint --augmentation-data "../tags_augmentation_implementation/tags_data_augmentation/augmented_data/pubmed.json" --tag pubmed-augmentation
+```
+
+- `independent` trains both objectives through the shared adapter with explicit cross-modal fusion disabled.
+  `edge_baseline` and `edge_conditional` train the edge objective alone, with fusion disabled and enabled respectively.
+- `mlm` sends external documents to the auxiliary MLM loss. `edge` uses soft targets from
+  lexical similarity in a separate loss. `graph` attaches the candidate nodes to training
+  message passing. `joint` combines these routes and uses node-level views if supplied.
+  External records are sampled after normalized document, title, and abstract duplicate checks
+  against the benchmark. `--augmentation-source generated` selects generated records.
+- `delete`, `replace`, and `shuffle` perturb visible training tokens. `sentence_shuffle`
+  permutes sentence order. `paraphrase` samples a view before masking the selected positions.
+  `consistency` also aligns the visible-token representations of the two views by cosine
+  distance. Views are keyed by the original node ID and loaded for training
+  nodes only. `diffusion` uses a forward cosine corruption schedule on local token features.
+- `dynamic` rotates negatives from a reproducible bank of verified nonedges between warm
+  training-text nodes. `hard` ranks a larger random bank by token-count cosine similarity
+  before rotation. Both use `--negative-bank-size` and retain the real positive query budget.
+  Use `--augmentation-edge-only` to compare them directly with `edge_conditional`.
+
+```powershell
+python -m scripts.generate_augmentation_views --dataset pubmed --split-seed 3001 --model "../local_models/llama_3.2_1B" --output results/scientific_audit/augmentation-inputs/pubmed-3001-llama.json
+python -m scripts.scientific_audit v6 --variant augmentation --dataset pubmed --split-seed 3001 --length 128 --updates 300 --positive-budget 319 --negative-budget 319 --augmentation-arms baseline paraphrase consistency --text-views results/scientific_audit/augmentation-inputs/pubmed-3001-llama.json --tag pubmed-augmentation-views
+```
+
+The 16-token PubMed factorial fixed split 3001, ran 300 updates per arm, and averaged
+three model seeds. The best checkpoint column uses the same development curve for
+selection and measurement.
+
+| Unique positives | Unique negatives | Unconditioned BCE at 300 | Conditional BCE at 300 | Best conditional dev BCE |
+| ---: | ---: | ---: | ---: | ---: |
+| 319 | 319 | 0.44664 | 0.86845 | 0.36315 |
+| 319 | 3,399 | 0.35868 | 0.61924 | 0.35796 |
+| 3,399 | 319 | 0.37413 | 0.80488 | 0.35739 |
+| 3,399 | 3,399 | 0.33914 | 0.34017 | 0.34017 |
+
+With 319 positives and model seed 0, rotating the larger negative bank reduced
+reserved-split BCE at update 300 from 0.7889 to 0.5829. Selecting each arm's best
+checkpoint on development gave reserved-split BCE of 0.3965 for the unconditioned
+arm, 0.4045 for the conditional arm, and 0.4297 for dynamic negatives. With 3,399
+positives, the original conditional arm performed better than either refreshed bank
+at update 300. The banks change both negative diversity and endpoint eligibility.
+
+The 64-token joint pilot found that external MLM lowered token CE from 5.44670
+to 5.39366 on PubMed. Its edge BCE was 0.38569 versus 0.38567 for baseline.
+Graph-only connections gave 0.38376, while the soft pseudo-edge objective gave
+0.57576. In the Cora synthetic-only pilot, the node probe scored 30.32% test
+accuracy at baseline, 30.56% with auxiliary MLM, and 30.85% with graph-only
+augmentation. The paraphrase pilot used 358 views for 190 PubMed training nodes.
+Paraphrasing and representation consistency changed edge BCE by about 0.001 or
+less in the 64- and 128-token pilots. The augmentation pilots used one model seed.
+
 #### PubMed edge supervision budget
 
 We varied the number of unique positive and negative training pairs eligible for the

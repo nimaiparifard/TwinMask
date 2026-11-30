@@ -181,11 +181,11 @@ def sample_queries(case, rng, cap, state=None):
     return tuple(i[xi] for i in x), a[ai]
 
 
-def restrict_edge_queries(case, queries, pool, rng):
+def restrict_edge_queries(case, queries, pool, rng, node_count=None):
     """Keep the original query counts by class while restricting supervised pairs."""
     masked = case.a_index
     u, v = case.pairs[:, masked]
-    eligible = masked[torch.isin(u * len(case.ids) + v, pool, assume_unique=True)]
+    eligible = masked[torch.isin(u * (node_count or len(case.ids)) + v, pool, assume_unique=True)]
     selected = []
     for label in (0, 1):
         count = int((case.labels[queries] == label).sum())
@@ -247,7 +247,7 @@ def stage_cases(make, nodes, split, device, side):
 def train(shared, split, model_seed, family, config, device, updates, *, method="weighted",
           directions=(1., 1.), fixed_steps=False, trial=None, convergence=False, diagnostic=False,
           model_factory=None, mask_bank=None, milestones=None, common_prefix=16, single_task=None,
-          edge_target_pool=None, track_edge_repeats=False):
+          edge_target_pool=None, track_edge_repeats=False, augmentation=None, checkpoint_observer=None):
     if single_task is not None and (single_task not in ("text", "edge") or family not in JOINT
                                     or method not in ("weighted", "stop_gradient") or config.rollout):
         raise ValueError("Single-task controls require a joint architecture, a single-objective method and no rollout")
@@ -256,6 +256,8 @@ def train(shared, split, model_seed, family, config, device, updates, *, method=
     scoring_family = {"text": "mlm", "edge": "structure"}.get(single_task, family)
     set_seed(model_seed)
     make, ids, vocab, nodes, _ = build_cases(shared, split, config, device)
+    if augmentation is not None:
+        augmentation.bind(make, ids, nodes[0])
     model = (IsolatedTwin(vocab, config.width, family, depth=config.depth, length=config.length,
                           dropout=config.dropout, fusion=config.fusion, text_encoder=config.text_encoder,
                           structural_stats=config.structural_stats).to(device) if model_factory is None else
@@ -315,7 +317,11 @@ def train(shared, split, model_seed, family, config, device, updates, *, method=
     seen_tokens = torch.zeros_like(ids, dtype=torch.bool) if diagnostic else None
     if diagnostic:
         edge_reference = torch.cat((shared[2][0], shared[3][0]), 1).to(device)
-        edge_keys = (edge_reference[0]*len(ids)+edge_reference[1]).sort().values
+        n_positive = shared[2][0].shape[1]
+        if augmentation is not None and augmentation.negative_bank is not None:
+            edge_reference = torch.cat((edge_reference, augmentation.negative_bank), 1)
+        edge_keys, edge_order = (edge_reference[0]*len(ids)+edge_reference[1]).sort()
+        positive_edge_ids = edge_order < n_positive
         seen_edge_ids = torch.zeros_like(edge_keys, dtype=torch.bool)
     for step in range(1, updates+1):
         model.train()
@@ -324,10 +330,15 @@ def train(shared, split, model_seed, family, config, device, updates, *, method=
         mask_rng = torch.Generator(device=device).manual_seed(split*100003+model_seed*1109+mask_number)
         aug_rng = torch.Generator(device=device).manual_seed(model_seed*4049+step)
         case = make(0, RATES[(step-1) % len(RATES)], nodes[0], mask_rng)
+        if augmentation is not None:
+            case = augmentation.training_case(case, step)
         state = case.initial()
         x, a = sample_queries(case, mask_rng, config.query_batch)
         if edge_target_pool is not None and train_edge:
-            a = restrict_edge_queries(case, a, edge_target_pool, mask_rng)
+            pool = edge_target_pool
+            if augmentation is not None and augmentation.edge_pool is not None:
+                pool = augmentation.edge_pool
+            a = restrict_edge_queries(case, a, pool, mask_rng, len(ids))
         if track_edge_repeats and train_edge:
             within_batch_repeats += len(a) - len(a.unique())
         if family == "twinmask" and config.rollout and float(torch.rand((), device=device, generator=aug_rng)) < config.rollout:
@@ -348,9 +359,11 @@ def train(shared, split, model_seed, family, config, device, updates, *, method=
                 seen_edge_ids[index] = True
         x_logit, a_logit = model.predict(case, state, text_query=x, edge_query=a, clocks=clock_at(case, state))
         mode = int(float(torch.rand((), device=device, generator=aug_rng)) < config.modality_dropout)
-        lx = text_loss(x_logit[mode], ids[x]).mean() if train_text else None
+        lx = text_loss(x_logit[mode], case.ids[x]).mean() if train_text else None
         la = (training_edge_loss(a_logit[mode], case.labels[a], config.edge_objective)
               if train_edge else None)
+        if augmentation is not None:
+            lx, la = augmentation.losses(model, case, state, lx, la, a, step)
         if config.consistency_weight:
             with torch.no_grad():
                 other_x, other_a = model.predict(case, state, text_query=x, edge_query=a, clocks=clock_at(case, state))
@@ -398,6 +411,8 @@ def train(shared, split, model_seed, family, config, device, updates, *, method=
         if step not in checkpoints:
             continue
         validation = measure(model.eval(), dev, common_prefix=common_prefix)
+        if checkpoint_observer is not None:
+            checkpoint_observer(model, step, validation)
         objective = metric_score(validation, vocab, scoring_family)
         log.append(dict(step=step, dev=validation, score=objective, gradients=report,
                         tokens_sampled=n_tokens, edges_sampled=n_edges,
@@ -405,6 +420,9 @@ def train(shared, split, model_seed, family, config, device, updates, *, method=
                         unique_edges=int(seen_edge_ids.sum()) if diagnostic else None,
                         train=[float(np.mean([v[i] for v in accum if v[i] is not None])) if accum[-1][i] is not None
                                else None for i in range(2)]))
+        if diagnostic:
+            log[-1]["unique_positive_edges"] = int((seen_edge_ids & positive_edge_ids).sum())
+            log[-1]["unique_negative_edges"] = log[-1]["unique_edges"] - log[-1]["unique_positive_edges"]
         if track_edge_repeats:
             log[-1]["within_batch_edge_repeats"] = within_batch_repeats
         accum = []

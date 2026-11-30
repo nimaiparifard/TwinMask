@@ -6,12 +6,27 @@ import torch
 
 from scripts.research_twinmask_v6 import Config, LOCKED, combine_gradients, locked_protocol, restrict_edge_queries
 from scripts.research_twinmask_v5 import IsolatedTwin, as_log_probs, subset_predictions
-from scripts.scientific_v6 import transfer_development_split
+from scripts.scientific_v6 import supervision_pool, transfer_development_split
 from scripts.test_research_twinmask_v5 import fixture
 from twinmask.audit_protocol import keys
 
 
 class TuningProtocolTests(unittest.TestCase):
+    def test_asymmetric_supervision_pools_keep_the_other_class_fixed(self):
+        n = 12
+        positive, negative = torch.combinations(torch.arange(n), r=2).T[:, :24].split(12, dim=1)
+        shared = ({"tokens": torch.ones(n, 3)}, None, (positive,), (negative,))
+        args = Namespace(split_seed=3001, edge_pool_seed=None, edge_target_budget=None,
+                         positive_budget=3, negative_budget=4)
+        low, low_meta = supervision_pool(args, shared)
+        args.negative_budget = 9
+        high, high_meta = supervision_pool(args, shared)
+        positive_keys = keys(positive, n)
+        self.assertEqual(set(low.tolist()) & positive_keys, set(high.tolist()) & positive_keys)
+        self.assertTrue(set(low.tolist()).issubset(set(high.tolist())))
+        self.assertEqual((low_meta["positive_targets"], low_meta["negative_targets"]), (3, 4))
+        self.assertEqual((high_meta["positive_targets"], high_meta["negative_targets"]), (3, 9))
+
     def test_restricted_edge_queries_keep_counts_and_use_only_masked_pool_members(self):
         from types import SimpleNamespace
 

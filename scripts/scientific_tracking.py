@@ -37,8 +37,15 @@ def phase1_tokenizer_hash():
 def inputs_for(args):
     name = args.dataset
     inputs = {"protocol_revision": PROTOCOL_REVISION}
-    if args.variant == "transfer_factorial" and args.split_seed != 3001:
+    if args.variant in ("transfer_factorial", "augmentation") and args.split_seed != 3001:
         inputs["transfer_development_pool"] = 3001
+    if args.variant == "augmentation":
+        for option in ("augmentation_data", "text_views"):
+            path = getattr(args, option)
+            if path is not None:
+                inputs[option] = fingerprint(path)
+        tokenizer = Path(ROOT) / "hf_models" / "all-distilroberta-v1" / "tokenizer.json"
+        inputs["augmentation_tokenizer"] = fingerprint(tokenizer)
     if args.variant != "synthetic" and not (args.stage == "local" and args.model is None):
         raw = Path(DIVERGE_DIR) / f"{name}.pt"
         inputs["raw_data_hash"] = fingerprint(raw)
@@ -76,6 +83,17 @@ def has_metrics(args, value):
         return any(row.get("step") == args.updates and all(finite(row.get(key)) for key in metrics)
                    for row in history)
     if args.stage == "v6":
+        if args.variant == "augmentation":
+            arms = value.get("arms", {})
+            return (value.get("evaluation") == "development" and bool(arms)
+                    and (args.augmentation_arms is None or set(arms) == set(args.augmentation_arms)) and all(
+                arm["history"]["curve"][-1]["step"] == args.updates
+                and all(finite(arm["metrics"][task]) for task in ("edge", "text"))
+                and all(finite(arm["classification"][side][metric]) for side in ("validation", "test")
+                        for metric in ("accuracy", "macro_f1"))
+                and (not args.augmentation_holdout
+                     or all(finite(arm["holdout"][task]) for task in ("edge", "text")))
+                for arm in arms.values()))
         if args.variant == "transfer_factorial":
             if args.edge_exposure_study:
                 return value.get("evaluation") == "development" and all(

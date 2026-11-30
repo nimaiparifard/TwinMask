@@ -208,36 +208,48 @@ def synthetic(args):
 
 
 def run(args):
+    if args.variant == "augmentation":
+        from scripts.scientific_augmentation import run as run_augmentation
+
+        return run_augmentation(args)
     if args.variant == "transfer_factorial":
         return transfer_factorial(args)
     return synthetic(args) if args.variant == "synthetic" else fit_panel(args, shared_data(args))
 
 
-def transfer_factorial(args):
+def supervision_pool(args, shared):
     from hashlib import sha256
+
+    pool_seed = args.split_seed if args.edge_pool_seed is None else args.edge_pool_seed
+    budget = args.edge_target_budget
+    fit_pairs = (shared[2][0], shared[3][0])
+    limits = (budget//2, budget//2) if budget is not None else (
+        args.positive_budget, args.negative_budget)
+    if any(limit is not None and limit > pairs.shape[1] for limit, pairs in zip(limits, fit_pairs)):
+        raise ValueError("Edge target budget exceeds the available training pool")
+    rng = torch.Generator().manual_seed(pool_seed)
+    permutations = [torch.randperm(pairs.shape[1], generator=rng) for pairs in fit_pairs]
+    sampled = [pairs if limit is None else pairs[:, order[:limit]]
+               for pairs, order, limit in zip(fit_pairs, permutations, limits)]
+    u, v = torch.cat(sampled, dim=1)
+    keys_ = (u*len(shared[0]["tokens"]) + v).sort().values
+    restricted = any(limit is not None for limit in limits)
+    return (keys_ if restricted else None,
+            dict(edge_pool_hash=sha256(keys_.numpy().tobytes()).hexdigest(),
+                 edge_pool_seed=pool_seed if restricted else None,
+                 positive_targets=sampled[0].shape[1], negative_targets=sampled[1].shape[1]))
+
+
+def transfer_factorial(args):
     from scripts.research_twinmask_v5 import IsolatedTwin
     from scripts.research_twinmask_v6 import SEARCH_SPLIT, measure
 
     shared = shared_data(args) if args.split_seed == SEARCH_SPLIT else transfer_development_split(args)
     config = config_for(args)
     device = torch.device("cuda")
-
-    pool = None
-    pool_seed = args.split_seed if args.edge_pool_seed is None else args.edge_pool_seed
-    budget = args.edge_target_budget
-    fit_pairs = (shared[2][0], shared[3][0])
-    sampled = fit_pairs
-    if budget is not None:
-        if any(budget // 2 > pairs.shape[1] for pairs in fit_pairs):
-            raise ValueError("Edge target budget exceeds the available balanced training pool")
-        rng = torch.Generator().manual_seed(pool_seed)
-        sampled = [pairs[:, torch.randperm(pairs.shape[1], generator=rng)[:budget//2]]
-                   for pairs in fit_pairs]
-    u, v = torch.cat(sampled, dim=1)
-    keys_ = (u*len(shared[0]["tokens"]) + v).sort().values
-    pool_hash = sha256(keys_.numpy().tobytes()).hexdigest()
-    if budget is not None:
-        pool = keys_.to(device)
+    pool, pool_info = supervision_pool(args, shared)
+    if pool is not None:
+        pool = pool.to(device)
 
     def factory(make, vocab, cfg, family):
         return IsolatedTwin(vocab, cfg.width, family, depth=cfg.depth, length=cfg.length,
@@ -287,8 +299,7 @@ def transfer_factorial(args):
         contrasts[task] = dict(conditioning_gain=a-b, shared_training_gain=a-c, total_gain=a-d,
                                interaction_gain=b+c-a-d)
     return dict(evaluation="development", arms=arms, contrasts=contrasts,
-                split_audit=shared[4], edge_target_budget=budget, edge_pool_hash=pool_hash,
-                edge_pool_seed=pool_seed if budget is not None else None)
+                split_audit=shared[4], edge_target_budget=args.edge_target_budget, **pool_info)
 
 
 def transfer_development_split(args):
