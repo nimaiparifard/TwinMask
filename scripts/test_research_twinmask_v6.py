@@ -4,7 +4,7 @@ from unittest.mock import patch
 
 import torch
 
-from scripts.research_twinmask_v6 import Config, LOCKED, combine_gradients, locked_protocol
+from scripts.research_twinmask_v6 import Config, LOCKED, combine_gradients, locked_protocol, restrict_edge_queries
 from scripts.research_twinmask_v5 import IsolatedTwin, as_log_probs, subset_predictions
 from scripts.scientific_v6 import transfer_development_split
 from scripts.test_research_twinmask_v5 import fixture
@@ -12,6 +12,17 @@ from twinmask.audit_protocol import keys
 
 
 class TuningProtocolTests(unittest.TestCase):
+    def test_restricted_edge_queries_keep_counts_and_use_only_masked_pool_members(self):
+        from types import SimpleNamespace
+
+        case = SimpleNamespace(ids=torch.zeros(5, 1),
+                               pairs=torch.tensor([[0, 0, 0, 1, 1, 2], [1, 2, 3, 2, 3, 3]]),
+                               labels=torch.tensor([0, 0, 0, 1, 1, 1]), a_index=torch.arange(5))
+        rng = torch.Generator().manual_seed(17)
+        chosen = restrict_edge_queries(case, torch.arange(5), torch.tensor([1, 7, 13]), rng)
+        self.assertEqual(chosen.tolist(), [0, 0, 0, 3, 3])
+        self.assertEqual(case.labels[chosen].bincount().tolist(), [3, 2])
+
     def test_transfer_repartition_excludes_reserved_targets(self):
         n = 40
         pairs = torch.combinations(torch.arange(n), r=2).T

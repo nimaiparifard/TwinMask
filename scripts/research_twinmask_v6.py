@@ -181,6 +181,28 @@ def sample_queries(case, rng, cap, state=None):
     return tuple(i[xi] for i in x), a[ai]
 
 
+def restrict_edge_queries(case, queries, pool, rng):
+    """Keep the original query counts by class while restricting supervised pairs."""
+    masked = case.a_index
+    u, v = case.pairs[:, masked]
+    eligible = masked[torch.isin(u * len(case.ids) + v, pool, assume_unique=True)]
+    selected = []
+    for label in (0, 1):
+        count = int((case.labels[queries] == label).sum())
+        if not count:
+            continue
+        candidates = eligible[case.labels[eligible] == label]
+        if not len(candidates):
+            raise ValueError(f"No masked training targets of class {label} in the restricted pool")
+        order = torch.randperm(len(candidates), device=queries.device, generator=rng)
+        chosen = candidates[order[:count]]
+        if len(chosen) < count:
+            extra = torch.randint(len(candidates), (count-len(chosen),), device=queries.device, generator=rng)
+            chosen = torch.cat((chosen, candidates[extra]))
+        selected.append(chosen)
+    return torch.cat(selected) if selected else queries
+
+
 def metric_score(values, vocab, family):
     if family == "mlm":
         return values["text"]/math.log(vocab)
@@ -224,7 +246,8 @@ def stage_cases(make, nodes, split, device, side):
 
 def train(shared, split, model_seed, family, config, device, updates, *, method="weighted",
           directions=(1., 1.), fixed_steps=False, trial=None, convergence=False, diagnostic=False,
-          model_factory=None, mask_bank=None, milestones=None, common_prefix=16, single_task=None):
+          model_factory=None, mask_bank=None, milestones=None, common_prefix=16, single_task=None,
+          edge_target_pool=None):
     if single_task is not None and (single_task not in ("text", "edge") or family not in JOINT
                                     or method != "weighted" or config.rollout):
         raise ValueError("Single-task controls require a joint architecture, weighted training and no rollout")
@@ -302,6 +325,8 @@ def train(shared, split, model_seed, family, config, device, updates, *, method=
         case = make(0, RATES[(step-1) % len(RATES)], nodes[0], mask_rng)
         state = case.initial()
         x, a = sample_queries(case, mask_rng, config.query_batch)
+        if edge_target_pool is not None and train_edge:
+            a = restrict_edge_queries(case, a, edge_target_pool, mask_rng)
         if family == "twinmask" and config.rollout and float(torch.rand((), device=device, generator=aug_rng)) < config.rollout:
             with torch.no_grad():
                 scores = model.predict(case, state)

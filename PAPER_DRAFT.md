@@ -100,6 +100,29 @@ on Cora, CiteSeer, and PubMed. These values use the same development cases for
 selection and scoring. The joint text objective may limit overfitting in the edge
 path. The current experiment leaves the mechanism and the dataset difference open.
 
+### Controlled reduction of edge supervision on PubMed
+
+To isolate the effect of unique supervised pairs within a single graph, we restricted edge
+loss targets to balanced, nested fit pools of 638, 808, 1,500, and 3,000 pairs. The full
+pool contained 6,798 pairs. Graph context, corruption, validation targets, initialization,
+and per-update positive and negative query counts were matched. Each run used 300 updates
+and 115,200 edge target draws. When a class had too few masked targets in the restricted
+pool, the remaining draws sampled that class with replacement.
+
+On split 3001 and model seed 0, conditional edge BCE at update 300 was 0.7755, 0.7356,
+0.4707, 0.3299, and 0.3349 as the pool grew. Validation BCE rose between updates 100
+and 300 at the three smallest budgets. At the 638-pair budget, the independent edge
+model also degraded, from 0.3680 to 0.4407, while the conditional model degraded from
+0.3661 to 0.7755. Removing the conditional model's text message at the final checkpoint
+lowered BCE to 0.3950. This intervention reproduces the late text-to-edge failure within
+PubMed under reduced supervision. Generalization across development pools and the role
+of text encoder memorization remain open.
+
+Across three model seeds with the same 638-pair pool, conditional BCE increased in
+all three runs, with a mean change from 0.3650 to 0.8685. In the matched full-pool
+runs it fell from 0.3502 to 0.3355. Disabling fusion at update 300 lowered mean BCE
+to 0.4180 in the restricted runs.
+
 ## 3. Related work and evaluation scope
 
 MaskGAE reconstructs masked edges from a partially visible graph and provides a structural

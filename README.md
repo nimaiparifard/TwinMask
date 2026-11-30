@@ -134,6 +134,40 @@ one seed per dataset. [Cora](results/scientific_audit/v7-dropout-pilot-cora/resu
 · [CiteSeer](results/scientific_audit/v7-dropout-pilot-citeseer/result.json)
 · [PubMed](results/scientific_audit/v7-dropout-pilot-pubmed/result.json)
 
+#### PubMed edge supervision budget
+
+We varied the number of unique positive and negative training pairs eligible for the
+edge loss on PubMed, with equal numbers of each class in the supervision pool.
+The base graph, corruption masks, validation cases, initialization, and query counts
+by class are matched across budgets. Each edge arm receives 115,200 supervised queries
+over 300 updates. When a class has too few eligible masked pairs, the sampler fills
+its original query count with replacement. The restricted pools are nested.
+
+| Unique training pairs | Conditional BCE at 100 | Conditional BCE at 300 | BCE at 300 with fusion off | AUROC at 300 |
+| ---: | ---: | ---: | ---: | ---: |
+| 638 | 0.36611 | 0.77555 | 0.39503 | 0.83951 |
+| 808 | 0.35231 | 0.73559 | 0.38579 | 0.84272 |
+| 1,500 | 0.35215 | 0.47070 | 0.34501 | 0.88432 |
+| 3,000 | 0.35304 | 0.32986 | 0.33045 | 0.92844 |
+| 6,798 | 0.34731 | 0.33495 | 0.33712 | 0.92682 |
+
+This development sweep uses split 3001 and model seed 0. Under these settings, restricting
+edge supervision reproduced the late conditional-edge degradation on PubMed. At 638
+targets, independent edge BCE also rose, from 0.3680 to 0.4407, while conditional BCE
+rose to 0.7755. Turning off fusion at inference reduced it to 0.3950.
+
+Repeating the 638-pair comparison with three model seeds on the same split and supervision
+pool gave a mean conditional BCE increase from 0.3650 to 0.8685. Fusion-off BCE at
+update 300 averaged 0.4180. With all 6,798 pairs, mean BCE fell from 0.3502 to 0.3355
+over the same interval. The direction of the change held for all three paired seeds.
+[Seed 1](results/scientific_audit/v7-pubmed-target-budget-638-m1/result.json) · [Seed 2](results/scientific_audit/v7-pubmed-target-budget-638-m2/result.json)
+
+```bat
+python -m scripts.scientific_audit v6 --variant transfer_factorial --dataset pubmed --length 16 --lr .003 --updates 300 --clip 5 --split-seed 3001 --seed 0 --edge-target-budget 638 --tag v7-pubmed-target-budget-638
+```
+
+[638](results/scientific_audit/v7-pubmed-target-budget-638/result.json) · [808](results/scientific_audit/v7-pubmed-target-budget-808/result.json) · [1,500](results/scientific_audit/v7-pubmed-target-budget-1500/result.json) · [3,000](results/scientific_audit/v7-pubmed-target-budget-3000/result.json) · [Full pool](results/scientific_audit/v7-transfer-pubmed-s3001-m0-u300/result.json)
+
 ### Audit results through 2026-11-29
 
 | Job group | Results saved | Remaining |

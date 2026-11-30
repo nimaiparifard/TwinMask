@@ -221,6 +221,19 @@ def transfer_factorial(args):
     config = config_for(args)
     device = torch.device("cuda")
 
+    pool = None
+    budget = args.edge_target_budget
+    if budget is not None:
+        fit_pairs = (shared[2][0], shared[3][0])
+        if any(budget // 2 > pairs.shape[1] for pairs in fit_pairs):
+            raise ValueError("Edge target budget exceeds the available balanced training pool")
+        rng = torch.Generator().manual_seed(args.split_seed)
+        n = len(shared[0]["tokens"])
+        sampled = [pairs[:, torch.randperm(pairs.shape[1], generator=rng)[:budget//2]]
+                   for pairs in fit_pairs]
+        u, v = torch.cat(sampled, dim=1)
+        pool = (u*n + v).to(device)
+
     def factory(make, vocab, cfg, family):
         return IsolatedTwin(vocab, cfg.width, family, depth=cfg.depth, length=cfg.length,
                             dropout=cfg.dropout, fusion=cfg.fusion, text_encoder=cfg.text_encoder,
@@ -238,7 +251,7 @@ def transfer_factorial(args):
         model, (make, nodes, _), trace = train(
             shared, args.split_seed, args.seed, "twinmask", config, device, args.updates,
             model_factory=factory, directions=directions, single_task=task, fixed_steps=True,
-            diagnostic=True, milestones=MILESTONES, common_prefix=args.length)
+            diagnostic=True, milestones=MILESTONES, common_prefix=args.length, edge_target_pool=pool)
         cases = stage_cases(make, nodes, args.split_seed, device, 1)
         metrics = measure(model, cases, common_prefix=args.length, calibration=True)
         arms[label] = dict(metrics=metrics, history=trace)
@@ -257,7 +270,8 @@ def transfer_factorial(args):
         a, b, c, d = (arm["metrics"][task] for arm in paired)
         contrasts[task] = dict(conditioning_gain=a-b, shared_training_gain=a-c, total_gain=a-d,
                                interaction_gain=b+c-a-d)
-    return dict(evaluation="development", arms=arms, contrasts=contrasts, split_audit=shared[4])
+    return dict(evaluation="development", arms=arms, contrasts=contrasts,
+                split_audit=shared[4], edge_target_budget=budget)
 
 
 def transfer_development_split(args):

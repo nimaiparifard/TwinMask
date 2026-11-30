@@ -239,6 +239,7 @@ def parse_arguments(argv=None):
     p.add_argument("--rollout-fraction", type=float, default=0.)
     p.add_argument("--scheduler", choices=("constant", "cosine"), default="constant")
     p.add_argument("--query-batch", type=int, default=384)
+    p.add_argument("--edge-target-budget", type=int, help="Max unique supervised edge pairs in a transfer factorial")
     p.add_argument("--method", choices=("weighted", "stop_gradient", "pcgrad", "cagrad", "gradnorm"), default="weighted")
     p.add_argument("--topology", choices=("full", "train"), default="full")
     p.add_argument("--models", type=Path, default=Path(r"D:\Python Project\local_models"))
@@ -277,6 +278,10 @@ def parse_arguments(argv=None):
         or a.method != "weighted" or a.rollout_fraction or a.fusion <= 0
     ):
         p.error("transfer_factorial requires V6 development splits, positive fusion, weighted training and no rollout")
+    if a.edge_target_budget is not None and (
+        a.variant != "transfer_factorial" or a.edge_target_budget < 2 or a.edge_target_budget % 2
+    ):
+        p.error("--edge-target-budget requires transfer_factorial and a positive even budget")
     if Path(a.tag).name != a.tag or a.tag in (".", ".."):
         p.error("--tag must be a single directory name")
     return a, p
